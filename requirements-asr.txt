@@ -1,0 +1,12 @@
+# Heavy ASR / audio stack (ADR 02, Proposed). Install only when starting T-004:
+#   .venv/Scripts/python.exe -m pip install -r requirements-asr.txt
+# GPU (RTX 4050 6GB, CUDA 12): faster-whisper bundles CTranslate2; cuBLAS/cuDNN come from the pip nvidia-* wheels below.
+-r requirements.txt
+faster-whisper>=1.1          # Whisper / PhoWhisper inference via CTranslate2 (int8_float16 on GPU)
+silero-vad>=5.1              # voice activity detection / segmentation
+soundfile>=0.12
+numpy>=1.26
+nvidia-cublas-cu12; sys_platform == "win32" or sys_platform == "linux"
+nvidia-cudnn-cu12>=9,<10; sys_platform == "win32" or sys_platform == "linux"
+# Converting HF PhoWhisper checkpoints -> CTranslate2 needs transformers + torch (one-off, see specs/pipeline.md §2):
+#   pip install "transformers[torch]>=4.44" ctranslate2

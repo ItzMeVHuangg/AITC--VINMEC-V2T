@@ -1,0 +1,38 @@
+{
+  "_comment": "SYNTHETIC dictation written by the agent for contract tests only. Not a real patient, not clinical guidance.",
+  "transcript": {
+    "dictation_id": "DICT_MOCK_001",
+    "language": "vi",
+    "asr_model": "mock",
+    "segments": [
+      {"segment_id": "s1", "start_s": 0.0, "end_s": 4.2, "text": "Bệnh nhân đến khám vì đau thắt lưng lan xuống chân trái.", "confidence": 0.93},
+      {"segment_id": "s2", "start_s": 4.2, "end_s": 7.9, "text": "Triệu chứng khoảng ba tuần, đau VAS 6.", "confidence": 0.88},
+      {"segment_id": "s3", "start_s": 7.9, "end_s": 11.5, "text": "Có tê mặt ngoài cẳng chân trái, không rối loạn cơ tròn.", "confidence": 0.9},
+      {"segment_id": "s4", "start_s": 11.5, "end_s": 14.0, "text": "Phản xạ chưa khám.", "confidence": 0.95},
+      {"segment_id": "s5", "start_s": 14.0, "end_s": 18.6, "text": "MRI cột sống thắt lưng: thoát vị đĩa đệm L4-L5 (mô tả giả lập).", "confidence": 0.81}
+    ]
+  },
+  "draft": {
+    "case_id": "MOCK_V2T_001",
+    "dictation_id": "DICT_MOCK_001",
+    "fields": [
+      {"name": "chief_complaint", "status": "present", "value": "Đau thắt lưng lan xuống chân trái",
+       "evidence": [{"segment_id": "s1", "quote": "đau thắt lưng lan xuống chân trái"}]},
+      {"name": "symptom_duration", "status": "present", "value": "3 tuần",
+       "evidence": [{"segment_id": "s2", "quote": "khoảng ba tuần"}]},
+      {"name": "pain_vas", "status": "present", "value": 6,
+       "evidence": [{"segment_id": "s2", "quote": "VAS 6"}]},
+      {"name": "radiating_pain", "status": "positive", "value": "xuống chân trái",
+       "evidence": [{"segment_id": "s1", "quote": "lan xuống chân trái"}]},
+      {"name": "numbness", "status": "positive", "value": "mặt ngoài cẳng chân trái",
+       "evidence": [{"segment_id": "s3", "quote": "tê mặt ngoài cẳng chân trái"}]},
+      {"name": "bowel_bladder_symptoms", "status": "negative",
+       "evidence": [{"segment_id": "s3", "quote": "không rối loạn cơ tròn"}]},
+      {"name": "reflexes", "status": "not_assessed",
+       "evidence": [{"segment_id": "s4", "quote": "Phản xạ chưa khám"}]},
+      {"name": "weakness", "status": "unknown"},
+      {"name": "mri_report_text", "status": "present", "value": "Thoát vị đĩa đệm L4-L5 (mô tả giả lập)",
+       "evidence": [{"segment_id": "s5", "quote": "thoát vị đĩa đệm L4-L5"}]}
+    ]
+  }
+}

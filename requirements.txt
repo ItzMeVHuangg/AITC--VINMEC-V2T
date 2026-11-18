@@ -1,0 +1,10 @@
+# Core (lightweight) — contract, validation, extraction, tests. Heavy ASR deps live in requirements-asr.txt.
+python-dotenv>=1.0.0
+pydantic>=2.12,<3
+PyYAML>=6.0.2
+rapidfuzz>=3.9          # fuzzy match for medical-term post-correction (ADR 02)
+jiwer>=3.0              # WER / CER for ASR evaluation
+
+# Dev tools
+ruff>=0.8.0
+pytest>=8.0.0

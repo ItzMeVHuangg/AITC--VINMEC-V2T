@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Data, audio, models — NEVER commit
+/data/
+/models/
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.ogg
+*.flac
+*.bin
+*.safetensors
+*.gguf
+logs/
+*.log
+
+# ------------------------------------------------------------------
+# Whitelist: new root file/folder → add "!/<name>" below.
+# ------------------------------------------------------------------
+/*
+!/AGENT.md
+!/AGENTS.md
+!/CLAUDE.md
+!/.claude/
+!/specs/
+!/adrs/
+!/planning/
+!/tasks/
+!/docs/
+!/scripts/
+!/.gitignore
+!/.env.example
+!/.gitleaks.toml
+!/ruff.toml
+!/requirements.txt
+!/requirements-asr.txt
+!/pytest.ini
+!/README.md
+!/src/
+!/tests/
+!/eval/
+!/prompts/
+!/frontend/
+!/Dockerfile
+!/docker-compose.yml
+!/.github/
