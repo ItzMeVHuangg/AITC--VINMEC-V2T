@@ -3,9 +3,9 @@
   "source": {
     "repo": "AITC--VINMEC",
     "file": "src/domain/clinical_case.py",
-    "commit": "3185bfc",
-    "sha256": "d3ae88bc7563f66b1e63a503bd65af5617b28e94ecfef93d5540a50b92dfdcfa",
-    "exported_on": "2026-11-16"
+    "commit": "ccde95c",
+    "sha256": "69dfacb4ba89e4b7dd6f796df29ab876435b820716b6985e4982d53102741d32",
+    "exported_on": "2026-11-19"
   },
   "value_statuses": [
     "positive",
@@ -233,6 +233,267 @@
       "group": "assessment",
       "kind": "text",
       "label_vi": "Ghi chú bác sĩ",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "saddle_anaesthesia",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Tê/mất cảm giác vùng yên ngựa",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "bilateral_radicular_symptoms",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Triệu chứng rễ (đau/tê/yếu) cả hai chân",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "progressive_neuro_deficit",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Yếu hoặc tê tiến triển nhanh",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "gait_disturbance",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Rối loạn dáng đi / mất thăng bằng mới",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "hand_clumsiness",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Vụng về, khó cử động tinh tế bàn tay",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "upper_motor_neuron_signs",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Dấu hiệu neuron vận động trên (Hoffmann, Babinski, tăng phản xạ, clonus)",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "non_mechanical_pain",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Đau liên tục không giảm khi nghỉ / tăng về đêm",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "thoracic_pain",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Đau cột sống ngực",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "fever",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Sốt",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "unexplained_weight_loss",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Sụt cân không rõ nguyên nhân",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "history_of_cancer",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Tiền sử ung thư",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "immunosuppression",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Suy giảm miễn dịch / dùng corticoid kéo dài",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "iv_drug_use",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Tiêm chích ma túy",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "significant_trauma",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Chấn thương đáng kể gần đây",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "osteoporosis",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Loãng xương",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "head_injury",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Chấn thương đầu gần đây",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "thunderclap_headache",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Đau đầu dữ dội khởi phát đột ngột (kiểu sét đánh)",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "altered_consciousness",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Thay đổi ý thức / lú lẫn mới",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "seizure",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Co giật",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "new_focal_deficit",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Dấu thần kinh khu trú mới",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "repeated_vomiting",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Nôn nhiều lần",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "anticoagulant_use",
+      "group": "red_flags",
+      "kind": "finding",
+      "label_vi": "Đang dùng thuốc chống đông / chống kết tập tiểu cầu",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "age_years",
+      "group": "medication_safety",
+      "kind": "number",
+      "label_vi": "Tuổi (năm)",
+      "min_value": 0.0,
+      "max_value": 130.0,
+      "multiple": false
+    },
+    {
+      "name": "weight_kg",
+      "group": "medication_safety",
+      "kind": "number",
+      "label_vi": "Cân nặng (kg)",
+      "min_value": 0.3,
+      "max_value": 400.0,
+      "multiple": false
+    },
+    {
+      "name": "egfr",
+      "group": "medication_safety",
+      "kind": "number",
+      "label_vi": "eGFR (mL/phút/1,73 m²)",
+      "min_value": 0.0,
+      "max_value": 250.0,
+      "multiple": false
+    },
+    {
+      "name": "renal_impairment",
+      "group": "medication_safety",
+      "kind": "finding",
+      "label_vi": "Suy thận",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "hepatic_impairment",
+      "group": "medication_safety",
+      "kind": "finding",
+      "label_vi": "Suy gan",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "pregnancy",
+      "group": "medication_safety",
+      "kind": "finding",
+      "label_vi": "Đang mang thai",
+      "min_value": null,
+      "max_value": null,
+      "multiple": false
+    },
+    {
+      "name": "breastfeeding",
+      "group": "medication_safety",
+      "kind": "finding",
+      "label_vi": "Đang cho con bú",
       "min_value": null,
       "max_value": null,
       "multiple": false

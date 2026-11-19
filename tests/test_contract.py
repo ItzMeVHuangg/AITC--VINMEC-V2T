@@ -81,3 +81,12 @@ def test_export_accepted_by_aitc_normalize(sample):
     result = json.loads(proc.stdout)
     assert result["issues"] == []
     assert result["recorded"] == sorted(f.name for f in draft.fields if f.status != "unknown")
+
+
+@pytest.mark.skipif(not (AITC_REPO / "src" / "domain" / "clinical_case.py").is_file(), reason="AITC repo not found")
+def test_snapshot_matches_current_aitc_catalog():
+    """Fails when AITC changed clinical_case.py → run scripts/sync_form_catalog.py (AGENT.md §5)."""
+    import hashlib
+
+    current = hashlib.sha256((AITC_REPO / "src" / "domain" / "clinical_case.py").read_bytes()).hexdigest()
+    assert load_snapshot()["source"]["sha256"] == current, "form_catalog.json is stale: re-run sync_form_catalog.py"
