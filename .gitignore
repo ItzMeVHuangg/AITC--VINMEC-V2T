@@ -52,6 +52,7 @@ logs/
 !/ruff.toml
 !/requirements.txt
 !/requirements-asr.txt
+!/requirements-ui.txt
 !/pytest.ini
 !/README.md
 !/src/

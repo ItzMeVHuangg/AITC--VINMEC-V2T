@@ -4,6 +4,10 @@ pydantic>=2.12,<3
 PyYAML>=6.0.2
 rapidfuzz>=3.9          # fuzzy match for medical-term post-correction (ADR 02)
 jiwer>=3.0              # WER / CER for ASR evaluation
+httpx>=0.27             # LLM client (OpenAI-compatible, local endpoint only)
+fastapi>=0.115          # HTTP API (src/v2t/api)
+uvicorn>=0.30
+python-multipart>=0.0.9 # audio upload
 
 # Dev tools
 ruff>=0.8.0

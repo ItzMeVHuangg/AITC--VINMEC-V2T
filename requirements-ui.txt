@@ -1,0 +1,4 @@
+# Gradio review UI (dev/eval prototype, ADR 02):  .venv/Scripts/python.exe -m pip install -r requirements-ui.txt
+-r requirements.txt
+gradio>=5,<6
+soundfile>=0.12   # replay the evidence segment of the dictation
