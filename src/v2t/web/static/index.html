@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2T — Đọc bệnh án</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>🎙 Voice-to-Form</h1>
+  <div class="case">
+    <input id="case-id" value="MOCK_V2T_DEMO" autocomplete="off" aria-label="Mã ca" title="Mã ca">
+    <input id="verified-by" value="dr_mock" autocomplete="off" aria-label="Bác sĩ duyệt" title="Bác sĩ duyệt">
+    <span class="timer" title="Thời gian ca (EForm: 08:30)">⏱ <span id="timer">00:00</span></span>
+    <button id="new-case" class="ghost" type="button">Ca mới</button>
+  </div>
+</header>
+<div id="cloud-banner" class="banner warn" hidden>Chế độ cloud (OpenAI) — chỉ dùng dữ liệu giả lập (<code>MOCK_</code>).</div>
+<div id="cred-banner" class="banner error" hidden>Chưa có <code>OPENAI_API_KEY</code> — chỉ nhập được văn bản.</div>
+
+<main>
+  <section class="card" id="input-card">
+    <div class="input-grid">
+      <div class="rec-box">
+        <button id="rec" class="rec" type="button" aria-pressed="false">
+          <span class="dot"></span><span id="rec-label">Ghi âm</span>
+        </button>
+        <span id="rec-time" class="muted" hidden>00:00</span>
+        <label class="upload link">Tải file audio<input id="file" type="file" hidden accept="audio/*,.webm,.m4a,.mp4,.wav,.mp3,.ogg,.flac"></label>
+        <audio id="player" controls hidden></audio>
+        <button id="clear-audio" class="link" type="button" hidden>Xóa audio</button>
+      </div>
+      <div class="text-box">
+        <textarea id="text" rows="5" placeholder="… hoặc dán văn bản bệnh án"></textarea>
+        <select id="sample" aria-label="Kịch bản mẫu"><option value="">Kịch bản mẫu…</option></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="fill" class="primary" type="button">Điền form</button>
+      <span id="fill-status" class="muted" aria-live="polite"></span>
+    </div>
+    <div id="notices"></div>
+  </section>
+
+  <section class="card" id="review-card" hidden>
+    <div class="review-grid">
+      <div>
+        <h2>Bản nháp <span id="review-count" class="count"></span></h2>
+        <div id="form"></div>
+      </div>
+      <aside>
+        <h2>Transcript</h2>
+        <ol id="transcript"></ol>
+      </aside>
+    </div>
+    <div class="actions sticky">
+      <button id="export" class="primary" type="button">Xác nhận &amp; xuất</button>
+      <span id="export-status" class="muted" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card" id="export-card" hidden>
+    <div id="export-summary"></div>
+    <details>
+      <summary>JSON cho AITC</summary>
+      <pre id="export-json"></pre>
+    </details>
+    <div class="row">
+      <button id="download" class="ghost" type="button">Tải JSON</button>
+      <button id="copy" class="ghost" type="button">Sao chép</button>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
