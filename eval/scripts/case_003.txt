@@ -1,0 +1,17 @@
+# case_003 · Hội thoại tương đối rõ · vi-en · Bệnh lý tủy cổ
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Bác 62 tuổi đúng không ạ?
+BN: Ừ, 62.
+BS: Bác thấy khó chịu gì?
+BN: Tôi bị tê hai bàn tay, cầm cái đũa cũng khó, cài cúc áo không được, đi đứng thì cứ loạng choạng.
+BS: Bị khoảng bao lâu rồi bác?
+BN: Phải đến nửa năm, mà dạo này nặng hơn.
+BS: Có tiểu són hay bí tiểu gì không?
+BN: Không, cái đó thì không.
+BS: Bác đang uống thuốc gì không?
+BN: Thuốc huyết áp, amlodipin ấy.
+BS: Có dị ứng thuốc gì không?
+BN: Không có.
+BS: Khám: Hoffmann dương tính hai bên, tăng phản xạ gân xương tứ chi, sức cơ tay 4/5.
+BS: MRI cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy. Nghĩ bệnh lý tủy cổ.

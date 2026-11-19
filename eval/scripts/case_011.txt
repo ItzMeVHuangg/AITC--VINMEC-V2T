@@ -1,0 +1,14 @@
+# case_011 · Hội thoại tương đối rõ · vi-en · Thoát vị đĩa đệm L5-S1, nhân viên văn phòng
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BN: Em 29 tuổi, làm văn phòng, khám vì đau lưng lan xuống chân phải.
+BS: Bị từ khi nào?
+BN: Khoảng 2 tuần nay, sau lần bê thùng nước.
+BS: Đau mấy điểm trên 10?
+BN: Chắc 7 điểm.
+BS: Có tê không?
+BN: Tê ở mu bàn chân phải.
+BS: Tiểu tiện, đại tiện thế nào, có tê ở vùng hậu môn không?
+BN: Dạ bình thường, không tê chỗ đó.
+BS: Khám Lasègue dương tính 30 độ bên phải, sức cơ duỗi ngón cái phải 4/5, phản xạ gân gót bình thường.
+BS: MRI thoát vị đĩa đệm L5-S1 lệch phải. Chẩn đoán thoát vị đĩa đệm L5-S1, cho điều trị nội khoa trước.

@@ -1,0 +1,319 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_007",
+ "style": "C1",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Đau thần kinh tọa ở phụ nữ mang thai",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s13",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s14",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s15",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_007",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.9,
+    "text": "Chị mang thai mấy tuần rồi?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 2.5,
+    "end_s": 3.7,
+    "text": "Dạ 20 tuần ạ."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 4.3,
+    "end_s": 5.5,
+    "text": "Chị đau thế nào?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 6.1,
+    "end_s": 10.4,
+    "text": "Em đau ở mông, lan xuống mặt sau đùi phải, khoảng 2 tháng nay."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 11.0,
+    "end_s": 13.7,
+    "text": "Đau nhiều không, chấm điểm từ 0 đến 10?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 14.3,
+    "end_s": 15.5,
+    "text": "Chắc 7."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 16.1,
+    "end_s": 17.9,
+    "text": "Có tê hay yếu chân không?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 18.5,
+    "end_s": 20.5,
+    "text": "Dạ không tê, cũng không yếu."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 21.1,
+    "end_s": 23.1,
+    "text": "Trước đây chị có mổ gì chưa?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 23.7,
+    "end_s": 25.0,
+    "text": "Em mổ đẻ năm 2022."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 25.6,
+    "end_s": 27.1,
+    "text": "Có dị ứng thuốc không?"
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 27.7,
+    "end_s": 29.2,
+    "text": "Em dị ứng penicillin."
+   },
+   {
+    "segment_id": "s13",
+    "start_s": 29.8,
+    "end_s": 31.2,
+    "text": "Đã điều trị gì chưa?"
+   },
+   {
+    "segment_id": "s14",
+    "start_s": 31.8,
+    "end_s": 34.5,
+    "text": "Em tập vật lý trị liệu 4 tuần mà đỡ ít."
+   },
+   {
+    "segment_id": "s15",
+    "start_s": 35.1,
+    "end_s": 41.3,
+    "text": "Khám SLR dương tính 60 độ bên phải. Chị 31 tuổi nhé. Vì đang mang thai nên chưa chụp MRI."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_007",
+  "dictation_id": "DICT_MOCK_007",
+  "fields": [
+   {
+    "name": "pregnancy",
+    "status": "positive",
+    "value": "20 tuần",
+    "evidence": [
+     {
+      "segment_id": "s1",
+      "quote": "Chị mang thai mấy tuần rồi"
+     },
+     {
+      "segment_id": "s2",
+      "quote": "20 tuần"
+     }
+    ]
+   },
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau mông lan xuống mặt sau đùi phải",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "đau ở mông, lan xuống mặt sau đùi phải"
+     }
+    ]
+   },
+   {
+    "name": "radiating_pain",
+    "status": "positive",
+    "value": "xuống mặt sau đùi phải",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "lan xuống mặt sau đùi phải"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "khoảng 2 tháng",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "khoảng 2 tháng nay"
+     }
+    ]
+   },
+   {
+    "name": "pain_vas",
+    "status": "present",
+    "value": 7,
+    "evidence": [
+     {
+      "segment_id": "s5",
+      "quote": "chấm điểm từ 0 đến 10"
+     },
+     {
+      "segment_id": "s6",
+      "quote": "Chắc 7"
+     }
+    ]
+   },
+   {
+    "name": "numbness",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Có tê hay yếu chân không"
+     },
+     {
+      "segment_id": "s8",
+      "quote": "không tê"
+     }
+    ]
+   },
+   {
+    "name": "weakness",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Có tê hay yếu chân không"
+     },
+     {
+      "segment_id": "s8",
+      "quote": "cũng không yếu"
+     }
+    ]
+   },
+   {
+    "name": "previous_surgery",
+    "status": "present",
+    "value": "mổ đẻ năm 2022",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "Em mổ đẻ năm 2022"
+     }
+    ]
+   },
+   {
+    "name": "allergies",
+    "status": "present",
+    "value": "penicillin",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "dị ứng penicillin"
+     }
+    ]
+   },
+   {
+    "name": "prior_treatment",
+    "status": "present",
+    "value": "vật lý trị liệu 4 tuần, đỡ ít",
+    "evidence": [
+     {
+      "segment_id": "s14",
+      "quote": "tập vật lý trị liệu 4 tuần mà đỡ ít"
+     }
+    ]
+   },
+   {
+    "name": "straight_leg_raise",
+    "status": "positive",
+    "value": "dương tính 60 độ bên phải",
+    "evidence": [
+     {
+      "segment_id": "s15",
+      "quote": "SLR dương tính 60 độ bên phải"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 31,
+    "evidence": [
+     {
+      "segment_id": "s15",
+      "quote": "31 tuổi"
+     }
+    ]
+   }
+  ]
+ }
+}

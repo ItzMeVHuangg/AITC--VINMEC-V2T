@@ -1,0 +1,350 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_012",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Bệnh lý tủy cổ, bệnh nhân lớn tuổi kể lan man",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_012",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 2.0,
+    "text": "Bác kể cho tôi nghe xem nào."
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 2.6,
+    "end_s": 11.9,
+    "text": "Thì đấy, cũng phải 3 tháng nay rồi, hai cái tay tôi nó cứ tê bì, ăn cơm cầm đũa nó cứ vụng về, mà đi thì hay vấp, hôm trước suýt ngã."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 12.5,
+    "end_s": 14.5,
+    "text": "Có sốt, sụt cân gì không bác?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 15.1,
+    "end_s": 17.3,
+    "text": "Không, ăn vẫn được, cân vẫn thế."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 17.9,
+    "end_s": 20.1,
+    "text": "Bác có bị ung thư bao giờ chưa?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 20.7,
+    "end_s": 22.0,
+    "text": "Chưa, chưa bao giờ."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 22.6,
+    "end_s": 24.4,
+    "text": "Bác có bệnh gì khác không?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 25.0,
+    "end_s": 29.8,
+    "text": "Loãng xương, đang uống canxi. Với cả mổ thay khớp háng trái năm 2019."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 30.4,
+    "end_s": 38.7,
+    "text": "Hoffmann dương tính bên phải, Babinski âm tính, sức cơ tứ chi 4/5. Cảm giác thì để lần sau khám kỹ, hôm nay chưa khám."
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 39.3,
+    "end_s": 40.7,
+    "text": "Bác 70 tuổi rồi nhỉ?"
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 41.3,
+    "end_s": 42.5,
+    "text": "70."
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 43.1,
+    "end_s": 47.0,
+    "text": "Hướng tới bệnh lý tủy cổ, chụp MRI cột sống cổ cho tôi."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_012",
+  "dictation_id": "DICT_MOCK_012",
+  "fields": [
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "3 tháng",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "3 tháng nay"
+     }
+    ]
+   },
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "tê bì hai tay, cầm đũa vụng về, đi hay vấp",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "hai cái tay tôi nó cứ tê bì"
+     }
+    ]
+   },
+   {
+    "name": "numbness",
+    "status": "positive",
+    "value": "hai tay",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "hai cái tay tôi nó cứ tê bì"
+     }
+    ]
+   },
+   {
+    "name": "hand_clumsiness",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "cầm đũa nó cứ vụng về"
+     }
+    ]
+   },
+   {
+    "name": "gait_disturbance",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đi thì hay vấp, hôm trước suýt ngã"
+     }
+    ]
+   },
+   {
+    "name": "fever",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s3",
+      "quote": "Có sốt, sụt cân gì không bác"
+     },
+     {
+      "segment_id": "s4",
+      "quote": "Không"
+     }
+    ]
+   },
+   {
+    "name": "unexplained_weight_loss",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s3",
+      "quote": "Có sốt, sụt cân gì không bác"
+     },
+     {
+      "segment_id": "s4",
+      "quote": "Không, ăn vẫn được, cân vẫn thế"
+     }
+    ]
+   },
+   {
+    "name": "history_of_cancer",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s5",
+      "quote": "Bác có bị ung thư bao giờ chưa"
+     },
+     {
+      "segment_id": "s6",
+      "quote": "Chưa, chưa bao giờ"
+     }
+    ]
+   },
+   {
+    "name": "osteoporosis",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Loãng xương"
+     }
+    ]
+   },
+   {
+    "name": "medical_history",
+    "status": "present",
+    "value": "loãng xương",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Loãng xương"
+     }
+    ]
+   },
+   {
+    "name": "current_medications",
+    "status": "present",
+    "value": "canxi",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "đang uống canxi"
+     }
+    ]
+   },
+   {
+    "name": "previous_surgery",
+    "status": "present",
+    "value": "mổ thay khớp háng trái năm 2019",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "mổ thay khớp háng trái năm 2019"
+     }
+    ]
+   },
+   {
+    "name": "upper_motor_neuron_signs",
+    "status": "positive",
+    "value": "Hoffmann dương tính bên phải",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Hoffmann dương tính bên phải"
+     }
+    ]
+   },
+   {
+    "name": "motor_strength",
+    "status": "present",
+    "value": "tứ chi 4/5",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "sức cơ tứ chi 4/5"
+     }
+    ]
+   },
+   {
+    "name": "sensory_exam",
+    "status": "not_assessed",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Cảm giác thì để lần sau khám kỹ, hôm nay chưa khám"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 70,
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "Bác 70 tuổi"
+     },
+     {
+      "segment_id": "s11",
+      "quote": "70"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "bệnh lý tủy cổ",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "Hướng tới bệnh lý tủy cổ"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "chụp MRI cột sống cổ",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "chụp MRI cột sống cổ cho tôi"
+     }
+    ]
+   }
+  ]
+ }
+}

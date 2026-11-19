@@ -1,0 +1,15 @@
+# case_012 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Bệnh lý tủy cổ, bệnh nhân lớn tuổi kể lan man
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Bác kể cho tôi nghe xem nào.
+BN: Thì đấy, cũng phải 3 tháng nay rồi, hai cái tay tôi nó cứ tê bì, ăn cơm cầm đũa nó cứ vụng về, mà đi thì hay vấp, hôm trước suýt ngã.
+BS: Có sốt, sụt cân gì không bác?
+BN: Không, ăn vẫn được, cân vẫn thế.
+BS: Bác có bị ung thư bao giờ chưa?
+BN: Chưa, chưa bao giờ.
+BS: Bác có bệnh gì khác không?
+BN: Loãng xương, đang uống canxi. Với cả mổ thay khớp háng trái năm 2019.
+BS: Hoffmann dương tính bên phải, Babinski âm tính, sức cơ tứ chi 4/5. Cảm giác thì để lần sau khám kỹ, hôm nay chưa khám.
+BS: Bác 70 tuổi rồi nhỉ?
+BN: 70.
+BS: Hướng tới bệnh lý tủy cổ, chụp MRI cột sống cổ cho tôi.

@@ -1,0 +1,19 @@
+# case_001 · Hội thoại tương đối rõ · vi-en · Thoát vị đĩa đệm L4-L5
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Chào anh, anh ngồi đi. Hôm nay anh khám vì chuyện gì?
+BN: Dạ em bị đau lưng, đau lan xuống chân trái bác sĩ ạ.
+BS: Đau lâu chưa?
+BN: Chắc cũng được 3 tuần rồi.
+BS: Đau nhiều không, nếu 10 là đau nhất thì anh chấm mấy?
+BN: Tầm 6.
+BS: Có tê chân không?
+BN: Có, tê ở ngoài cẳng chân trái.
+BS: Đi tiểu đi cầu bình thường chứ?
+BN: Dạ bình thường.
+BS: Anh nằm xuống tôi khám. Lasègue bên trái dương tính khoảng 45 độ, sức cơ hai chân 5/5.
+BS: Anh năm nay bao nhiêu tuổi?
+BN: Dạ 45.
+BS: Có phim MRI chưa?
+BN: Có, đây ạ.
+BS: MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái.

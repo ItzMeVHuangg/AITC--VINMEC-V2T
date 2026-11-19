@@ -1,0 +1,297 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_006",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Nghi nhiễm trùng cột sống, bệnh nhân ngập ngừng",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_006",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.2,
+    "text": "Anh đau ở đâu?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 1.8,
+    "end_s": 7.0,
+    "text": "Đau giữa lưng, chỗ ngực sau ấy, đau suốt, đêm còn đau hơn, không ngủ được."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 7.6,
+    "end_s": 8.8,
+    "text": "Từ bao giờ?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 9.4,
+    "end_s": 10.6,
+    "text": "Chừng 3 tuần."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 11.2,
+    "end_s": 12.4,
+    "text": "Có sốt không?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 13.0,
+    "end_s": 17.1,
+    "text": "Có, chiều chiều hay sốt, người gầy đi nữa, sụt mấy cân rồi."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 17.7,
+    "end_s": 22.5,
+    "text": "Anh có tiêm chích gì không? Anh nói thật để bác sĩ biết mà điều trị."
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 23.1,
+    "end_s": 25.8,
+    "text": "Ờ... trước có, giờ thì... thỉnh thoảng."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 26.4,
+    "end_s": 28.4,
+    "text": "Anh bị ung thư bao giờ chưa?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 29.0,
+    "end_s": 30.4,
+    "text": "Không, chưa bao giờ."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 31.0,
+    "end_s": 35.6,
+    "text": "Anh 34 tuổi nhỉ. Khám sức cơ hai chân 5/5, không rối loạn cơ tròn."
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 36.2,
+    "end_s": 41.3,
+    "text": "Nghi viêm đốt sống đĩa đệm, cho làm xét nghiệm viêm và MRI có tiêm thuốc."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_006",
+  "dictation_id": "DICT_MOCK_006",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau giữa lưng vùng ngực, đau liên tục, đêm đau hơn",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "Đau giữa lưng, chỗ ngực sau ấy, đau suốt, đêm còn đau hơn"
+     }
+    ]
+   },
+   {
+    "name": "thoracic_pain",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "Đau giữa lưng, chỗ ngực sau ấy"
+     }
+    ]
+   },
+   {
+    "name": "non_mechanical_pain",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đau suốt, đêm còn đau hơn"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "3 tuần",
+    "evidence": [
+     {
+      "segment_id": "s3",
+      "quote": "Từ bao giờ"
+     },
+     {
+      "segment_id": "s4",
+      "quote": "Chừng 3 tuần"
+     }
+    ]
+   },
+   {
+    "name": "fever",
+    "status": "positive",
+    "value": "chiều chiều",
+    "evidence": [
+     {
+      "segment_id": "s5",
+      "quote": "Có sốt không"
+     },
+     {
+      "segment_id": "s6",
+      "quote": "chiều chiều hay sốt"
+     }
+    ]
+   },
+   {
+    "name": "unexplained_weight_loss",
+    "status": "positive",
+    "value": "sụt mấy cân",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "người gầy đi nữa, sụt mấy cân rồi"
+     }
+    ]
+   },
+   {
+    "name": "iv_drug_use",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Anh có tiêm chích gì không"
+     },
+     {
+      "segment_id": "s8",
+      "quote": "trước có, giờ thì... thỉnh thoảng"
+     }
+    ]
+   },
+   {
+    "name": "history_of_cancer",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Anh bị ung thư bao giờ chưa"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "Không, chưa bao giờ"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 34,
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Anh 34 tuổi"
+     }
+    ]
+   },
+   {
+    "name": "motor_strength",
+    "status": "present",
+    "value": "hai chân 5/5",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "sức cơ hai chân 5/5"
+     }
+    ]
+   },
+   {
+    "name": "bowel_bladder_symptoms",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "không rối loạn cơ tròn"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "nghi viêm đốt sống đĩa đệm",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "Nghi viêm đốt sống đĩa đệm"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "xét nghiệm viêm và MRI có tiêm thuốc",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "cho làm xét nghiệm viêm và MRI có tiêm thuốc"
+     }
+    ]
+   }
+  ]
+ }
+}

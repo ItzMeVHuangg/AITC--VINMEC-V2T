@@ -1,0 +1,309 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_002",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Nghi hội chứng chùm đuôi ngựa",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_002",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 2.1,
+    "text": "Chị ngồi đây. Sao, chị bị sao?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 2.7,
+    "end_s": 9.6,
+    "text": "Dạ em đau lưng mấy hôm nay, mà hôm qua tới giờ nó tê tê cái chỗ... chỗ mông với chỗ kín ấy bác sĩ."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 10.2,
+    "end_s": 13.0,
+    "text": "Tê vùng yên ngựa hả? Đi tiểu được không?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 13.6,
+    "end_s": 17.1,
+    "text": "Dạ sáng giờ em mắc mà không đi được, phải rặn mãi."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 17.7,
+    "end_s": 19.0,
+    "text": "Chân có yếu không?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 19.6,
+    "end_s": 24.4,
+    "text": "Có, hai chân nó cứ bủn rủn, yếu đi nhanh lắm, từ hôm qua tới giờ đó."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 25.0,
+    "end_s": 26.3,
+    "text": "Chị bao nhiêu tuổi?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 26.9,
+    "end_s": 28.1,
+    "text": "38."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 28.7,
+    "end_s": 29.9,
+    "text": "Sốt không?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 30.5,
+    "end_s": 31.7,
+    "text": "Không, không sốt."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 32.3,
+    "end_s": 39.0,
+    "text": "Rồi, khám thấy sức cơ hai chân 3/5, giảm cảm giác vùng tầng sinh môn, phản xạ gót giảm hai bên."
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 39.6,
+    "end_s": 44.2,
+    "text": "Cái này nghi hội chứng chùm đuôi ngựa, phải chụp MRI cấp cứu ngay."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_002",
+  "dictation_id": "DICT_MOCK_002",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau lưng mấy hôm nay, tê vùng mông và chỗ kín",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "em đau lưng mấy hôm nay"
+     },
+     {
+      "segment_id": "s2",
+      "quote": "tê tê cái chỗ... chỗ mông với chỗ kín"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "mấy hôm nay",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "mấy hôm nay"
+     }
+    ]
+   },
+   {
+    "name": "saddle_anaesthesia",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "tê tê cái chỗ... chỗ mông với chỗ kín"
+     },
+     {
+      "segment_id": "s3",
+      "quote": "Tê vùng yên ngựa hả"
+     }
+    ]
+   },
+   {
+    "name": "bowel_bladder_symptoms",
+    "status": "positive",
+    "value": "bí tiểu từ sáng",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "sáng giờ em mắc mà không đi được, phải rặn mãi"
+     }
+    ]
+   },
+   {
+    "name": "weakness",
+    "status": "positive",
+    "value": "hai chân",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "hai chân nó cứ bủn rủn, yếu đi nhanh lắm"
+     }
+    ]
+   },
+   {
+    "name": "bilateral_radicular_symptoms",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "hai chân nó cứ bủn rủn, yếu đi nhanh lắm"
+     }
+    ]
+   },
+   {
+    "name": "progressive_neuro_deficit",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "yếu đi nhanh lắm, từ hôm qua tới giờ"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 38,
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Chị bao nhiêu tuổi"
+     },
+     {
+      "segment_id": "s8",
+      "quote": "38"
+     }
+    ]
+   },
+   {
+    "name": "fever",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Sốt không"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "Không, không sốt"
+     }
+    ]
+   },
+   {
+    "name": "motor_strength",
+    "status": "present",
+    "value": "hai chân 3/5",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "sức cơ hai chân 3/5"
+     }
+    ]
+   },
+   {
+    "name": "sensory_exam",
+    "status": "present",
+    "value": "giảm vùng tầng sinh môn",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "giảm cảm giác vùng tầng sinh môn"
+     }
+    ]
+   },
+   {
+    "name": "reflexes",
+    "status": "present",
+    "value": "gót giảm hai bên",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "phản xạ gót giảm hai bên"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "nghi hội chứng chùm đuôi ngựa",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "nghi hội chứng chùm đuôi ngựa"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "chụp MRI cấp cứu",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "phải chụp MRI cấp cứu ngay"
+     }
+    ]
+   }
+  ]
+ }
+}

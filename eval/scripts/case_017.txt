@@ -1,0 +1,15 @@
+# case_017 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Yếu bàn chân tiến triển nhanh, trả lời mơ hồ
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Ông bị sao?
+BN: Tôi... cái chân phải nó yếu, đi cứ bị quét chân, mới tuần nay thôi mà yếu nhanh lắm.
+BS: Có đau không?
+BN: Đau, đau từ lưng xuống ngoài bắp chân phải, chắc 7 điểm.
+BS: Đi tiểu có bị bí không?
+BN: Không, không bí.
+BS: Vùng hậu môn, chỗ ngồi có tê không?
+BN: Cái đó... tôi cũng không để ý.
+BS: Ông có bệnh gì?
+BN: Tiểu đường, uống metformin.
+BS: Ông 55 tuổi. Sức cơ gấp mu bàn chân phải 2/5, cảm giác giảm mu bàn chân phải. eGFR 75.
+BS: Nghĩ chèn ép rễ L5 phải cấp, cho MRI cấp cứu để xem mổ.

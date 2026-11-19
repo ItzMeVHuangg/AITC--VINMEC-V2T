@@ -1,0 +1,16 @@
+# case_009 · Hội thoại tương đối rõ · en · Cervical radiculopathy (English conversation)
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Hi, what brings you in today?
+BN: I've had this neck pain going down into my right arm.
+BS: How long has it been?
+BN: About 2 months now.
+BS: On a scale of 0 to 10, how bad is the pain?
+BN: I'd say 5.
+BS: Any numbness or weakness?
+BN: Some numbness in my right thumb, but no weakness.
+BS: Any problems with bladder or bowel control?
+BN: No, none.
+BS: How old are you?
+BN: 41.
+BS: Hoffmann is negative. Your MRI shows a C5-C6 disc herniation pressing on the right C6 root, so this is a cervical radiculopathy.

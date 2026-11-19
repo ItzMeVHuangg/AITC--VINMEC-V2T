@@ -1,0 +1,16 @@
+# case_016 · Hội thoại tương đối rõ · vi-en · Đau rễ cổ ở phụ nữ đang cho con bú
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Chị đau ở đâu?
+BN: Em đau cổ, lan xuống vai với cánh tay trái, 3 tuần nay rồi.
+BS: Đau mấy điểm trên 10?
+BN: Khoảng 5.
+BS: Có tê không?
+BN: Tê ngón cái với ngón trỏ bên trái.
+BS: Tay có yếu, cầm nắm có vụng không?
+BN: Không yếu, cầm nắm vẫn bình thường.
+BS: Chị có đang cho con bú không?
+BN: Dạ có, bé được 5 tháng.
+BS: Có bệnh gan thận gì không?
+BN: Không ạ.
+BS: Phản xạ gân cơ nhị đầu trái giảm, Hoffmann âm tính. Chị 28 tuổi, nặng 50 kg. Cho chụp MRI cột sống cổ.

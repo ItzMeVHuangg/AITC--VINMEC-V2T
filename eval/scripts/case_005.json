@@ -1,0 +1,248 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_005",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Chấn thương đầu, đang dùng chống kết tập tiểu cầu (cháu trả lời thay)",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_005",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.3,
+    "text": "Ông bị làm sao vậy?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 1.9,
+    "end_s": 6.1,
+    "text": "Ông cháu hôm qua đi tắm bị trượt ngã, đập đầu vào thành bồn."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 6.7,
+    "end_s": 8.9,
+    "text": "Ông có ngất hay lơ mơ gì không?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 9.5,
+    "end_s": 12.6,
+    "text": "Không, ông vẫn tỉnh, nói chuyện bình thường."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 13.2,
+    "end_s": 14.4,
+    "text": "Có nôn không?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 15.0,
+    "end_s": 17.7,
+    "text": "Không nôn ạ. À mà có buồn nôn một chút."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 18.3,
+    "end_s": 19.9,
+    "text": "Ông đang uống thuốc gì?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 20.5,
+    "end_s": 25.4,
+    "text": "Ông uống clopidogrel, thuốc chống kết tập tiểu cầu ấy, bác sĩ tim cho."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 26.0,
+    "end_s": 28.1,
+    "text": "Ông năm nay 80 rồi phải không?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 28.7,
+    "end_s": 29.9,
+    "text": "Dạ 80."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 30.5,
+    "end_s": 35.5,
+    "text": "Khám không thấy dấu thần kinh khu trú. Cho chụp CT sọ não, theo dõi sát."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_005",
+  "dictation_id": "DICT_MOCK_005",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "trượt ngã đập đầu",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "trượt ngã, đập đầu vào thành bồn"
+     }
+    ]
+   },
+   {
+    "name": "head_injury",
+    "status": "positive",
+    "value": "hôm qua",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đập đầu vào thành bồn"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "hôm qua",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "hôm qua"
+     }
+    ]
+   },
+   {
+    "name": "altered_consciousness",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s3",
+      "quote": "có ngất hay lơ mơ gì không"
+     },
+     {
+      "segment_id": "s4",
+      "quote": "Không, ông vẫn tỉnh"
+     }
+    ]
+   },
+   {
+    "name": "repeated_vomiting",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "Không nôn"
+     }
+    ]
+   },
+   {
+    "name": "anticoagulant_use",
+    "status": "positive",
+    "value": "clopidogrel",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "clopidogrel, thuốc chống kết tập tiểu cầu"
+     }
+    ]
+   },
+   {
+    "name": "current_medications",
+    "status": "present",
+    "value": "clopidogrel",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Ông uống clopidogrel"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 80,
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Ông năm nay 80"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "Dạ 80"
+     }
+    ]
+   },
+   {
+    "name": "new_focal_deficit",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "không thấy dấu thần kinh khu trú"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "chụp CT sọ não, theo dõi sát",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Cho chụp CT sọ não, theo dõi sát"
+     }
+    ]
+   }
+  ]
+ }
+}

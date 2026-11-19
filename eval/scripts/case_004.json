@@ -1,0 +1,345 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_004",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Hẹp ống sống, người cao tuổi dùng chống đông (con gái trả lời thay)",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s13",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_004",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.5,
+    "text": "Bà ơi, bà đau ở đâu ạ?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 2.1,
+    "end_s": 7.0,
+    "text": "Hả? À, đau... đau hai cái chân này này, đi một đoạn là phải ngồi nghỉ."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 7.6,
+    "end_s": 12.9,
+    "text": "Dạ mẹ cháu bị hơn 1 năm nay rồi bác sĩ, đi được chừng 100 mét là phải nghỉ."
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 13.5,
+    "end_s": 15.7,
+    "text": "Bà đau mấy điểm, 10 là đau nhất?"
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 16.3,
+    "end_s": 17.6,
+    "text": "Chắc... 5, 5 thôi."
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 18.2,
+    "end_s": 20.9,
+    "text": "Bà có đang uống thuốc chống đông không?"
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 21.5,
+    "end_s": 26.5,
+    "text": "Có ạ, mẹ cháu uống warfarin vì bị rung nhĩ, với lại bị loãng xương nữa."
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 27.1,
+    "end_s": 28.6,
+    "text": "Gần đây có ngã không?"
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 29.2,
+    "end_s": 30.6,
+    "text": "Không, không có ngã."
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 31.2,
+    "end_s": 34.1,
+    "text": "Xét nghiệm eGFR 38, bà bao nhiêu tuổi nhỉ?"
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 34.7,
+    "end_s": 35.9,
+    "text": "74 rồi."
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 36.5,
+    "end_s": 40.9,
+    "text": "Khám Lasègue âm tính hai bên, sức cơ 5/5, cảm giác bình thường."
+   },
+   {
+    "segment_id": "s13",
+    "start_s": 41.5,
+    "end_s": 44.7,
+    "text": "Chắc là hẹp ống sống thắt lưng, cho chụp MRI."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_004",
+  "dictation_id": "DICT_MOCK_004",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau hai chân, đi một đoạn phải ngồi nghỉ",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đau hai cái chân này này, đi một đoạn là phải ngồi nghỉ"
+     }
+    ]
+   },
+   {
+    "name": "bilateral_radicular_symptoms",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đau hai cái chân"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "hơn 1 năm",
+    "evidence": [
+     {
+      "segment_id": "s3",
+      "quote": "hơn 1 năm nay"
+     }
+    ]
+   },
+   {
+    "name": "pain_vas",
+    "status": "present",
+    "value": 5,
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "Bà đau mấy điểm, 10 là đau nhất"
+     },
+     {
+      "segment_id": "s5",
+      "quote": "5, 5 thôi"
+     }
+    ]
+   },
+   {
+    "name": "anticoagulant_use",
+    "status": "positive",
+    "value": "warfarin",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "Bà có đang uống thuốc chống đông không"
+     },
+     {
+      "segment_id": "s7",
+      "quote": "mẹ cháu uống warfarin"
+     }
+    ]
+   },
+   {
+    "name": "current_medications",
+    "status": "present",
+    "value": "warfarin",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "uống warfarin vì bị rung nhĩ"
+     }
+    ]
+   },
+   {
+    "name": "medical_history",
+    "status": "present",
+    "value": "rung nhĩ, loãng xương",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "bị rung nhĩ"
+     },
+     {
+      "segment_id": "s7",
+      "quote": "bị loãng xương"
+     }
+    ]
+   },
+   {
+    "name": "osteoporosis",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "bị loãng xương"
+     }
+    ]
+   },
+   {
+    "name": "significant_trauma",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Gần đây có ngã không"
+     },
+     {
+      "segment_id": "s9",
+      "quote": "Không, không có ngã"
+     }
+    ]
+   },
+   {
+    "name": "egfr",
+    "status": "present",
+    "value": 38,
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "eGFR 38"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 74,
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "bà bao nhiêu tuổi"
+     },
+     {
+      "segment_id": "s11",
+      "quote": "74 rồi"
+     }
+    ]
+   },
+   {
+    "name": "straight_leg_raise",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "Lasègue âm tính hai bên"
+     }
+    ]
+   },
+   {
+    "name": "motor_strength",
+    "status": "present",
+    "value": "5/5",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "sức cơ 5/5"
+     }
+    ]
+   },
+   {
+    "name": "sensory_exam",
+    "status": "present",
+    "value": "bình thường",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "cảm giác bình thường"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "hẹp ống sống thắt lưng",
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "Chắc là hẹp ống sống thắt lưng"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "chụp MRI",
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "cho chụp MRI"
+     }
+    ]
+   }
+  ]
+ }
+}

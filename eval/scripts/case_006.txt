@@ -1,0 +1,15 @@
+# case_006 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Nghi nhiễm trùng cột sống, bệnh nhân ngập ngừng
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Anh đau ở đâu?
+BN: Đau giữa lưng, chỗ ngực sau ấy, đau suốt, đêm còn đau hơn, không ngủ được.
+BS: Từ bao giờ?
+BN: Chừng 3 tuần.
+BS: Có sốt không?
+BN: Có, chiều chiều hay sốt, người gầy đi nữa, sụt mấy cân rồi.
+BS: Anh có tiêm chích gì không? Anh nói thật để bác sĩ biết mà điều trị.
+BN: Ờ... trước có, giờ thì... thỉnh thoảng.
+BS: Anh bị ung thư bao giờ chưa?
+BN: Không, chưa bao giờ.
+BS: Anh 34 tuổi nhỉ. Khám sức cơ hai chân 5/5, không rối loạn cơ tròn.
+BS: Nghi viêm đốt sống đĩa đệm, cho làm xét nghiệm viêm và MRI có tiêm thuốc.

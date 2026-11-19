@@ -1,0 +1,16 @@
+# case_013 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Chấn thương đầu do tai nạn giao thông
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Em bị tai nạn lúc nào?
+BN: Dạ khoảng 2 tiếng trước, xe máy va với ô tô, em bị đập đầu xuống đường.
+BS: Lúc đó có bất tỉnh không?
+BN: Dạ không, em vẫn nhớ hết.
+BS: Giờ đau đầu không, mấy điểm?
+BN: Đau, chắc 4 điểm. Hơi buồn nôn nhưng chưa nôn.
+BS: Có co giật, yếu tay chân gì không?
+BN: Không ạ.
+BS: Có uống thuốc chống đông gì không?
+BN: Em không uống thuốc gì.
+BS: Em bao nhiêu tuổi?
+BN: 22.
+BS: Glasgow 15, đồng tử đều. Cho chụp CT sọ não, theo dõi tại khoa.

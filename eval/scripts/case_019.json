@@ -1,0 +1,363 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_019",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "en",
+ "topic": "Lumbar radiculopathy (English, casual speech)",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s13",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s14",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s15",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s16",
+   "speaker": "BN"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_019",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.7,
+    "text": "So, uh, what's going on?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 2.3,
+    "end_s": 7.6,
+    "text": "My lower back, it's been killing me, and it, like, shoots down my left leg."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 8.2,
+    "end_s": 9.4,
+    "text": "Since when?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 10.0,
+    "end_s": 12.5,
+    "text": "Maybe 6 weeks? Yeah, about 6 weeks."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 13.1,
+    "end_s": 14.3,
+    "text": "Pain out of 10?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 14.9,
+    "end_s": 16.1,
+    "text": "6, I guess."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 16.7,
+    "end_s": 17.9,
+    "text": "Any numbness?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 18.5,
+    "end_s": 23.2,
+    "text": "Yeah, the top of my left foot feels numb. My leg isn't weak though."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 23.8,
+    "end_s": 26.7,
+    "text": "Fever, weight loss, any history of cancer?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 27.3,
+    "end_s": 29.1,
+    "text": "No, no, nothing like that."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 29.7,
+    "end_s": 33.3,
+    "text": "Any numbness around your bottom, or trouble peeing?"
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 33.9,
+    "end_s": 35.1,
+    "text": "No."
+   },
+   {
+    "segment_id": "s13",
+    "start_s": 35.7,
+    "end_s": 41.0,
+    "text": "Straight leg raise is positive at 40 degrees on the left. You're 50, right?"
+   },
+   {
+    "segment_id": "s14",
+    "start_s": 41.6,
+    "end_s": 42.8,
+    "text": "Yep, 50."
+   },
+   {
+    "segment_id": "s15",
+    "start_s": 43.4,
+    "end_s": 44.6,
+    "text": "Any allergies?"
+   },
+   {
+    "segment_id": "s16",
+    "start_s": 45.2,
+    "end_s": 46.4,
+    "text": "Sulfa drugs."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_019",
+  "dictation_id": "DICT_MOCK_019",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "low back pain shooting down the left leg",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "My lower back, it's been killing me"
+     }
+    ]
+   },
+   {
+    "name": "radiating_pain",
+    "status": "positive",
+    "value": "down the left leg",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "shoots down my left leg"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "about 6 weeks",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "about 6 weeks"
+     }
+    ]
+   },
+   {
+    "name": "pain_vas",
+    "status": "present",
+    "value": 6,
+    "evidence": [
+     {
+      "segment_id": "s5",
+      "quote": "Pain out of 10"
+     },
+     {
+      "segment_id": "s6",
+      "quote": "6, I guess"
+     }
+    ]
+   },
+   {
+    "name": "numbness",
+    "status": "positive",
+    "value": "top of the left foot",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "the top of my left foot feels numb"
+     }
+    ]
+   },
+   {
+    "name": "weakness",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "My leg isn't weak though"
+     }
+    ]
+   },
+   {
+    "name": "fever",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Fever, weight loss, any history of cancer"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "No, no, nothing like that"
+     }
+    ]
+   },
+   {
+    "name": "unexplained_weight_loss",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Fever, weight loss, any history of cancer"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "No, no, nothing like that"
+     }
+    ]
+   },
+   {
+    "name": "history_of_cancer",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Fever, weight loss, any history of cancer"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "No, no, nothing like that"
+     }
+    ]
+   },
+   {
+    "name": "saddle_anaesthesia",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Any numbness around your bottom"
+     },
+     {
+      "segment_id": "s12",
+      "quote": "No"
+     }
+    ]
+   },
+   {
+    "name": "bowel_bladder_symptoms",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "trouble peeing"
+     },
+     {
+      "segment_id": "s12",
+      "quote": "No"
+     }
+    ]
+   },
+   {
+    "name": "straight_leg_raise",
+    "status": "positive",
+    "value": "positive at 40 degrees on the left",
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "Straight leg raise is positive at 40 degrees on the left"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 50,
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "You're 50"
+     },
+     {
+      "segment_id": "s14",
+      "quote": "Yep, 50"
+     }
+    ]
+   },
+   {
+    "name": "allergies",
+    "status": "present",
+    "value": "sulfa drugs",
+    "evidence": [
+     {
+      "segment_id": "s15",
+      "quote": "Any allergies"
+     },
+     {
+      "segment_id": "s16",
+      "quote": "Sulfa drugs"
+     }
+    ]
+   }
+  ]
+ }
+}

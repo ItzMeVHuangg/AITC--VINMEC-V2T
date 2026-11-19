@@ -1,0 +1,19 @@
+# case_019 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · en · Lumbar radiculopathy (English, casual speech)
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: So, uh, what's going on?
+BN: My lower back, it's been killing me, and it, like, shoots down my left leg.
+BS: Since when?
+BN: Maybe 6 weeks? Yeah, about 6 weeks.
+BS: Pain out of 10?
+BN: 6, I guess.
+BS: Any numbness?
+BN: Yeah, the top of my left foot feels numb. My leg isn't weak though.
+BS: Fever, weight loss, any history of cancer?
+BN: No, no, nothing like that.
+BS: Any numbness around your bottom, or trouble peeing?
+BN: No.
+BS: Straight leg raise is positive at 40 degrees on the left. You're 50, right?
+BN: Yep, 50.
+BS: Any allergies?
+BN: Sulfa drugs.

@@ -1,0 +1,14 @@
+# case_005 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Chấn thương đầu, đang dùng chống kết tập tiểu cầu (cháu trả lời thay)
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Ông bị làm sao vậy?
+Người nhà: Ông cháu hôm qua đi tắm bị trượt ngã, đập đầu vào thành bồn.
+BS: Ông có ngất hay lơ mơ gì không?
+Người nhà: Không, ông vẫn tỉnh, nói chuyện bình thường.
+BS: Có nôn không?
+Người nhà: Không nôn ạ. À mà có buồn nôn một chút.
+BS: Ông đang uống thuốc gì?
+Người nhà: Ông uống clopidogrel, thuốc chống kết tập tiểu cầu ấy, bác sĩ tim cho.
+BS: Ông năm nay 80 rồi phải không?
+Người nhà: Dạ 80.
+BS: Khám không thấy dấu thần kinh khu trú. Cho chụp CT sọ não, theo dõi sát.

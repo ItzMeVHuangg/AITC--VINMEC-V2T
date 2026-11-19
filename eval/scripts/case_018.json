@@ -1,0 +1,329 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_018",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Đau cột sống ngực, tiền sử ung thư vú",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_018",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.2,
+    "text": "Bà đau chỗ nào?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 1.8,
+    "end_s": 7.1,
+    "text": "Đau giữa lưng, chỗ này này, đau cả đêm, 2 tháng nay rồi, càng ngày càng đau."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 7.7,
+    "end_s": 9.8,
+    "text": "Trước đây bà có bệnh gì không?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 10.4,
+    "end_s": 12.9,
+    "text": "Tôi bị ung thư vú, mổ năm 2018 rồi."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 13.5,
+    "end_s": 14.7,
+    "text": "Có sụt cân không?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 15.3,
+    "end_s": 18.2,
+    "text": "Có, sụt cân, chắc phải 5 kg trong 2 tháng."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 18.8,
+    "end_s": 20.0,
+    "text": "Sốt không?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 20.6,
+    "end_s": 21.8,
+    "text": "Không."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 22.4,
+    "end_s": 23.6,
+    "text": "Đi lại thế nào?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 24.2,
+    "end_s": 29.0,
+    "text": "Dạo này đi hay chao đảo, mất thăng bằng. Đi tiểu thì vẫn bình thường."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 29.6,
+    "end_s": 35.7,
+    "text": "Bà 63 tuổi. Sức cơ hai chân 4/5, phản xạ gối hai bên tăng, Babinski dương tính hai bên."
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 36.3,
+    "end_s": 41.6,
+    "text": "Nghi di căn cột sống ngực, chụp MRI toàn bộ cột sống, mời ung bướu hội chẩn."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_018",
+  "dictation_id": "DICT_MOCK_018",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau giữa lưng, đau cả đêm, tăng dần",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "Đau giữa lưng, chỗ này này, đau cả đêm"
+     }
+    ]
+   },
+   {
+    "name": "thoracic_pain",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "Đau giữa lưng"
+     }
+    ]
+   },
+   {
+    "name": "non_mechanical_pain",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đau cả đêm"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "2 tháng",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "2 tháng nay"
+     }
+    ]
+   },
+   {
+    "name": "medical_history",
+    "status": "present",
+    "value": "ung thư vú",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "ung thư vú"
+     }
+    ]
+   },
+   {
+    "name": "history_of_cancer",
+    "status": "positive",
+    "value": "vú, mổ năm 2018",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "Tôi bị ung thư vú"
+     }
+    ]
+   },
+   {
+    "name": "previous_surgery",
+    "status": "present",
+    "value": "mổ ung thư vú năm 2018",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "ung thư vú, mổ năm 2018"
+     }
+    ]
+   },
+   {
+    "name": "unexplained_weight_loss",
+    "status": "positive",
+    "value": "5 kg trong 2 tháng",
+    "evidence": [
+     {
+      "segment_id": "s6",
+      "quote": "sụt cân, chắc phải 5 kg trong 2 tháng"
+     }
+    ]
+   },
+   {
+    "name": "fever",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Sốt không"
+     },
+     {
+      "segment_id": "s8",
+      "quote": "Không"
+     }
+    ]
+   },
+   {
+    "name": "gait_disturbance",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "đi hay chao đảo, mất thăng bằng"
+     }
+    ]
+   },
+   {
+    "name": "bowel_bladder_symptoms",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "Đi tiểu thì vẫn bình thường"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 63,
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Bà 63 tuổi"
+     }
+    ]
+   },
+   {
+    "name": "motor_strength",
+    "status": "present",
+    "value": "hai chân 4/5",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Sức cơ hai chân 4/5"
+     }
+    ]
+   },
+   {
+    "name": "reflexes",
+    "status": "present",
+    "value": "gối hai bên tăng",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "phản xạ gối hai bên tăng"
+     }
+    ]
+   },
+   {
+    "name": "upper_motor_neuron_signs",
+    "status": "positive",
+    "value": "Babinski dương tính hai bên",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Babinski dương tính hai bên"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "nghi di căn cột sống ngực",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "Nghi di căn cột sống ngực"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "MRI toàn bộ cột sống, mời ung bướu hội chẩn",
+    "evidence": [
+     {
+      "segment_id": "s12",
+      "quote": "chụp MRI toàn bộ cột sống, mời ung bướu hội chẩn"
+     }
+    ]
+   }
+  ]
+ }
+}

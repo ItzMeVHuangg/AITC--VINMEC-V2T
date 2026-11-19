@@ -1,0 +1,15 @@
+# case_018 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Đau cột sống ngực, tiền sử ung thư vú
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Bà đau chỗ nào?
+BN: Đau giữa lưng, chỗ này này, đau cả đêm, 2 tháng nay rồi, càng ngày càng đau.
+BS: Trước đây bà có bệnh gì không?
+BN: Tôi bị ung thư vú, mổ năm 2018 rồi.
+BS: Có sụt cân không?
+BN: Có, sụt cân, chắc phải 5 kg trong 2 tháng.
+BS: Sốt không?
+BN: Không.
+BS: Đi lại thế nào?
+BN: Dạo này đi hay chao đảo, mất thăng bằng. Đi tiểu thì vẫn bình thường.
+BS: Bà 63 tuổi. Sức cơ hai chân 4/5, phản xạ gối hai bên tăng, Babinski dương tính hai bên.
+BS: Nghi di căn cột sống ngực, chụp MRI toàn bộ cột sống, mời ung bướu hội chẩn.

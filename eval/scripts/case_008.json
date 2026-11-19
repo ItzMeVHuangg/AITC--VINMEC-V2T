@@ -1,0 +1,237 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_008",
+ "style": "C2",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Đau đầu kiểu sét đánh (chồng bổ sung)",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "Người nhà"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_008",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 1.2,
+    "text": "Chị bị sao?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 1.8,
+    "end_s": 9.0,
+    "text": "Em... tối qua đang ngồi tự nhiên đau đầu, đau dữ dội lắm, như bị ai đánh vào đầu ấy, đau đột ngột luôn."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 9.6,
+    "end_s": 10.8,
+    "text": "Có nôn không?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 11.4,
+    "end_s": 12.8,
+    "text": "Có, nôn mấy lần rồi."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 13.4,
+    "end_s": 17.8,
+    "text": "Nó nói hơi lẫn lẫn từ sáng bác sĩ ạ, hỏi gì trả lời không đúng."
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 18.4,
+    "end_s": 19.6,
+    "text": "Có co giật không?"
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 20.2,
+    "end_s": 21.5,
+    "text": "Không thấy co giật."
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 22.1,
+    "end_s": 26.7,
+    "text": "Chị bị huyết áp cao phải không, có uống thuốc chống đông gì không?"
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 27.3,
+    "end_s": 30.7,
+    "text": "Huyết áp thì có, còn thuốc chống đông thì không."
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 31.3,
+    "end_s": 36.3,
+    "text": "Chị 55 tuổi. Cho chụp CT sọ não cấp cứu, loại trừ xuất huyết dưới nhện."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_008",
+  "dictation_id": "DICT_MOCK_008",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau đầu dữ dội đột ngột từ tối qua",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "tự nhiên đau đầu, đau dữ dội lắm"
+     }
+    ]
+   },
+   {
+    "name": "thunderclap_headache",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "đau dữ dội lắm, như bị ai đánh vào đầu ấy, đau đột ngột luôn"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "từ tối qua",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "tối qua"
+     }
+    ]
+   },
+   {
+    "name": "repeated_vomiting",
+    "status": "positive",
+    "value": "mấy lần",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "nôn mấy lần rồi"
+     }
+    ]
+   },
+   {
+    "name": "altered_consciousness",
+    "status": "positive",
+    "evidence": [
+     {
+      "segment_id": "s5",
+      "quote": "hơi lẫn lẫn từ sáng"
+     }
+    ]
+   },
+   {
+    "name": "seizure",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Không thấy co giật"
+     }
+    ]
+   },
+   {
+    "name": "medical_history",
+    "status": "present",
+    "value": "tăng huyết áp",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Chị bị huyết áp cao phải không"
+     },
+     {
+      "segment_id": "s9",
+      "quote": "Huyết áp thì có"
+     }
+    ]
+   },
+   {
+    "name": "anticoagulant_use",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "có uống thuốc chống đông gì không"
+     },
+     {
+      "segment_id": "s9",
+      "quote": "thuốc chống đông thì không"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 55,
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "Chị 55 tuổi"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "chụp CT sọ não cấp cứu, loại trừ xuất huyết dưới nhện",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "Cho chụp CT sọ não cấp cứu, loại trừ xuất huyết dưới nhện"
+     }
+    ]
+   }
+  ]
+ }
+}

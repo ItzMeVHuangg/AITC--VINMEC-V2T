@@ -1,0 +1,16 @@
+# case_010 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Co giật lần đầu, tiền sử ung thư (con trai kể, có sửa lời)
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Chú bị sao ạ?
+Người nhà: Bố em hôm kia, à không, hôm thứ bảy, bị co giật cả người, lần đầu tiên luôn.
+BS: Co giật bao lâu?
+Người nhà: Chắc 2, 3 phút gì đó.
+BS: Chú có bệnh gì trước đây không?
+Người nhà: Bố em bị ung thư phổi, đang hóa trị.
+BS: Tay chân có yếu bên nào không?
+BN: Dạo này tay chân bên phải yếu dần, cầm cái gì cũng rơi.
+BS: Có sốt không? Đau đầu dữ dội đột ngột không?
+BN: Không sốt. Đau đầu thì lâm râm thôi, không dữ dội.
+BS: Chú 58 tuổi. Đang dùng dexamethasone 4 mg mỗi ngày đúng không?
+Người nhà: Đúng rồi.
+BS: CT sọ não có tổn thương thùy trán trái. Theo dõi u não di căn.

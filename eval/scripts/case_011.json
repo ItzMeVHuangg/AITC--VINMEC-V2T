@@ -1,0 +1,297 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_011",
+ "style": "C1",
+ "format": "conversation",
+ "language_mix": "vi-en",
+ "topic": "Thoát vị đĩa đệm L5-S1, nhân viên văn phòng",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_011",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 4.5,
+    "text": "Em 29 tuổi, làm văn phòng, khám vì đau lưng lan xuống chân phải."
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 5.1,
+    "end_s": 6.3,
+    "text": "Bị từ khi nào?"
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 6.9,
+    "end_s": 9.8,
+    "text": "Khoảng 2 tuần nay, sau lần bê thùng nước."
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 10.4,
+    "end_s": 11.9,
+    "text": "Đau mấy điểm trên 10?"
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 12.5,
+    "end_s": 13.7,
+    "text": "Chắc 7 điểm."
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 14.3,
+    "end_s": 15.5,
+    "text": "Có tê không?"
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 16.1,
+    "end_s": 17.6,
+    "text": "Tê ở mu bàn chân phải."
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 18.2,
+    "end_s": 22.1,
+    "text": "Tiểu tiện, đại tiện thế nào, có tê ở vùng hậu môn không?"
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 22.7,
+    "end_s": 24.9,
+    "text": "Dạ bình thường, không tê chỗ đó."
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 25.5,
+    "end_s": 32.4,
+    "text": "Khám Lasègue dương tính 30 độ bên phải, sức cơ duỗi ngón cái phải 4/5, phản xạ gân gót bình thường."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 33.0,
+    "end_s": 40.0,
+    "text": "MRI thoát vị đĩa đệm L5-S1 lệch phải. Chẩn đoán thoát vị đĩa đệm L5-S1, cho điều trị nội khoa trước."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_011",
+  "dictation_id": "DICT_MOCK_011",
+  "fields": [
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 29,
+    "evidence": [
+     {
+      "segment_id": "s1",
+      "quote": "29 tuổi"
+     }
+    ]
+   },
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "đau lưng lan xuống chân phải",
+    "evidence": [
+     {
+      "segment_id": "s1",
+      "quote": "khám vì đau lưng lan xuống chân phải"
+     }
+    ]
+   },
+   {
+    "name": "radiating_pain",
+    "status": "positive",
+    "value": "xuống chân phải",
+    "evidence": [
+     {
+      "segment_id": "s1",
+      "quote": "lan xuống chân phải"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "khoảng 2 tuần",
+    "evidence": [
+     {
+      "segment_id": "s3",
+      "quote": "Khoảng 2 tuần nay"
+     }
+    ]
+   },
+   {
+    "name": "pain_vas",
+    "status": "present",
+    "value": 7,
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "Đau mấy điểm trên 10"
+     },
+     {
+      "segment_id": "s5",
+      "quote": "Chắc 7 điểm"
+     }
+    ]
+   },
+   {
+    "name": "numbness",
+    "status": "positive",
+    "value": "mu bàn chân phải",
+    "evidence": [
+     {
+      "segment_id": "s7",
+      "quote": "Tê ở mu bàn chân phải"
+     }
+    ]
+   },
+   {
+    "name": "bowel_bladder_symptoms",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Tiểu tiện, đại tiện thế nào"
+     },
+     {
+      "segment_id": "s9",
+      "quote": "Dạ bình thường"
+     }
+    ]
+   },
+   {
+    "name": "saddle_anaesthesia",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "có tê ở vùng hậu môn không"
+     },
+     {
+      "segment_id": "s9",
+      "quote": "không tê chỗ đó"
+     }
+    ]
+   },
+   {
+    "name": "straight_leg_raise",
+    "status": "positive",
+    "value": "dương tính 30 độ bên phải",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "Lasègue dương tính 30 độ bên phải"
+     }
+    ]
+   },
+   {
+    "name": "motor_strength",
+    "status": "present",
+    "value": "duỗi ngón cái phải 4/5",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "sức cơ duỗi ngón cái phải 4/5"
+     }
+    ]
+   },
+   {
+    "name": "reflexes",
+    "status": "present",
+    "value": "gân gót bình thường",
+    "evidence": [
+     {
+      "segment_id": "s10",
+      "quote": "phản xạ gân gót bình thường"
+     }
+    ]
+   },
+   {
+    "name": "mri_report_text",
+    "status": "present",
+    "value": "thoát vị đĩa đệm L5-S1 lệch phải",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "MRI thoát vị đĩa đệm L5-S1 lệch phải"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "thoát vị đĩa đệm L5-S1",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "Chẩn đoán thoát vị đĩa đệm L5-S1"
+     }
+    ]
+   },
+   {
+    "name": "clinician_notes",
+    "status": "present",
+    "value": "điều trị nội khoa trước",
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "cho điều trị nội khoa trước"
+     }
+    ]
+   }
+  ]
+ }
+}

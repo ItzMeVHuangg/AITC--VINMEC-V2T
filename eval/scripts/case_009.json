@@ -1,0 +1,283 @@
+{
+ "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
+ "case_id": "MOCK_V2T_009",
+ "style": "C1",
+ "format": "conversation",
+ "language_mix": "en",
+ "topic": "Cervical radiculopathy (English conversation)",
+ "script": [
+  {
+   "segment_id": "s1",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s2",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s3",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s4",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s5",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s6",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s7",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s8",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s9",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s10",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s11",
+   "speaker": "BS"
+  },
+  {
+   "segment_id": "s12",
+   "speaker": "BN"
+  },
+  {
+   "segment_id": "s13",
+   "speaker": "BS"
+  }
+ ],
+ "transcript": {
+  "dictation_id": "DICT_MOCK_009",
+  "language": "vi",
+  "asr_model": "gold",
+  "segments": [
+   {
+    "segment_id": "s1",
+    "start_s": 0.0,
+    "end_s": 2.0,
+    "text": "Hi, what brings you in today?"
+   },
+   {
+    "segment_id": "s2",
+    "start_s": 2.6,
+    "end_s": 6.3,
+    "text": "I've had this neck pain going down into my right arm."
+   },
+   {
+    "segment_id": "s3",
+    "start_s": 6.9,
+    "end_s": 8.4,
+    "text": "How long has it been?"
+   },
+   {
+    "segment_id": "s4",
+    "start_s": 9.0,
+    "end_s": 10.3,
+    "text": "About 2 months now."
+   },
+   {
+    "segment_id": "s5",
+    "start_s": 10.9,
+    "end_s": 13.9,
+    "text": "On a scale of 0 to 10, how bad is the pain?"
+   },
+   {
+    "segment_id": "s6",
+    "start_s": 14.5,
+    "end_s": 15.7,
+    "text": "I'd say 5."
+   },
+   {
+    "segment_id": "s7",
+    "start_s": 16.3,
+    "end_s": 18.1,
+    "text": "Any numbness or weakness?"
+   },
+   {
+    "segment_id": "s8",
+    "start_s": 18.7,
+    "end_s": 22.1,
+    "text": "Some numbness in my right thumb, but no weakness."
+   },
+   {
+    "segment_id": "s9",
+    "start_s": 22.7,
+    "end_s": 25.7,
+    "text": "Any problems with bladder or bowel control?"
+   },
+   {
+    "segment_id": "s10",
+    "start_s": 26.3,
+    "end_s": 27.5,
+    "text": "No, none."
+   },
+   {
+    "segment_id": "s11",
+    "start_s": 28.1,
+    "end_s": 29.3,
+    "text": "How old are you?"
+   },
+   {
+    "segment_id": "s12",
+    "start_s": 29.9,
+    "end_s": 31.1,
+    "text": "41."
+   },
+   {
+    "segment_id": "s13",
+    "start_s": 31.7,
+    "end_s": 40.7,
+    "text": "Hoffmann is negative. Your MRI shows a C5-C6 disc herniation pressing on the right C6 root, so this is a cervical radiculopathy."
+   }
+  ]
+ },
+ "gold": {
+  "case_id": "MOCK_V2T_009",
+  "dictation_id": "DICT_MOCK_009",
+  "fields": [
+   {
+    "name": "chief_complaint",
+    "status": "present",
+    "value": "neck pain going down into the right arm",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "neck pain going down into my right arm"
+     }
+    ]
+   },
+   {
+    "name": "radiating_pain",
+    "status": "positive",
+    "value": "into the right arm",
+    "evidence": [
+     {
+      "segment_id": "s2",
+      "quote": "going down into my right arm"
+     }
+    ]
+   },
+   {
+    "name": "symptom_duration",
+    "status": "present",
+    "value": "about 2 months",
+    "evidence": [
+     {
+      "segment_id": "s4",
+      "quote": "About 2 months now"
+     }
+    ]
+   },
+   {
+    "name": "pain_vas",
+    "status": "present",
+    "value": 5,
+    "evidence": [
+     {
+      "segment_id": "s5",
+      "quote": "how bad is the pain"
+     },
+     {
+      "segment_id": "s6",
+      "quote": "I'd say 5"
+     }
+    ]
+   },
+   {
+    "name": "numbness",
+    "status": "positive",
+    "value": "right thumb",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "Some numbness in my right thumb"
+     }
+    ]
+   },
+   {
+    "name": "weakness",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s8",
+      "quote": "no weakness"
+     }
+    ]
+   },
+   {
+    "name": "bowel_bladder_symptoms",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s9",
+      "quote": "Any problems with bladder or bowel control"
+     },
+     {
+      "segment_id": "s10",
+      "quote": "No, none"
+     }
+    ]
+   },
+   {
+    "name": "age_years",
+    "status": "present",
+    "value": 41,
+    "evidence": [
+     {
+      "segment_id": "s11",
+      "quote": "How old are you"
+     },
+     {
+      "segment_id": "s12",
+      "quote": "41"
+     }
+    ]
+   },
+   {
+    "name": "upper_motor_neuron_signs",
+    "status": "negative",
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "Hoffmann is negative"
+     }
+    ]
+   },
+   {
+    "name": "mri_report_text",
+    "status": "present",
+    "value": "C5-C6 disc herniation pressing on the right C6 root",
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "MRI shows a C5-C6 disc herniation pressing on the right C6 root"
+     }
+    ]
+   },
+   {
+    "name": "working_diagnosis",
+    "status": "present",
+    "value": "cervical radiculopathy",
+    "evidence": [
+     {
+      "segment_id": "s13",
+      "quote": "this is a cervical radiculopathy"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+# case_015 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Đau tái phát sau mổ thoát vị đĩa đệm
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Chị mổ cột sống rồi đúng không?
+BN: Dạ em mổ thoát vị đĩa đệm L4-L5 năm 2021, đỡ được một thời gian, giờ lại đau chân trái, chắc 2 tháng nay rồi.
+BS: Đau mấy điểm?
+BN: 6, có hôm 7, mà chủ yếu là 6.
+BS: Tê ở đâu?
+BN: Tê bắp chân trái. Yếu thì không yếu.
+BS: Điều trị gì chưa?
+BN: Em uống thuốc với đi châm cứu 1 tháng, không đỡ mấy.
+BS: Có dị ứng thuốc gì không?
+BN: Có, em uống ibuprofen bị nổi mẩn.
+BS: Có thai không chị?
+BN: Không ạ.
+BS: Chị cân nặng bao nhiêu?
+BN: 58 cân.
+BS: Lasègue dương tính bên trái, phản xạ gân gót trái giảm. Điện cơ có tổn thương rễ S1 trái mạn tính. Chị 47 tuổi nhé.

@@ -1,0 +1,16 @@
+# case_004 · Hội thoại lộn xộn (ậm ừ, sửa lời, trả lời mơ hồ, người nhà nói thay) · vi-en · Hẹp ống sống, người cao tuổi dùng chống đông (con gái trả lời thay)
+# SYNTHETIC — kịch bản hội thoại để ghi âm (đọc tự nhiên, cứ ậm ừ/ngắt lời như thật).
+
+BS: Bà ơi, bà đau ở đâu ạ?
+BN: Hả? À, đau... đau hai cái chân này này, đi một đoạn là phải ngồi nghỉ.
+Người nhà: Dạ mẹ cháu bị hơn 1 năm nay rồi bác sĩ, đi được chừng 100 mét là phải nghỉ.
+BS: Bà đau mấy điểm, 10 là đau nhất?
+BN: Chắc... 5, 5 thôi.
+BS: Bà có đang uống thuốc chống đông không?
+Người nhà: Có ạ, mẹ cháu uống warfarin vì bị rung nhĩ, với lại bị loãng xương nữa.
+BS: Gần đây có ngã không?
+Người nhà: Không, không có ngã.
+BS: Xét nghiệm eGFR 38, bà bao nhiêu tuổi nhỉ?
+Người nhà: 74 rồi.
+BS: Khám Lasègue âm tính hai bên, sức cơ 5/5, cảm giác bình thường.
+BS: Chắc là hẹp ống sống thắt lưng, cho chụp MRI.
