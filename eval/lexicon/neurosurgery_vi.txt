@@ -1,0 +1,259 @@
+# Lexicon Ngoại thần kinh — cột sống (T-002). SYNTHETIC/dev resource, cần bác sĩ mentor duyệt (OQ-06).
+# Định dạng: <dạng chuẩn> | <bí danh 1> | <bí danh 2> ...
+#   - Dạng chuẩn: đưa vào hotwords/initial_prompt của ASR, dùng đo MTER, đích của sửa thuật ngữ.
+#   - Bí danh: cách ASR hay nghe nhầm / cách đánh vần → được THAY THẾ NGUYÊN VĂN bằng dạng chuẩn.
+#     Chỉ thêm bí danh không thể là từ thường (tránh sửa sai câu bình thường).
+# Dòng bắt đầu bằng # là chú thích.
+
+# --- Giải phẫu cột sống
+cột sống
+cột sống cổ
+cột sống ngực
+cột sống thắt lưng
+cột sống cùng cụt
+thắt lưng
+đốt sống
+thân đốt sống
+cung sau
+mỏm gai
+mỏm ngang
+mấu khớp
+đĩa đệm
+nhân nhầy
+vòng xơ
+dây chằng dọc sau
+dây chằng vàng
+ống sống
+ống sống cổ
+lỗ liên hợp
+lỗ tiếp hợp
+rễ thần kinh
+tủy sống
+tủy cổ
+chóp tủy
+đuôi ngựa
+hội chứng chùm đuôi ngựa
+hội chứng đuôi ngựa
+khớp cùng chậu
+màng cứng
+khoang ngoài màng cứng
+tầng sinh môn
+vùng yên ngựa
+mu bàn chân
+gan bàn chân
+ngón cái
+cẳng chân
+bắp chân
+mặt ngoài cẳng chân
+mặt sau đùi
+cánh tay
+cẳng tay
+bàn tay
+
+# --- Bệnh lý cột sống
+thoát vị đĩa đệm | thoát vị đĩa đện | thoát vị địa đệm | thoát vị đĩa điệm
+phồng đĩa đệm
+lồi đĩa đệm
+thoái hóa cột sống | thoái hoá cột sống
+thoái hóa đĩa đệm
+hẹp ống sống | hẹp ống xống
+hẹp lỗ liên hợp
+trượt đốt sống
+trượt đốt sống thắt lưng
+xẹp đốt sống
+gãy xẹp đốt sống
+gãy đốt sống
+vỡ thân đốt sống
+cong vẹo cột sống
+gù cột sống
+viêm cột sống dính khớp
+viêm đĩa đệm đốt sống
+viêm đốt sống đĩa đệm
+áp xe ngoài màng cứng
+lao cột sống
+u tủy
+u cột sống
+u màng tủy
+u rễ thần kinh
+di căn cột sống
+di căn xương
+bệnh lý tủy cổ
+chèn ép tủy
+chèn ép rễ
+chèn ép rễ thần kinh
+đau thần kinh tọa | đau thần kinh toạ
+đau rễ thần kinh
+bệnh lý rễ
+hội chứng rễ
+hội chứng cổ vai cánh tay
+đau thắt lưng
+đau thắt lưng mạn tính
+đau cột sống cổ
+đau cách hồi
+đau cách hồi thần kinh
+xơ hóa sau mổ
+thoát vị tái phát
+loãng xương
+dày dây chằng vàng
+cốt hóa dây chằng dọc sau
+
+# --- Sọ não / thần kinh chung
+chấn thương sọ não
+chấn thương đầu
+máu tụ ngoài màng cứng
+máu tụ dưới màng cứng
+xuất huyết dưới nhện
+xuất huyết não
+phình mạch não
+u não
+u màng não
+di căn não
+tăng áp lực nội sọ
+động kinh
+co giật
+lú lẫn
+rối loạn ý thức
+liệt nửa người
+dấu thần kinh khu trú
+đau đầu sét đánh
+
+# --- Triệu chứng & dấu hiệu
+tê bì
+dị cảm
+yếu cơ
+teo cơ
+rung giật cơ
+rối loạn cơ tròn
+bí tiểu
+tiểu không tự chủ
+rối loạn đại tiểu tiện
+đại tiện không tự chủ
+tê vùng yên ngựa
+mất cảm giác vùng yên ngựa
+rối loạn dáng đi
+mất thăng bằng
+vụng về bàn tay
+đau lan
+đau kiểu rễ
+sụt cân
+sốt
+suy giảm miễn dịch
+tiêm chích ma túy | tiêm chít ma túy
+chống đông
+chống kết tập tiểu cầu
+suy thận
+suy gan
+mang thai
+cho con bú
+
+# --- Khám thần kinh
+khám thần kinh
+sức cơ
+cảm giác
+phản xạ
+phản xạ gân xương
+phản xạ gân gối
+phản xạ gân gót
+phản xạ gân cơ nhị đầu
+phản xạ gân cơ tam đầu
+tăng phản xạ
+giảm phản xạ
+mất phản xạ
+Lasègue | lát xếch | la sê gơ | lasegue | la-sê-gơ | lát-sếch | lasègues
+Babinski | ba bin ski | ba-bin-ski | babinsky | ba binh ski
+Hoffmann | hốp man | hoffman | hop man | hốp-man
+Spurling | spơ linh | xpơ linh
+Romberg
+clonus | clo nút
+Wassermann | va xéc man
+SLR | ét lờ rờ | ét en rờ | s l r
+nghiệm pháp nâng chân thẳng
+dấu hiệu chuông bấm
+dấu hiệu neuron vận động trên
+Glasgow | gờ la gâu | gla gâu
+đồng tử
+dáng đi
+gấp mu bàn chân
+duỗi ngón cái
+gấp cổ chân
+
+# --- Thang điểm & chỉ số
+VAS | vát | v a s | vê a ét | va ét | vas
+JOA
+ODI
+mJOA
+eGFR | e gờ ép a | i gi ép a | e g f r | egfr | e-GFR
+CRP | xê rờ pê | c r p
+máu lắng
+công thức máu
+
+# --- Cận lâm sàng
+MRI | em rờ i | em a rờ ai | em-rờ-i | m r i | mri
+CT | xê tê | ci ti
+CT sọ não | xê tê sọ não
+X-quang | x quang | ích quang | xquang | x-quang | ích-quang
+EMG | ê em gờ | e m g | i em gi | emg
+EEG | ê ê gờ | e e g | eeg
+điện cơ
+điện não
+chụp cộng hưởng từ
+cộng hưởng từ
+cắt lớp vi tính
+xạ hình xương
+mật độ xương
+DEXA
+
+# --- Phẫu thuật & điều trị
+mổ
+phẫu thuật
+mổ nội soi
+vi phẫu
+lấy nhân đệm
+giải ép
+giải ép thần kinh
+cố định cột sống
+nẹp vít
+hàn xương liên thân đốt
+thay đĩa đệm nhân tạo
+bơm xi măng thân đốt sống
+phong bế rễ
+tiêm ngoài màng cứng
+vật lý trị liệu
+châm cứu
+điều trị nội khoa
+corticoid | cô ti cô ít | coóc ti coi | corticoit | cocticoid
+thuốc giảm đau
+thuốc giãn cơ
+kháng viêm không steroid
+gabapentin
+pregabalin
+paracetamol
+ibuprofen
+meloxicam
+celecoxib
+eperisone
+mecobalamin
+methylprednisolone
+dexamethasone
+warfarin
+apixaban
+rivaroxaban
+dabigatran
+clopidogrel
+aspirin
+metformin
+amlodipin
+
+# --- Tầng cột sống (đích của chuẩn hóa "lờ bốn lờ năm" → L4-L5)
+C1-C2
+C3-C4
+C4-C5
+C5-C6
+C6-C7
+C7-T1
+T12-L1
+L1-L2
+L2-L3
+L3-L4
+L4-L5
+L5-S1
