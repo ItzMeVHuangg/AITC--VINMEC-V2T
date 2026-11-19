@@ -3,75 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>V2T — Đọc bệnh án</title>
+<title>V2T — Voice-to-Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<header class="top">
-  <h1>🎙 Voice-to-Form</h1>
+<header class="masthead">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+    <span class="brand-name">Voice-to-Form</span>
+    <span class="brand-dept">Ngoại thần kinh</span>
+  </div>
   <div class="case">
-    <input id="case-id" value="MOCK_V2T_DEMO" autocomplete="off" aria-label="Mã ca" title="Mã ca">
-    <input id="verified-by" value="dr_mock" autocomplete="off" aria-label="Bác sĩ duyệt" title="Bác sĩ duyệt">
-    <span class="timer" title="Thời gian ca (EForm: 08:30)">⏱ <span id="timer">00:00</span></span>
-    <button id="new-case" class="ghost" type="button">Ca mới</button>
+    <label class="slot"><span>Mã ca</span><input id="case-id" value="MOCK_V2T_DEMO" autocomplete="off" spellcheck="false"></label>
+    <label class="slot"><span>Bác sĩ duyệt</span><input id="verified-by" value="dr_mock" autocomplete="off" spellcheck="false"></label>
+    <div class="clock" title="Thời gian ca khám, so với nhập EForm 8,5 phút">
+      <span id="timer">00:00</span><small>EForm 08:30</small>
+    </div>
+    <button id="new-case" class="btn-quiet" type="button">Ca mới</button>
   </div>
 </header>
-<div id="cloud-banner" class="banner warn" hidden>Chế độ cloud (OpenAI) — chỉ dùng dữ liệu giả lập (<code>MOCK_</code>).</div>
-<div id="cred-banner" class="banner error" hidden>Chưa có <code>OPENAI_API_KEY</code> — chỉ nhập được văn bản.</div>
+
+<div id="cloud-banner" class="banner" hidden>Đang dùng OpenAI (cloud): chỉ dùng hội thoại giả lập, mã ca bắt đầu bằng <code>MOCK_</code>.</div>
+<div id="cred-banner" class="banner banner-error" hidden>Chưa có <code>OPENAI_API_KEY</code> trong <code>.env</code>, nên chỉ nhập được văn bản.</div>
 
 <main>
-  <section class="card" id="input-card">
-    <div class="input-grid">
-      <div class="rec-box">
-        <button id="rec" class="rec" type="button" aria-pressed="false">
-          <span class="dot"></span><span id="rec-label">Ghi âm</span>
-        </button>
-        <span id="rec-time" class="muted" hidden>00:00</span>
-        <label class="upload link">Tải file audio<input id="file" type="file" hidden accept="audio/*,.webm,.m4a,.mp4,.wav,.mp3,.ogg,.flac"></label>
-        <audio id="player" controls hidden></audio>
-        <button id="clear-audio" class="link" type="button" hidden>Xóa audio</button>
-      </div>
-      <div class="text-box">
-        <textarea id="text" rows="5" placeholder="… hoặc dán văn bản bệnh án"></textarea>
-        <select id="sample" aria-label="Kịch bản mẫu"><option value="">Kịch bản mẫu…</option></select>
+  <section id="input-card" class="capture" aria-label="Ghi lại buổi khám">
+    <div class="rec-wrap" id="rec-wrap">
+      <button id="rec" class="rec" type="button" aria-pressed="false" aria-label="Ghi âm">
+        <span class="rec-core" aria-hidden="true"></span>
+      </button>
+      <div class="rec-text">
+        <strong id="rec-label">Bấm để ghi âm buổi khám</strong>
+        <span id="rec-time" hidden>00:00</span>
+        <span id="rec-hint" class="muted">Hội thoại bác sĩ và bệnh nhân, nói tự nhiên.</span>
       </div>
     </div>
+
+    <div class="alt">
+      <label class="btn-quiet upload">Tải file audio<input id="file" type="file" hidden accept="audio/*,.webm,.m4a,.mp4,.wav,.mp3,.ogg,.flac"></label>
+      <button id="toggle-text" class="btn-quiet" type="button" aria-expanded="false" aria-controls="text-panel">Dán văn bản</button>
+    </div>
+
+    <div id="audio-box" class="audio-box" hidden>
+      <audio id="player" controls></audio>
+      <button id="clear-audio" class="btn-link" type="button">Xóa bản ghi</button>
+    </div>
+
+    <div id="text-panel" class="text-panel" hidden>
+      <textarea id="text" rows="6" placeholder="Dán transcript hội thoại, mỗi lượt nói một dòng"></textarea>
+      <select id="sample" aria-label="Kịch bản mẫu"><option value="">Chọn kịch bản mẫu</option></select>
+    </div>
+
     <div class="actions">
-      <button id="fill" class="primary" type="button">Điền form</button>
+      <button id="fill" class="btn-primary" type="button">Điền form</button>
       <span id="fill-status" class="muted" aria-live="polite"></span>
     </div>
-    <div id="notices"></div>
+    <div id="notices" aria-live="polite"></div>
   </section>
 
-  <section class="card" id="review-card" hidden>
-    <div class="review-grid">
-      <div>
-        <h2>Bản nháp <span id="review-count" class="count"></span></h2>
-        <div id="form"></div>
+  <section id="review-card" class="review" hidden aria-label="Duyệt bản nháp">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Bản nháp phiếu khám</h2>
+        <span class="muted">Bấm một dòng để xem câu nguồn</span>
       </div>
-      <aside>
-        <h2>Transcript</h2>
-        <ol id="transcript"></ol>
-      </aside>
+      <div id="form"></div>
     </div>
-    <div class="actions sticky">
-      <button id="export" class="primary" type="button">Xác nhận &amp; xuất</button>
-      <span id="export-status" class="muted" aria-live="polite"></span>
-    </div>
+    <aside class="talk">
+      <h2>Lời nói</h2>
+      <ol id="transcript"></ol>
+    </aside>
   </section>
 
-  <section class="card" id="export-card" hidden>
+  <section id="export-card" class="export" hidden aria-label="Kết quả xuất">
     <div id="export-summary"></div>
+    <div class="export-actions">
+      <button id="download" class="btn-quiet" type="button">Tải JSON</button>
+      <button id="copy" class="btn-quiet" type="button">Sao chép</button>
+    </div>
     <details>
-      <summary>JSON cho AITC</summary>
+      <summary>Xem JSON gửi AITC</summary>
       <pre id="export-json"></pre>
     </details>
-    <div class="row">
-      <button id="download" class="ghost" type="button">Tải JSON</button>
-      <button id="copy" class="ghost" type="button">Sao chép</button>
-    </div>
   </section>
 </main>
+
+<div id="dock" class="dock" hidden>
+  <div class="dock-inner">
+    <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+    <span id="review-count" class="count"></span>
+    <span id="export-status" class="muted" aria-live="polite"></span>
+    <button id="export" class="btn-primary" type="button">Xác nhận và xuất</button>
+  </div>
+</div>
 <script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* V2T web — dictation → draft → per-field review → AITC export. No external deps.
+/* V2T web — conversation → draft → per-field review → AITC export. No external JS deps.
  * All server strings are inserted with textContent (transcripts are untrusted data). */
 "use strict";
 
@@ -10,14 +10,19 @@ const GROUPS = {
 };
 const STATUS = { positive: "Có", negative: "Không", present: "Có giá trị", not_assessed: "Chưa khám" };
 const WARN = {
-  LOW_ASR_CONFIDENCE: "nghe lại", MIXED_MENTIONS: "nhắc nhiều lần, khác nhau",
+  LOW_ASR_CONFIDENCE: "Nghe lại", MIXED_MENTIONS: "Nói nhiều lần khác nhau",
   LLM_UNAVAILABLE: "Không gọi được mô hình ngôn ngữ", EMPTY_TRANSCRIPT: "Không nhận được lời nói",
+};
+const ICONS = {
+  accept: "M4 12.5l5 5L20 6.5",
+  edit: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",
+  reject: "M6 6l12 12M18 6L6 18",
 };
 
 const state = {
   health: null, catalog: {}, result: null, decisions: new Map(), selected: null,
   audioBlob: null, audioName: null, audioUrl: null, startedAt: null, exportRaw: null,
-  recorder: null, recChunks: [], recStart: 0, stopAt: null,
+  recorder: null, recChunks: [], recStart: 0, stopAt: null, meter: null,
 };
 
 function el(tag, attrs = {}, ...children) {
@@ -30,6 +35,15 @@ function el(tag, attrs = {}, ...children) {
   }
   for (const c of children.flat()) if (c !== null && c !== undefined) n.append(c instanceof Node ? c : String(c));
   return n;
+}
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", ICONS[name]);
+  svg.append(p);
+  return svg;
 }
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const valueText = (v) => (v === null || v === undefined || v === "" ? "" : String(v));
@@ -50,7 +64,7 @@ function notice(text, kind = "") {
   $("notices").append(el("div", { class: `notice ${kind}` }, text));
 }
 
-/* ---------------------------------------------------------------- health / catalog / samples */
+/* ---------------------------------------------------------------- boot */
 
 async function boot() {
   const [health, catalog, samples] = await Promise.all([
@@ -62,16 +76,24 @@ async function boot() {
   if (health.cloud && !health.credentials) $("cred-banner").hidden = false;
   if (!health.asr) {
     $("rec").disabled = true; $("file").disabled = true;
-    $("rec").title = "Chưa cấu hình nhận dạng giọng nói — dùng ô văn bản.";
     document.querySelector(".upload").hidden = true;
+    $("rec-label").textContent = "Chưa bật nhận dạng giọng nói";
+    $("rec-hint").textContent = "Dán văn bản hội thoại bên dưới để thử.";
+    showTextPanel(true);
   }
   const sel = $("sample");
-  const styleVi = { C1: "rõ", C2: "lộn xộn" };
+  const styleVi = { C1: "rõ ràng", C2: "lộn xộn" };
   for (const s of samples) sel.append(el("option", { value: s.id }, `${s.topic} (${styleVi[s.style] || s.style})`));
   sel.addEventListener("change", () => {
     const s = samples.find((x) => x.id === sel.value);
-    if (s) { $("text").value = s.text; if (!$("case-id").value.startsWith("MOCK_")) $("case-id").value = s.case_id; }
+    if (s) $("text").value = s.text;
   });
+}
+
+function showTextPanel(open) {
+  $("text-panel").hidden = !open;
+  $("toggle-text").setAttribute("aria-expanded", String(open));
+  $("toggle-text").textContent = open ? "Ẩn ô văn bản" : "Dán văn bản";
 }
 
 /* ---------------------------------------------------------------- timer */
@@ -81,7 +103,7 @@ function elapsed() { return state.startedAt ? (Date.now() - state.startedAt) / 1
 setInterval(() => {
   const s = elapsed();
   $("timer").textContent = fmt(s);
-  $("timer").className = s > BASELINE_S ? "bad" : "";
+  $("timer").classList.toggle("over", s > BASELINE_S);
   if (state.recorder) $("rec-time").textContent = fmt((Date.now() - state.recStart) / 1000);
 }, 500);
 
@@ -89,8 +111,10 @@ function newCase() {
   state.result = null; state.decisions.clear(); state.selected = null; state.exportRaw = null;
   state.startedAt = null; setAudio(null, null);
   $("text").value = ""; $("sample").value = ""; $("notices").replaceChildren(); $("fill-status").textContent = "";
-  $("review-card").hidden = true; $("export-card").hidden = true;
+  $("review-card").hidden = true; $("export-card").hidden = true; $("dock").hidden = true;
   $("timer").textContent = "00:00";
+  if (state.health && state.health.asr) $("rec-label").textContent = "Bấm để ghi âm buổi khám";
+  window.scrollTo({ top: 0 });
 }
 
 /* ---------------------------------------------------------------- audio: record / upload / replay */
@@ -99,8 +123,8 @@ function setAudio(blob, name) {
   if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
   state.audioBlob = blob; state.audioName = name;
   state.audioUrl = blob ? URL.createObjectURL(blob) : null;
+  $("audio-box").hidden = !blob;
   const p = $("player");
-  p.hidden = !blob; $("clear-audio").hidden = !blob;
   if (blob) p.src = state.audioUrl; else p.removeAttribute("src");
 }
 
@@ -109,13 +133,41 @@ function pickMime() {
   return cands.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
 }
 
+/* live voice level → CSS --level on the ring (reassures that the mic hears the conversation) */
+function startMeter(stream) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    const wrap = $("rec-wrap");
+    const tick = () => {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (const v of buf) { const x = (v - 128) / 128; sum += x * x; }
+      wrap.style.setProperty("--level", Math.min(1, Math.sqrt(sum / buf.length) * 5).toFixed(3));
+      state.meter.raf = requestAnimationFrame(tick);
+    };
+    state.meter = { ctx, raf: 0 };
+    tick();
+  } catch { state.meter = null; }
+}
+function stopMeter() {
+  if (!state.meter) return;
+  cancelAnimationFrame(state.meter.raf);
+  state.meter.ctx.close().catch(() => {});
+  state.meter = null;
+  $("rec-wrap").style.setProperty("--level", "0");
+}
+
 async function toggleRecord() {
   if (state.recorder) { state.recorder.stop(); return; }
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true } });
   } catch (e) {
-    notice(`Không mở được micro: ${e.message}. Kiểm tra quyền micro (trang phải chạy ở localhost).`, "error");
+    notice(`Không mở được micro (${e.message}). Cho phép trình duyệt dùng micro rồi bấm ghi âm lại.`, "error");
     return;
   }
   const mime = pickMime();
@@ -123,21 +175,23 @@ async function toggleRecord() {
   state.recChunks = [];
   rec.ondataavailable = (ev) => { if (ev.data.size) state.recChunks.push(ev.data); };
   rec.onstop = () => {
+    stopMeter();
     stream.getTracks().forEach((t) => t.stop());
     const type = rec.mimeType || mime || "audio/webm";
     const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
     setAudio(new Blob(state.recChunks, { type }), `dictation.${ext}`);
     state.recorder = null;
-    $("rec").classList.remove("on"); $("rec").setAttribute("aria-pressed", "false");
-    $("rec-label").textContent = "Ghi lại";
-    $("rec-time").hidden = true;
+    $("rec").classList.remove("on"); $("rec").setAttribute("aria-pressed", "false"); $("rec").setAttribute("aria-label", "Ghi âm");
+    $("rec-label").textContent = "Đã ghi xong. Bấm Điền form, hoặc ghi lại";
+    $("rec-time").hidden = true; $("rec-hint").hidden = false;
   };
   startTimer();
   rec.start(250);
+  startMeter(stream);
   state.recorder = rec; state.recStart = Date.now();
-  $("rec-time").hidden = false;
-  $("rec").classList.add("on"); $("rec").setAttribute("aria-pressed", "true");
-  $("rec-label").textContent = "Dừng";
+  $("rec-time").textContent = "00:00"; $("rec-time").hidden = false; $("rec-hint").hidden = true;
+  $("rec").classList.add("on"); $("rec").setAttribute("aria-pressed", "true"); $("rec").setAttribute("aria-label", "Dừng ghi âm");
+  $("rec-label").textContent = "Đang ghi, bấm để dừng";
 }
 
 function playSegment(seg) {
@@ -158,12 +212,13 @@ async function fill() {
   const caseId = $("case-id").value.trim();
   const text = $("text").value.trim();
   $("notices").replaceChildren();
-  if (!caseId) { notice("Nhập mã ca.", "error"); return; }
-  if (!state.audioBlob && !text) { notice("Hãy ghi âm, tải file audio hoặc dán văn bản.", "error"); return; }
+  if (!caseId) { notice("Nhập mã ca ở góc trên.", "error"); return; }
+  if (state.recorder) { notice("Dừng ghi âm trước khi điền form.", "error"); return; }
+  if (!state.audioBlob && !text) { notice("Ghi âm, tải file audio hoặc dán văn bản trước khi điền form.", "error"); return; }
   startTimer();
   const btn = $("fill");
   btn.disabled = true;
-  $("fill-status").textContent = "Đang xử lý…";
+  $("fill-status").textContent = state.audioBlob ? "Đang nghe và điền form…" : "Đang điền form…";
   try {
     let result;
     if (state.audioBlob) {
@@ -183,10 +238,11 @@ async function fill() {
     render();
     $("export-card").hidden = true;
     $("review-card").hidden = false;
+    $("dock").hidden = false;
     $("review-card").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
     $("fill-status").textContent = "";
-    notice(`Lỗi: ${e.message}`, "error");
+    notice(e.message, "error");
   } finally {
     btn.disabled = false;
   }
@@ -198,7 +254,7 @@ function showGlobalWarnings(result) {
     const w = result.warnings.find((x) => x.code === code);
     if (w) notice(`${WARN[code]}${w.detail ? ` (${w.detail})` : ""}.`, "error");
   }
-  if (!result.draft.fields.length) notice("Không trích xuất được trường nào.", "error");
+  if (!result.draft.fields.length) notice("Không điền được trường nào. Kiểm tra lại bản ghi hoặc văn bản.", "error");
 }
 
 /* ---------------------------------------------------------------- review rendering */
@@ -223,35 +279,37 @@ function render() {
   form.replaceChildren();
   for (const g of Object.keys(GROUPS)) {
     if (!byGroup[g]) continue;
-    form.append(el("div", { class: "group" }, el("h4", {}, GROUPS[g]), byGroup[g].map(([f, i]) => fieldCard(f, i))));
+    form.append(el("section", { class: "group" }, el("h3", {}, GROUPS[g]), byGroup[g].map(([f, i]) => fieldRow(f, i))));
   }
   renderTranscript();
   updateCount();
 }
 
-function fieldCard(f, i) {
+function fieldRow(f, i) {
   const spec = state.catalog[f.name];
   const d = state.decisions.get(i);
   const status = d && d.action === "edit" ? d.status : f.status;
   const value = d && d.action === "edit" ? d.value : f.value;
-  const warns = fieldWarnings(f.name);
-  const card = el("div", {
-    class: `field ${d ? d.action : ""} ${state.selected === i ? "sel" : ""}`, tabindex: "0",
+  const row = el("div", {
+    class: `row ${d && !d.editing ? d.action : ""} ${state.selected === i ? "sel" : ""}`, tabindex: "0",
     onclick: (e) => { if (e.target.closest("button, input, select")) return; select(i); },
     onkeydown: (e) => { if (e.key === "Enter" && !e.target.closest("button, input, select")) select(i); },
   },
-    el("div", { class: "fhead" },
-      el("span", { class: "label" }, spec.label_vi),
-      el("span", {}, status !== "present" ? el("span", { class: `chip ${status}` }, STATUS[status] || status) : null,
-        warns.map((w) => el("span", { class: "badge" }, `⚠ ${w}`)))),
-    valueText(value) ? el("div", { class: "value" }, valueText(value)) : null,
-    state.selected === i ? el("div", { class: "quote" }, f.evidence.map((e) => e.quote).join(" … ")) : null,
+    el("div", { class: "label" }, spec.label_vi),
+    el("div", { class: "val" },
+      el("div", { class: "val-line" },
+        status !== "present" ? el("span", { class: `status ${status}` }, STATUS[status] || status) : null,
+        valueText(value) ? el("span", { class: "value" }, valueText(value)) : null,
+        d && d.action === "edit" && !d.editing ? el("span", { class: "tag-edited" }, "đã sửa") : null,
+        fieldWarnings(f.name).map((w) => el("span", { class: "flag" }, w))),
+      state.selected === i ? el("p", { class: "quote" }, f.evidence.map((e) => e.quote).join(" … ")) : null),
+    d && d.editing ? null : actions(i, d),
   );
-  card.append(d && d.editing ? editor(f, i, spec, status, value) : buttons(i, d));
-  return card;
+  if (d && d.editing) row.append(editor(f, i, spec, status, value));
+  return row;
 }
 
-function buttons(i, d) {
+function actions(i, d) {
   const act = (action) => (e) => {
     e.stopPropagation();
     const cur = state.decisions.get(i);
@@ -260,11 +318,11 @@ function buttons(i, d) {
     else state.decisions.set(i, { action });
     render();
   };
-  const on = (a) => (d && d.action === a ? "on" : "");
-  return el("div", { class: "btns" },
-    el("button", { type: "button", class: on("accept"), onclick: act("accept"), title: "Đồng ý" }, "✓"),
-    el("button", { type: "button", class: on("edit"), onclick: act("edit"), title: "Sửa" }, "✎"),
-    el("button", { type: "button", class: on("reject"), onclick: act("reject"), title: "Bỏ" }, "✗"));
+  const btn = (action, label) => el("button", {
+    type: "button", class: `icon-btn ${action} ${d && d.action === action ? "on" : ""}`, onclick: act(action),
+    title: label, "aria-label": label, "aria-pressed": String(Boolean(d && d.action === action)),
+  }, icon(action));
+  return el("div", { class: "acts" }, btn("accept", "Đồng ý"), btn("edit", "Sửa"), btn("reject", "Bỏ"));
 }
 
 function seedEdit(i) {
@@ -275,19 +333,19 @@ function seedEdit(i) {
 function editor(f, i, spec, status, value) {
   const sel = el("select", { "aria-label": "Trạng thái" },
     statusOptions(spec.kind).map((s) => el("option", { value: s, selected: s === status }, STATUS[s])));
-  const inp = el("input", { value: valueText(value), placeholder: spec.kind === "number" ? `${spec.min_value}–${spec.max_value}` : "giá trị",
+  const inp = el("input", { value: valueText(value), placeholder: spec.kind === "number" ? `${spec.min_value}–${spec.max_value}` : "Giá trị",
     inputmode: spec.kind === "number" ? "decimal" : null, "aria-label": "Giá trị" });
-  const err = el("span", { class: "small bad" });
+  const err = el("span", { class: "err", role: "alert" });
   const sync = () => { inp.disabled = sel.value === "not_assessed" || sel.value === "negative"; };
   sel.addEventListener("change", sync); sync();
   const save = (e) => {
     e.stopPropagation();
     let v = inp.disabled ? null : inp.value.trim() || null;
-    if (sel.value === "present" && v === null) { err.textContent = "Cần giá trị."; return; }
+    if (sel.value === "present" && v === null) { err.textContent = "Nhập giá trị."; return; }
     if (spec.kind === "number" && v !== null) {
       const n = Number(v.replace(",", "."));
       if (!Number.isFinite(n) || (spec.min_value !== null && n < spec.min_value) || (spec.max_value !== null && n > spec.max_value)) {
-        err.textContent = `Số trong khoảng ${spec.min_value}–${spec.max_value}.`; return;
+        err.textContent = `Nhập số từ ${spec.min_value} đến ${spec.max_value}.`; return;
       }
       v = n;
     }
@@ -301,10 +359,11 @@ function editor(f, i, spec, status, value) {
     else if (cur) state.decisions.set(i, { ...cur, editing: false });
     render();
   };
-  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") save(e); });
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") save(e); if (e.key === "Escape") cancel(e); });
+  queueMicrotask(() => (inp.disabled ? sel : inp).focus());
   return el("div", { class: "editor" }, sel, inp,
-    el("button", { type: "button", class: "primary", onclick: save }, "Lưu"),
-    el("button", { type: "button", onclick: cancel }, "Hủy"), err);
+    el("button", { type: "button", class: "btn-primary", onclick: save }, "Lưu"),
+    el("button", { type: "button", class: "btn-quiet", onclick: cancel }, "Hủy"), err);
 }
 
 function renderTranscript() {
@@ -314,13 +373,15 @@ function renderTranscript() {
   const sel = state.selected !== null ? r.draft.fields[state.selected] : null;
   const quotesBySeg = {};
   if (sel) for (const e of sel.evidence) (quotesBySeg[e.segment_id] = quotesBySeg[e.segment_id] || []).push(e.quote);
-  $("transcript").replaceChildren(...r.transcript.segments.map((s) => {
-    const li = el("li", { class: quotesBySeg[s.segment_id] ? "sel" : "", onclick: () => playSegment(s),
-      title: s.raw_text ? `Nguyên văn: ${s.raw_text}` : null },
-      hasAudio ? el("span", { class: "t" }, fmt(s.start_s)) : null, highlight(s.text, quotesBySeg[s.segment_id] || []),
-      low.has(s.segment_id) ? el("span", { class: "low" }, "nghe lại") : null);
-    return li;
-  }));
+  $("transcript").replaceChildren(...r.transcript.segments.map((s) => el("li", {
+    class: `${quotesBySeg[s.segment_id] ? "sel" : ""} ${hasAudio ? "" : "no-time"}`,
+    onclick: () => playSegment(s), title: s.raw_text ? `Nguyên văn: ${s.raw_text}` : null,
+  },
+    hasAudio ? el("span", { class: "t" }, fmt(s.start_s)) : null,
+    el("span", {}, highlight(s.text, quotesBySeg[s.segment_id] || []),
+      low.has(s.segment_id) ? el("span", { class: "flag low" }, "Nghe lại") : null))));
+  const marked = $("transcript").querySelector("li.sel");
+  if (marked) marked.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function highlight(text, quotes) {
@@ -355,7 +416,8 @@ function select(i) {
 function updateCount() {
   const total = state.result.draft.fields.length;
   const done = [...state.decisions.values()].filter((d) => !d.editing).length;
-  $("review-count").textContent = `${done}/${total} đã duyệt`;
+  $("review-count").textContent = `Đã duyệt ${done}/${total} trường`;
+  $("progress-bar").style.width = total ? `${(100 * done) / total}%` : "0";
 }
 
 /* ---------------------------------------------------------------- export */
@@ -364,9 +426,9 @@ async function exportJson() {
   const r = state.result;
   if (!r) return;
   const editing = [...state.decisions.values()].some((d) => d.editing);
-  if (editing) { $("export-status").textContent = "Lưu hoặc hủy các trường đang sửa trước."; return; }
+  if (editing) { $("export-status").textContent = "Lưu hoặc hủy trường đang sửa trước khi xuất."; return; }
   const verifiedBy = $("verified-by").value.trim();
-  if (!verifiedBy) { $("export-status").textContent = "Nhập tên bác sĩ duyệt."; return; }
+  if (!verifiedBy) { $("export-status").textContent = "Nhập tên bác sĩ duyệt ở góc trên."; return; }
   const decisions = [...state.decisions.entries()].map(([index, d]) =>
     d.action === "edit" ? { index, action: "edit", status: d.status, value: d.value } : { index, action: d.action });
   const btn = $("export");
@@ -380,16 +442,21 @@ async function exportJson() {
     state.exportRaw = out.aitc_raw;
     const s = out.stats;
     const faster = secs < BASELINE_S;
-    $("export-summary").replaceChildren(el("div", { class: "summary" },
-      "Đã xuất · ⏱ ", el("b", { class: faster ? "good" : "bad" }, fmt(secs)), " (EForm 08:30) · ",
-      `✓ ${s.accepted} · ✎ ${s.edited} · ✗ ${s.rejected}`,
-      s.undecided ? el("b", {}, ` · ${s.undecided} chưa duyệt`) : null));
+    const tally = (n, label, cls = "") => el("li", { class: cls }, el("b", {}, String(n)), el("span", {}, label));
+    $("export-summary").replaceChildren(
+      el("div", { class: "export-head" },
+        el("h2", {}, "Đã xuất bản nháp cho AITC"),
+        el("span", { class: "export-time" }, "Thời gian ca ", el("b", { class: faster ? "good" : "bad" }, fmt(secs)),
+          `, ${faster ? "nhanh hơn" : "chậm hơn"} EForm ${fmt(Math.abs(BASELINE_S - secs))}`)),
+      el("ul", { class: "tally" },
+        tally(s.accepted, "đồng ý"), tally(s.edited, "đã sửa"), tally(s.rejected, "bỏ"),
+        tally(s.undecided, "chưa duyệt, gửi ở trạng thái chưa xác nhận", s.undecided ? "undecided" : "")));
     $("export-json").textContent = JSON.stringify(out.aitc_raw, null, 2);
     $("export-status").textContent = "";
     $("export-card").hidden = false;
     $("export-card").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
-    $("export-status").textContent = `Lỗi: ${e.message}`;
+    $("export-status").textContent = e.message;
   } finally {
     btn.disabled = false;
   }
@@ -407,13 +474,22 @@ function download() {
 $("rec").addEventListener("click", toggleRecord);
 $("file").addEventListener("change", (e) => {
   const f = e.target.files[0];
-  if (f) { setAudio(f, f.name); startTimer(); }
+  if (f) {
+    setAudio(f, f.name); startTimer();
+    $("rec-label").textContent = `Đã chọn ${f.name}. Bấm Điền form`;
+  }
   e.target.value = "";
 });
-$("clear-audio").addEventListener("click", () => setAudio(null, null));
+$("clear-audio").addEventListener("click", () => {
+  setAudio(null, null);
+  if (state.health && state.health.asr) $("rec-label").textContent = "Bấm để ghi âm buổi khám";
+});
+$("toggle-text").addEventListener("click", () => showTextPanel($("text-panel").hidden));
 $("fill").addEventListener("click", fill);
 $("export").addEventListener("click", exportJson);
 $("download").addEventListener("click", download);
-$("copy").addEventListener("click", () => navigator.clipboard?.writeText($("export-json").textContent));
+$("copy").addEventListener("click", () => {
+  navigator.clipboard?.writeText($("export-json").textContent).then(() => { $("copy").textContent = "Đã sao chép"; });
+});
 $("new-case").addEventListener("click", newCase);
 boot().catch((e) => notice(`Không tải được cấu hình: ${e.message}`, "error"));
