@@ -8,7 +8,7 @@ from src.v2t.contract.draft import Transcript, TranscriptSegment
 from src.v2t.text import nfc
 
 TEXT_INPUT_MODEL = "text-input"
-_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+|\n+")
+_SENTENCE_END = re.compile(r"(?<=[.!?;])(?<!\.\.\.)\s+|\n+")  # "…cái chỗ... chỗ mông" stays one segment
 _SECONDS_PER_CHAR = 0.065  # rough reading speed, only to give segments plausible timestamps
 
 
