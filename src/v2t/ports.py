@@ -1,30 +1,51 @@
 """Ports (interfaces) for every swappable stage of the pipeline (specs/pipeline.md).
 
-Adapters (faster-whisper, PhoWhisper, Ollama/vLLM, rule-based extractor...) implement these; business code
-depends on the Protocols only. The composition root wires them (created with the first adapter task).
+Adapters (faster-whisper, rule-based / LLM extractors...) implement these; business code depends on the
+Protocols only. ``src/v2t/container.py`` is the single composition root that wires them.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from src.v2t.contract.draft import FormDraft, Transcript
+from src.v2t.contract.draft import FieldDraft, Transcript
+from src.v2t.contract.result import PipelineWarning
+
+
+@dataclass
+class Extraction:
+    """Extractor output: candidate fields (not yet grounding-checked) + PHI-free warnings."""
+
+    fields: list[FieldDraft] = field(default_factory=list)
+    warnings: list[PipelineWarning] = field(default_factory=list)
+    prompt_version: str | None = None
 
 
 class SpeechToText(Protocol):
-    """Stage 2–3: audio file (16 kHz mono WAV) -> segmented transcript. Must run on-prem."""
+    """Stages 1–2: audio file (any format ffmpeg/PyAV decodes) -> segmented transcript. Must run on-prem."""
+
+    model_name: str
 
     def transcribe(self, audio_path: Path, dictation_id: str) -> Transcript: ...
 
 
 class TranscriptNormalizer(Protocol):
-    """Stage 4: spoken-form -> written-form (numbers, spine levels, medical term correction)."""
+    """Stage 3: spoken-form -> written-form (numbers, spine levels, medical term correction).
+
+    Keeps segment ids/timestamps; a changed segment keeps its original text in ``raw_text``.
+    """
 
     def normalize(self, transcript: Transcript) -> Transcript: ...
 
 
 class FormExtractor(Protocol):
-    """Stage 5: transcript -> grounded form draft. LLM or rules; never invents un-dictated values."""
+    """Stage 4: transcript -> grounded field candidates. Never invents un-dictated values.
 
-    def extract(self, transcript: Transcript, case_id: str) -> FormDraft: ...
+    ``only`` restricts extraction to these field names (used to let the LLM fill what rules left empty).
+    """
+
+    name: str
+
+    def extract(self, transcript: Transcript, only: frozenset[str] | None = None) -> Extraction: ...

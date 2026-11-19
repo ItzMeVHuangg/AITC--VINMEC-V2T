@@ -22,6 +22,7 @@ class TranscriptSegment(BaseModel):
     end_s: float = Field(ge=0)
     text: str
     confidence: float | None = Field(default=None, ge=0, le=1)
+    raw_text: str | None = None  # ASR output before normalization; set only when the normalizer changed it
 
 
 class Transcript(BaseModel):
