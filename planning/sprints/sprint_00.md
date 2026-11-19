@@ -1,7 +1,7 @@
 # Sprint 00 — Môi trường + pipeline
 
 - Thời gian: 2026-11-16 → 2026-11-16
-- Trạng thái: active
+- Trạng thái: closed
 
 ## Mục tiêu
 Repo chạy được test; contract form khớp AITC; pipeline được đề xuất.

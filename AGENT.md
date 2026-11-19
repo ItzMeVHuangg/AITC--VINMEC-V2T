@@ -3,9 +3,11 @@
 > Điểm vào DUY NHẤT sau mỗi lần reset context. Đọc hết file này, rồi **chạy hết** boot sequence (mục 3)
 > trước khi trả lời bất kỳ câu hỏi nào về trạng thái repo/sprint/task.
 >
-> **Trạng thái hiện tại (sửa dòng này ngay khi đổi sprint):** Sprint 00 (`planning/sprints/sprint_00.md`) `active`
-> từ 2026-11-16 — dựng môi trường + chốt pipeline. Đã có: contract form (`src/v2t/contract/`, snapshot từ AITC),
-> ports (`src/v2t/ports.py`), 10 test pass. **Chưa có** adapter ASR/LLM, eval harness, UI.
+> **Trạng thái hiện tại (sửa dòng này ngay khi đổi sprint):** Sprint 01 (`planning/sprints/sprint_01.md`) `active`
+> từ 2026-11-19. Đã có pipeline đầu-cuối (normalize → rules/LLM → validator → API + UI Gradio), form 53 trường, 20 ca giả lập,
+> 185 test pass. **Provider = OpenAI** (ADR 05, chỉ `MOCK_`): whisper-1 + gpt-4.1 + prompt `extract.v3`; kịch bản mẫu = hội thoại BS–BN
+> (ADR 06); web tại `/`. Chưa thử whisper-1 với audio thật.
+> ADR 04 Proposed chờ Owner.
 > Vẫn phải đối chiếu `Trạng thái:` thật trong `planning/sprints/*.md`.
 
 ## 1. Vai trò
@@ -60,6 +62,9 @@ Bác sĩ khám ngoại trú **đọc (dictate)** thông tin bệnh vào micro �
 | Dữ liệu giọng nói, bảo mật | `specs/privacy_governance.md` |
 | Câu hỏi mở / quyết định | `specs/open_questions.md` |
 | Stack | `adrs/02_tech_stack.md` |
+| Trích xuất/validator/API | `adrs/04_extraction_validation_and_api.md` |
+| Provider OpenAI + web | `adrs/05_openai_provider_synthetic_only.md` |
+| Kịch bản hội thoại | `adrs/06_conversation_scenarios.md` |
 
 Thứ tự ưu tiên khi mâu thuẫn: 5 invariants > quyết định Owner > ADR Accepted > specs > ADR Proposed.
 **Không tự đặt ngưỡng an toàn lâm sàng** — luôn hỏi Owner/bác sĩ mentor.
@@ -74,7 +79,7 @@ Thứ tự ưu tiên khi mâu thuẫn: 5 invariants > quyết định Owner > AD
 | `docs/` | `analyse/` (báo cáo tuần gốc), `bug_prevention.md`, `implementation-reports/` |
 | `src/v2t/contract/` | Snapshot form AITC + model Transcript/FormDraft + export |
 | `src/v2t/ports.py` | Interface SpeechToText / TranscriptNormalizer / FormExtractor |
-| `src/v2t/` (sẽ có) | `asr/`, `normalize/`, `extract/`, `app/` — adapter theo port |
+| `src/v2t/` | `asr/`, `normalize/`, `extract/`, `validate/`, `eval/`, `api/`, `app/`; `pipeline.py`; `container.py` (composition root) |
 | `tests/` | pytest; fixture **chỉ giả lập** |
 | `eval/` | Script + kịch bản đánh giá (audio thật **không** commit) |
 | `prompts/` | Prompt LLM trích xuất (có version) |
