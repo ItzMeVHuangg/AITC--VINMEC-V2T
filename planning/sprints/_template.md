@@ -1,22 +1,22 @@
-# Sprint NN — <tên ngắn>
+# Sprint NN — <short name>
 
-- Thời gian: YYYY-MM-DD → YYYY-MM-DD
-- Trạng thái: planned | active | closed
+- Dates: YYYY-MM-DD → YYYY-MM-DD
+- Status: planned | active | closed
 
-## Mục tiêu
+## Goal
 
-1 câu: sprint này xong thì demo được gì?
+One sentence: what can be demoed when this sprint is done?
 
-## User stories nhận vào
+## Tasks
 
-- US-xxx → task T-xxx, T-xxx
+- T-xxx, T-xxx
 
-## Kết quả
+## Results
 
 - …
 
-## Retro (thay cho JOURNAL tuần)
+## Retro
 
-| Tốt | Chưa tốt | Hành động |
+| Went well | Not yet | Action |
 |---|---|---|
 | … | … | … |

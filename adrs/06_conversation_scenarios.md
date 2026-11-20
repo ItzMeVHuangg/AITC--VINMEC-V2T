@@ -1,28 +1,30 @@
-# 06. Kịch bản mẫu dạng hội thoại bác sĩ – bệnh nhân
+# 06. Sample scenarios as doctor–patient conversations
 
-- Ngày: 2026-11-19
-- Trạng thái: Accepted (quyết định Owner 2026-11-19: "sửa các case mẫu thành các đoạn hội thoại, cấu trúc lời nói có thể không rõ ràng")
+- Date: 2026-11-19
+- Status: Accepted (Owner decision 2026-11-19: "turn the sample cases into conversations; speech structure may be unclear")
 
-## Bối cảnh
+## Context
 
-Bộ 20 kịch bản cũ là bác sĩ **đọc** bệnh án (dictation, kiểu A/B). Owner muốn thử với lời nói thực tế hơn: hội thoại
-trong buổi khám, nhiều người nói, câu hỏi – trả lời, ậm ừ, sửa lời, trả lời mơ hồ. (Trước đây "ambient" là P2 — vẫn chỉ
-dữ liệu giả lập, OQ-01 vẫn mở với bác sĩ thật.)
+The original 20 scenarios had the doctor **read** a case record (dictation, styles A/B). The Owner wants more realistic
+speech: a conversation during the visit, several speakers, questions and answers, hesitations, self-corrections, vague
+answers. (Ambient capture used to be P2 — still synthetic data only; OQ-01 stays open with real doctors.)
 
-## Quyết định
+## Decision
 
-1. `eval/scripts/case_001..020` = hội thoại; `style` C1 (tương đối rõ, 8 ca) / C2 (lộn xộn, 12 ca); transcript **không có
-   nhãn người nói** (whisper không tách người nói), vai chỉ nằm trong `script` / `.txt` để ghi âm.
-2. Luật gold (và prompt): câu hỏi không phải dữ kiện; trạng thái lấy từ câu trả lời, evidence gồm cả câu hỏi và câu trả lời;
-   trả lời mơ hồ không được làm rõ → bỏ trống (`unknown`); sửa lời → lấy ý sau cùng.
-3. Prompt mặc định `extract.v2` (hội thoại); `extract.v1` giữ nguyên cho dictation.
-4. Code tất định bổ sung: rule extractor **bỏ qua câu hỏi**; phủ định kiểu hội thoại ("thì không", "chưa nôn",
-   "vẫn bình thường", "isn't"); validator chấp nhận số đọc bằng chữ trong trích dẫn ("tầm bảy" → 7) và
-   **`negative` phải trích dẫn đúng chủ đề của trường** (`NEGATION_OFF_TOPIC`) — chặn lỗi đo được ở gpt-4o-mini:
-   "Sốt không? – Không" bị gán thành `pregnancy = negative`.
+1. `eval/scripts/case_001..020` = conversations; `style` C1 (fairly clear, 8 cases) / C2 (messy, 12 cases); transcripts
+   have **no speaker labels** (whisper does not diarize); roles exist only in `script` / `.txt` for recording.
+2. Gold (and prompt) rules: a question is not a fact; the status comes from the answer and the evidence includes both
+   question and answer; a vague answer that is never clarified → left empty (`unknown`); self-correction → the last
+   statement wins.
+3. Default prompt `extract.v2` (conversations); `extract.v1` kept for dictation. (Later: `extract.v3`, see `specs/metrics.md`;
+   v1/v2 removed from the tree on 2026-11-20 and kept in git history.)
+4. Additional deterministic code: the rule extractor **skips questions**; conversational negation ("thì không",
+   "chưa nôn", "vẫn bình thường", "isn't"); validators accept spelled-out numbers in quotes ("tầm bảy" → 7) and
+   **a `negative` must quote the field's own topic** (`NEGATION_OFF_TOPIC`) — blocking the error measured on gpt-4o-mini:
+   "Sốt không? – Không" assigned as `pregnancy = negative`.
 
-## Hệ quả
+## Consequences
 
-- Rule-only không còn đủ (recall thấp trên hội thoại) → LLM là đường chính; validator là lưới an toàn.
-- Kết quả đo theo model: `specs/metrics.md`.
-- Việc tiếp: thử `gpt-4o-transcribe-diarize` (tách người nói) khi có audio ghi âm (T-003).
+- Rules alone are no longer enough (low recall on conversations) → the LLM is the main path; validators are the safety net.
+- Results per model: `specs/metrics.md`.
+- Next: try `gpt-4o-transcribe-diarize` (speaker separation) once recordings exist (T-003).

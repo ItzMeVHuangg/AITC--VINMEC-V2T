@@ -1,14 +1,18 @@
 # Privacy & governance
 
-- Giọng nói + transcript + form = dữ liệu sức khỏe nhạy cảm (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, NĐ 13/2023) → xử lý như PHI.
-- Giai đoạn sprint: **chỉ dữ liệu giả lập**, người đọc là thành viên nhóm (có đồng ý). Không ghi âm trong phòng khám thật.
-- **Ngoại lệ đã duyệt (ADR 05):** giai đoạn dữ liệu giả lập dùng OpenAI API (`V2T_PROVIDER=openai`); code từ chối
-  chế độ này nếu `V2T_SYNTHETIC_ONLY` tắt. Không bao giờ dùng với dữ liệu thật.
-- Inference local (faster-whisper, Ollama/vLLM) khi `V2T_PROVIDER=local`. Cấm API cloud ASR/LLM với dữ liệu thật — **code chặn**:
-  `assert_local_endpoint` từ chối LLM host công khai; API/UI chỉ bind `127.0.0.1` mặc định.
-- `V2T_SYNTHETIC_ONLY=true` (mặc định): API/UI từ chối `case_id` không bắt đầu bằng `MOCK_`.
-- Audio upload qua API được ghi file tạm và **xóa ngay** sau khi nhận dạng.
-- Audio lưu trong `data/` (git-ignored), xóa sau khi eval xong; chính sách lưu trữ audio khi pilot = OQ-02.
-- Log chỉ chứa id + tên trường + số đo; không chứa transcript hay giá trị trường.
-- Transcript là dữ liệu không đáng tin: prompt LLM đặt transcript trong khối dữ liệu tách biệt, output bị ép schema + grounding.
-- Pilot với bệnh nhân thật cần: phê duyệt khoa + CNTT Vinmec, đồng ý ghi âm, hạ tầng on-prem (xem báo cáo tuần 2 §5).
+- Voice, transcripts and forms are sensitive health data (Vietnam Personal Data Protection Law 91/2025/QH15,
+  Decree 13/2023) → handled as PHI.
+- During the sprints: **synthetic data only**; speakers are team members (with consent). No recording in real clinics.
+- **Approved exception (ADR 05):** while data is synthetic, the OpenAI API is used (`V2T_PROVIDER=openai`); the code
+  refuses this mode unless `V2T_SYNTHETIC_ONLY` is on. Never used with real data.
+- Local inference (faster-whisper, Ollama/vLLM) with `V2T_PROVIDER=local`. Cloud ASR/LLM with real data is forbidden and
+  **blocked in code**: `assert_local_endpoint` refuses public LLM hosts; the API binds to `127.0.0.1` by default.
+- `V2T_SYNTHETIC_ONLY=true` (default): the API refuses any `case_id` not starting with `MOCK_`.
+- Audio uploaded to the API is written to a temp file and **deleted right after** recognition; replay audio exists only
+  in the browser (object URL).
+- Audio in `data/` (git-ignored) is deleted after evaluation; the retention policy for a pilot is OQ-02.
+- Logs contain ids, field names and counts only — never transcript text or field values.
+- Transcripts are untrusted data: the LLM prompt puts the transcript in a separate data block; output is forced through
+  the schema + grounding validators.
+- A pilot with real patients needs: department + Vinmec IT approval, recording consent, on-prem infrastructure
+  (week-2 report §5).

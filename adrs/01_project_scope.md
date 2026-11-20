@@ -1,14 +1,18 @@
-# 01. Phạm vi dự án V2T
+# 01. V2T project scope
 
-- Ngày: 2026-11-16
-- Trạng thái: Accepted
+- Date: 2026-11-16
+- Status: Accepted
 
-## Bối cảnh
-Báo cáo tuần 1–2: nhập liệu EForm 8,5 phút/lượt khám (BN02, Vấn đề 2). Owner đề xuất: bác sĩ đọc thông tin, hệ thống điền form bệnh án AITC.
+## Context
 
-## Quyết định
-Dự án riêng `AITC--VINMEC-V2T`: dictation tiếng Việt → bản nháp form (24 trường AITC) → bác sĩ duyệt → JSON cho AITC.
-Chế độ dictation trước, ambient sau. Chỉ dữ liệu giả lập trong sprint.
+Week 1–2 field reports: EForm data entry takes 8.5 min per visit (BN02, Problem 2). The Owner proposed: the doctor speaks
+the information and the system fills the AITC case form.
 
-## Hệ quả
-Không làm CDSS/chẩn đoán (thuộc AITC). Phải có eval set giọng đọc tự tạo.
+## Decision
+
+A separate project `AITC--VINMEC-V2T`: Vietnamese dictation → draft form (the 24 AITC fields at the time) → clinician
+review → JSON for AITC. Dictation first, ambient later. Synthetic data only during the sprints.
+
+## Consequences
+
+No CDSS / diagnosis (AITC's job). A self-made voice eval set is required.

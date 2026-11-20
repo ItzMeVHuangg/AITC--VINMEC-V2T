@@ -1,33 +1,37 @@
-# 05. Dùng OpenAI API (ASR + LLM) cho giai đoạn dữ liệu giả lập
+# 05. OpenAI API (ASR + LLM) for the synthetic-data phase
 
-- Ngày: 2026-11-19
-- Trạng thái: Accepted (quyết định Owner 2026-11-19: "chưa cần pretrained model local và đảm bảo chất lượng, dùng hoàn toàn OpenAI API, cần web đảm bảo luồng đúng")
+- Date: 2026-11-19
+- Status: Accepted (Owner decision 2026-11-19: "no local pretrained model or quality guarantee needed yet; use the OpenAI
+  API entirely; the web app must get the flow right")
 
-## Bối cảnh
+## Context
 
-Máy dev không đủ GPU (MX550 2 GB), chưa có Ollama; ưu tiên hiện tại là **luồng sản phẩm chạy đúng đầu-cuối trên web**,
-chưa phải chất lượng/chi phí model. Invariant 3 cấm gửi audio/transcript lên cloud **trừ dữ liệu 100% giả lập và Owner duyệt**.
+The dev machine lacks a GPU (MX550 2 GB) and has no Ollama; the current priority is **a correct end-to-end product flow on
+the web**, not model quality or cost. Invariant 3 forbids sending audio/transcripts to the cloud **except 100% synthetic
+data with Owner approval**.
 
-## Quyết định
+## Decision
 
-1. `V2T_PROVIDER=openai` (mặc định): ASR = OpenAI `whisper-1` (`verbose_json`, segment + timestamp + avg_logprob),
-   trích xuất = OpenAI chat (`gpt-4o-mini`, JSON schema strict, 1 lần gọi). `EXTRACTOR_MODE=llm` mặc định.
-2. **Khóa cứng**: `provider=openai` bị từ chối khi khởi động nếu `V2T_SYNTHETIC_ONLY` không bật; API/web chỉ nhận `case_id`
-   bắt đầu bằng `MOCK_`; web hiện banner "chế độ cloud — chỉ dữ liệu giả lập".
-3. Không lưu audio phía server (file tạm xóa ngay); audio để nghe lại chỉ nằm trong trình duyệt (object URL).
-4. Validator tất định (ADR 04) **vẫn chạy** sau LLM; chuẩn hóa transcript (code, không phải model) vẫn chạy trước LLM.
-5. Web app (`src/v2t/web/static`) phục vụ bởi FastAPI tại `/` — luồng: ca khám → ghi âm/tải file/dán văn bản →
-   điền form → duyệt từng trường (Đồng ý/Sửa/Bỏ, không có "đồng ý tất cả") → xuất JSON AITC + so thời gian với 8,5 phút.
-6. `V2T_PROVIDER=local` (faster-whisper + Ollama) giữ nguyên để quay lại khi có dữ liệu thật / GPU.
+1. `V2T_PROVIDER=openai` (default): ASR = OpenAI `whisper-1` (`verbose_json`, segments + timestamps + avg_logprob),
+   extraction = OpenAI chat (`gpt-4o-mini` at the time, strict JSON schema, one call). `EXTRACTOR_MODE=llm` by default.
+2. **Hard lock**: `provider=openai` is refused at startup unless `V2T_SYNTHETIC_ONLY` is on; the API/web accept only
+   `case_id`s starting with `MOCK_`; the web shows a "cloud mode — synthetic data only" banner.
+3. No server-side audio storage (temp file deleted immediately); replay audio lives only in the browser (object URL).
+4. The deterministic validators (ADR 04) **still run** after the LLM; transcript normalization (code, not a model) still
+   runs before it.
+5. The web app (`src/v2t/web/static`) is served by FastAPI at `/` — flow: case → record / upload / paste → fill the
+   form → review each field (accept / edit / reject, no "accept all") → AITC JSON export + timer vs 8.5 min.
+6. `V2T_PROVIDER=local` (faster-whisper + Ollama) is kept for real data / GPU later.
 
-## Phương án đã cân nhắc
+## Alternatives considered
 
-- Giữ local: đúng invariant cho dữ liệu thật nhưng không chạy được trên máy hiện tại.
-- OpenAI SDK chính thức: thêm phụ thuộc; dùng `httpx` trực tiếp đủ cho 2 endpoint và dễ mock trong test.
+- Stay local: correct for real data but does not run on the current machine.
+- Official OpenAI SDK: an extra dependency; plain `httpx` is enough for two endpoints and easy to mock in tests.
 
-## Hệ quả
+## Consequences
 
-- **Không bao giờ** dùng chế độ này với dữ liệu/giọng nói bệnh nhân thật. Trước pilot phải quay về `local` (hoặc
-  hạ tầng được Vinmec phê duyệt) — ghi ADR mới khi đó.
-- Chi phí API theo lượt dùng; key để trong `.env` (git-ignored).
-- Chưa đo chất lượng (đúng yêu cầu Owner); eval (`eval/run_extraction_eval.py`) chạy được với provider này khi có key.
+- **Never** used with real patient data or voices. Before a pilot, switch back to `local` (or Vinmec-approved
+  infrastructure) — record a new ADR then.
+- API cost per use; the key lives in `.env` (git-ignored).
+- Quality not measured at decision time (as requested); `eval/run_extraction_eval.py` runs with this provider when a key
+  is present. Default model later moved to `gpt-4.1` after eval (ADR 06, `specs/metrics.md`).

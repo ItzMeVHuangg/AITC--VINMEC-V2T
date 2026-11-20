@@ -1,8 +1,8 @@
-# extract.v3 — trích xuất form từ HỘI THOẠI bác sĩ – bệnh nhân (V2T)
+# extract.v3 — form extraction from doctor–patient CONVERSATIONS (V2T)
 
-= `extract.v2` + luật 9–10 (2026-11-19, sau eval gpt-4.1: chỉ định bị điền thành kết quả, suy diễn dấu hiệu cảnh báo).
-Không sửa bản này; đổi nội dung → `extract.v4.md`.
-Ví dụ trong prompt là **giả lập**.
+Conversation rules (ADR 06) + rules 9–10 (2026-11-19, after the gpt-4.1 eval: an ordered test was filled as a
+result; red flags were inferred). Never edit a released prompt; change content → `extract.v4.md`.
+Examples inside the prompt are **synthetic**. Only the SYSTEM and USER sections are sent to the model.
 
 ## SYSTEM
 

@@ -1,28 +1,31 @@
 # Form contract (code: `src/v2t/contract/`)
 
-## Nguồn
+## Form definition
 
-`form_catalog.json` = snapshot `FIELD_CATALOG` của AITC (`src/domain/clinical_case.py`, commit + sha256 ghi trong file).
-**53 trường** (AITC `ccde95c`, sync 2026-11-19), 7 nhóm: `symptoms`, `neuro_exam`, `history`, `paraclinical`, `assessment`,
-`red_flags` (22), `medication_safety` (7). Đồng bộ: `scripts/sync_form_catalog.py --aitc ../AITC--VINMEC`.
+`form_catalog.json` is the form definition (ADR 09). `version` + `value_statuses` + `fields[{name, group, kind, label_vi, min_value, max_value, multiple}]`.
+**53 fields** in 7 groups: `symptoms` (6), `neuro_exam` (6), `history` (5), `paraclinical` (4, all `multiple`),
+`assessment` (3), `red_flags` (22), `medication_safety` (7). Edited by hand; `test_catalog_is_valid` checks unique
+snake_case names, known groups, Vietnamese labels, ranges for `number` fields and `multiple` only on `text` fields.
+Display order of groups in the UI: `frontend/src/lib/format.ts` (`GROUPS`).
 
 ## Status
 
-| kind | status hợp lệ | Ví dụ lời đọc |
+| kind | valid statuses | Spoken example |
 |---|---|---|
-| finding | `positive` / `negative` / `not_assessed` / `unknown` | "có tê" / "không rối loạn cơ tròn" / "chưa khám phản xạ" / (không nhắc) |
+| finding | `positive` / `negative` / `not_assessed` / `unknown` | "có tê" / "không rối loạn cơ tròn" / "chưa khám phản xạ" / (not mentioned) |
 | text, number | `present` / `not_assessed` / `unknown` | "VAS 6" → 6 |
 
-`unknown` **không bao giờ** được đọc là `negative`.
+`unknown` is **never** read as `negative`.
 
-## Model
+## Models
 
 - `Transcript{dictation_id, asr_model, segments[{segment_id, start_s, end_s, text, confidence, raw_text}]}`
-  (`raw_text` = output ASR trước chuẩn hóa, chỉ có khi normalizer đã đổi segment)
-- `FieldDraft{name, status, value, evidence[{segment_id, quote}], confidence}` — trường đã ghi phải có evidence.
-- `FormDraft{case_id, dictation_id, fields[]}`; `ungrounded_fields(draft, transcript)` → tên trường có quote không khớp.
+  (`raw_text` = ASR output before normalization, present only when the normalizer changed the segment)
+- `FieldDraft{name, status, value, evidence[{segment_id, quote}], confidence}` — a recorded field must have evidence.
+- `FormDraft{case_id, dictation_id, fields[]}`; `ungrounded_fields(draft, transcript)` → names of fields whose quote
+  does not match the transcript.
 
-## Export → AITC (`to_aitc_raw`)
+## Export (`to_export`, API field `form`)
 
 ```json
 {"case_id": "...", "source": {"source_type": "ai_inferred", "source_id": "<dictation_id>"},
@@ -31,23 +34,26 @@
             "mri_report_text": [{...}]}}
 ```
 
-Trường `unknown` bị bỏ (AITC tự điền `unknown`). Test `test_export_accepted_by_aitc_normalize` chạy `normalize_case` thật: 0 issue.
-Nguồn `voice_dictation` riêng = OQ-04.
+`unknown` fields are omitted: a consumer treats every missing field as `unknown`. `multiple` fields are lists.
+`source_location` names the transcript segments quoted as evidence.
 
-## DictationResult (output pipeline / API, `contract/result.py`)
+## DictationResult (pipeline / API output, `contract/result.py`)
 
 `{dictation_id, case_id, asr_model, transcript, draft, warnings[{code, field, segment_id, detail}], trace{durations_ms,
-extractor, prompt_version, normalizer_changes, audio_duration_s}}` — warnings/trace **không chứa PHI**.
-Mã cảnh báo: `UNGROUNDED_FIELD_DROPPED`, `VALUE_NOT_IN_EVIDENCE`, `NEGATION_NOT_IN_EVIDENCE`, `NOT_ASSESSED_NOT_IN_EVIDENCE`,
-`LOW_ASR_CONFIDENCE`, `MIXED_MENTIONS`, `INVALID_EXTRACTION`, `LLM_UNAVAILABLE`, `EMPTY_TRANSCRIPT`.
+extractor, prompt_version, normalizer_changes, audio_duration_s}}` — warnings and trace **contain no PHI**.
 
-## Sau khi bác sĩ duyệt (`apply_review(draft, Review{verified_by, decisions[{index, action, status?, value?}]})`)
+Warning codes: `UNGROUNDED_FIELD_DROPPED`, `VALUE_NOT_IN_EVIDENCE`, `NEGATION_NOT_IN_EVIDENCE`, `NEGATION_OFF_TOPIC`,
+`NEGATION_VAGUE`, `NOT_ASSESSED_NOT_IN_EVIDENCE`, `LOW_ASR_CONFIDENCE`, `MIXED_MENTIONS`, `INVALID_EXTRACTION`,
+`LLM_UNAVAILABLE`, `EMPTY_TRANSCRIPT`.
 
-| Quyết định | Export |
+## After clinician review (`apply_review(draft, Review{verified_by, decisions[{index, action, status?, value?}]})`)
+
+| Decision | Export |
 |---|---|
 | accept | `source_type=ai_inferred`, `verification_status=clinician_verified`, `verified_by` |
-| edit | giá trị/status bác sĩ sửa, `source_type=clinician_entry`, `clinician_verified`, `verified_by` |
-| reject | bỏ khỏi export |
-| (không quyết) | `unverified` — không bao giờ tự xác nhận (invariant 1) |
+| edit | the clinician's value/status, `source_type=clinician_entry`, `clinician_verified`, `verified_by` |
+| reject | removed from the export |
+| (no decision) | `unverified` — never auto-confirmed (invariant 1) |
 
-Test `test_reviewed_export_accepted_by_aitc`: `normalize_case` thật nhận, 0 issue, đúng các trường `clinician_verified`.
+Tests: `test_apply_review`, `test_api_export`, `test_full_web_flow_audio_to_reviewed_export`. The web view maps its
+decisions (keyed by `name#n`) to draft indexes at export time (`frontend/src/lib/fields.ts::reviewPayload`).

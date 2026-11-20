@@ -1,44 +1,47 @@
-# 04. Trích xuất 2 lớp, validator tất định, DictationResult + API
+# 04. Two-layer extraction, deterministic validators, DictationResult + API
 
-- Ngày: 2026-11-19
-- Trạng thái: Proposed (chờ Owner; các điểm đánh dấu ⚠ cần bác sĩ mentor duyệt)
+- Date: 2026-11-19
+- Status: Proposed (awaiting the Owner; items marked ⚠ need clinical mentor review — OQ-07). Item 10 superseded by ADR 07.
 
-## Bối cảnh
+## Context
 
-Sprint 01 cần pipeline chạy đầu-cuối trên máy dev (không GPU mạnh, chưa có Ollama, chưa có audio). Form AITC đã lên
-53 trường (`ccde95c`, có `red_flags`, `medication_safety`). Invariant 2 ("grounded or silent", `unknown` ≠ `negative`)
-phải được đảm bảo **bằng code**, không trông vào LLM.
+Sprint 01 needs an end-to-end pipeline on the dev machine (no strong GPU, no Ollama yet, no audio). The AITC form grew to
+53 fields (`ccde95c`, with `red_flags`, `medication_safety`). Invariant 2 ("grounded or silent", `unknown` ≠ `negative`)
+must be guaranteed **by code**, not by trusting the LLM.
 
-## Quyết định
+## Decision
 
-1. **Rules trước, LLM cho phần còn lại** (`extract/composite.py`): rule tất định (header mục, số, trigger + cue phủ định)
-   thắng LLM khi cùng trường; LLM chỉ được hỏi các trường rules chưa điền, theo **lô nhóm** (4 lô).
-2. **Validator tất định sau mọi extractor** (`validate/checks.py`) — không sửa giá trị, chỉ **bỏ** + cảnh báo:
-   quote phải nguyên văn; số phải xuất hiện trong quote; `negative` phải có từ phủ định trong quote; `not_assessed`
-   phải có "chưa khám/chưa làm…"; segment ASR có confidence thấp → cờ "nghe lại".
-3. ⚠ **Một finding được nhắc nhiều lần với status khác nhau → `positive` thắng** (vd. "Hoffmann dương tính, Babinski âm
-   tính" → UMN positive) + cảnh báo `MIXED_MENTIONS`. Lý do: không che một dấu hiệu cảnh báo; bác sĩ vẫn duyệt.
-4. ⚠ **Ngưỡng `LOW_CONFIDENCE_THRESHOLD=0.6`** = gợi ý giao diện kỹ thuật (exp(avg_logprob)), không phải ngưỡng lâm sàng.
-5. Trigger chỉ map **chữ được nói** → trường (không suy "warfarin" → `anticoagulant_use`, "bệnh thận mạn" → `renal_impairment`).
-6. **Endpoint LLM bắt buộc local/private** (`assert_local_endpoint`) — host công khai bị từ chối ngay khi khởi tạo.
-7. **`V2T_SYNTHETIC_ONLY=true` mặc định**: API/UI từ chối `case_id` không bắt đầu bằng `MOCK_` (invariant 5).
-8. **`DictationResult`** (transcript chuẩn hóa + `raw_text`, draft, warnings, trace không PHI) là output của pipeline;
+1. **Rules first, LLM for the rest** (`extract/composite.py`): deterministic rules (section headers, numbers, triggers +
+   negation cues) win over the LLM on the same field; the LLM is asked only for fields the rules left empty, in
+   **group batches** (4 batches).
+2. **Deterministic validators after every extractor** (`validate/checks.py`) — they never repair values, they **drop** +
+   warn: quotes must be verbatim; numbers must appear in the quote; `negative` needs a negation cue in the quote;
+   `not_assessed` needs "chưa khám / chưa làm…"; low-confidence ASR segments are flagged "listen again".
+3. ⚠ **A finding mentioned several times with different statuses → `positive` wins** (e.g. "Hoffmann dương tính, Babinski
+   âm tính" → UMN positive) + `MIXED_MENTIONS` warning. Rationale: never hide a warning sign; the clinician still reviews.
+4. ⚠ **`LOW_CONFIDENCE_THRESHOLD=0.6`** is a technical UI cue (exp(avg_logprob)), not a clinical threshold.
+5. Triggers map only **spoken words** → fields (no inferring "warfarin" → `anticoagulant_use`, "bệnh thận mạn" →
+   `renal_impairment`).
+6. **The LLM endpoint must be local/private** (`assert_local_endpoint`) — public hosts are refused at construction time.
+7. **`V2T_SYNTHETIC_ONLY=true` by default**: the API/UI refuse any `case_id` not starting with `MOCK_` (invariant 5).
+8. **`DictationResult`** (normalized transcript + `raw_text`, draft, warnings, PHI-free trace) is the pipeline output;
    API `POST /v2t/v1/dictations` (audio), `/dictations/text`, `/exports`, `GET /v2t/v1/catalog`, `/health/ready`.
-   Audio tạm bị xóa ngay sau xử lý (mặc định OQ-02).
-9. **Export sau duyệt** (`apply_review`): đồng ý → `ai_inferred` + `clinician_verified`; sửa → `clinician_entry` +
-   `clinician_verified`; bỏ → loại; chưa quyết → `unverified`. Đã test round-trip với `normalize_case` thật.
-10. Gradio giữ vai trò UI dev/eval (ADR 02). Việc bác sĩ duyệt trong AITC (proposal §8 câu 1) **chưa quyết** — API
-    đã sẵn để AITC gọi khi Owner chốt.
+   Temporary audio is deleted right after processing (OQ-02 default).
+9. **Reviewed export** (`apply_review`): accept → `ai_inferred` + `clinician_verified`; edit → `clinician_entry` +
+   `clinician_verified`; reject → removed; undecided → `unverified`. Round-trip tested with the real `normalize_case`.
+10. Gradio remains the dev/eval UI (ADR 02). Whether clinicians review inside AITC is **undecided** (OQ-08) — the API is
+    ready for AITC to call once the Owner decides.
 
-## Phương án đã cân nhắc
+## Alternatives considered
 
-- Chỉ LLM — đơn giản, nhưng không đo được/không đảm bảo được phủ định trên model 3–7B; chậm trên CPU.
-- Chỉ rules — tất định, nhưng kiểu B (đọc tự do) thiếu ~16% trường văn bản (eval T-008).
-- Validator "sửa" status (vd. hạ `negative` → `unknown` nhưng giữ trường) — bỏ hẳn trường đơn giản và an toàn hơn.
+- LLM only — simple, but negation cannot be measured or guaranteed on 3–7B models; slow on CPU.
+- Rules only — deterministic, but free-form dictation (style B) misses ~16% of text fields (T-008 eval).
+- Validators that "repair" status (e.g. downgrade `negative` → `unknown` but keep the field) — dropping the field is
+  simpler and safer.
 
-## Hệ quả
+## Consequences
 
-- Eval trên 20 ca giả lập (gold transcript): rules-only F1 0,954 (A 0,996 · B 0,912), 0 hallucination,
-  0 "negative nguy hiểm". **Lạc quan**: gold và rules cùng một tác giả → cần ghi âm thật (T-003) + mentor duyệt gold.
-- LLM extractor đã có code + test (fake client) nhưng **chưa đo** (chưa cài Ollama; máy dev hiện tại MX550 2 GB).
-- Cần Owner/mentor chốt điểm 3 và 4; Owner chốt proposal §8 trước khi ghi ADR UI/tích hợp AITC.
+- Eval on 20 synthetic dictations (gold transcripts): rules-only F1 0.954 (A 0.996 · B 0.912), 0 hallucinations,
+  0 dangerous negatives. **Optimistic**: gold and rules share an author → real recordings (T-003) + mentor-reviewed gold needed.
+- The LLM extractor has code + tests (fake client) but is **not measured** locally (no Ollama; dev machine MX550 2 GB).
+- The Owner/mentor must decide items 3 and 4, and where review happens, before an ADR on UI / AITC integration.

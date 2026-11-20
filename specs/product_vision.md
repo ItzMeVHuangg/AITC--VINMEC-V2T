@@ -1,30 +1,35 @@
-# Product vision — AITC--VINMEC-V2T
+# Product vision — V2T
 
-## Vấn đề (báo cáo tuần 1–2, CP-02)
+## Problem (field reports, weeks 1–2, CP-02)
 
-- Bác sĩ khám ngoại trú Ngoại thần kinh – Cột sống vừa hỏi bệnh vừa gõ EForm (phiếu đánh giá ban đầu, bệnh sử, đơn thuốc, ký số 3 lần).
-- Nhập liệu **8,5 phút (7–10)** / lượt 30 phút; **2/7** lượt quan sát quá giờ 5–15 phút; 18–25 lượt/bác sĩ/buổi.
-- Nhiều trường đã được nói ra khi trao đổi nhưng vẫn phải gõ lại (BN02). Bác sĩ tự tạo phím tắt để xoay xở.
-- Trích dẫn: *"Vừa nhập liệu vừa hỏi khám … tạo áp lực lớn, dễ mất tập trung."*
-- Báo cáo tuần 2 = **Vấn đề 2**; kế hoạch tuần 3 so sánh "mẫu câu chuẩn hóa / bóc tách văn bản tự do sang trường EForm /
-  trợ lý tóm tắt hội thoại" — V2T là phương án 2+3 dạng dictation.
+- Outpatient neurosurgery / spine doctors take the history and type into the EForm at the same time (initial assessment,
+  history, prescription, three digital signatures).
+- Data entry takes **8.5 min (7–10)** of a 30-min visit; **2 of 7** observed visits ran 5–15 min over; 18–25 visits per
+  doctor per session.
+- Much of what is typed has already been said aloud during the visit (BN02). Doctors build their own text shortcuts to cope.
+- Quote: *"Entering data while taking the history … creates a lot of pressure and makes it easy to lose focus."*
+- The week-2 report calls this **Problem 2**; the week-3 plan compares "standard phrase templates / free text → EForm fields /
+  conversation summarizer". V2T combines options 2 and 3.
 
-## Người dùng
+## Users
 
-Bác sĩ khám ngoại trú (chính). Sau này: bác sĩ nội trú, điều dưỡng (BN01 — ghi nhớ rồi nhập lại).
+Outpatient doctors (primary). Later: inpatient doctors and nurses (BN01 — remember now, enter later).
 
-## Giải pháp
+## Solution
 
-Bác sĩ đọc → hệ thống điền nháp form bệnh án AITC → bác sĩ duyệt từng trường. Chạy local. Không thay EMR, không ký.
+Speech from the visit → the system writes a draft of the outpatient neurosurgery form live, while the visit goes on →
+the doctor reviews every field. No EMR write, no signing.
 
-## KPI (đề xuất — Owner/mentor chốt)
+## KPIs (proposed — Owner/mentor decide)
 
-- Thời gian hoàn thiện phần bệnh sử/khám trên form: giảm so với baseline đo cùng điều kiện (mục tiêu đề xuất ≥ 40%).
-- Field F1 ≥ 0,85; nhầm `negative`↔`unknown` = 0 trên eval set; trường không grounded lọt qua validator = 0.
+- Time to complete the history/exam part of the form: lower than a baseline measured under the same conditions
+  (proposed target ≥ 40% reduction).
+- Field F1 ≥ 0.85; `negative`↔`unknown` confusions = 0 on the eval set; ungrounded fields passing the validators = 0.
 
-## Phạm vi
+## Scope
 
-- P0: dictation tiếng Việt, 24 trường AITC, duyệt + xuất JSON, eval trên dữ liệu giả lập.
-- P1: chế độ đọc tự do + LLM; nghe lại đoạn audio; lexicon mở rộng.
-- P2: ambient (nghe hội thoại), đơn thuốc, tích hợp API AITC/EForm, điều dưỡng.
-- Ngoài phạm vi: ký số, gửi EMR thật, chẩn đoán/gợi ý điều trị (thuộc AITC), dữ liệu bệnh nhân thật khi chưa duyệt.
+- P0: Vietnamese speech, the 53 form fields, per-field review + JSON export, eval on synthetic data.
+- P1: replay of the source audio segment; extended lexicon; speaker diarization for conversations.
+- P2: prescriptions, EForm / EMR integration, nurses.
+- Out of scope: digital signing, writing to a real EMR, diagnosis or treatment suggestions, real patient
+  data before approval.

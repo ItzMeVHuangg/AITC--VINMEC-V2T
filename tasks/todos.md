@@ -1,16 +1,19 @@
 # Todos
 
-| Task | Mô tả | Sprint | TT |
+Open tasks have a detail file in `tasks/detail/`; closed tasks are summarized in `CHANGELOG.md`.
+
+| Task | Description | Sprint | Status |
 |---|---|---|---|
-| T-001 | Dựng môi trường + contract form | 00 | [x] |
-| T-010 | Sync form 53 trường (AITC `ccde95c`) + test phát hiện snapshot cũ (sha256) | 01 | [x] |
-| T-002 | Lexicon Ngoại thần kinh + 20 kịch bản dictation giả lập + gold form | 01 | [x] (chờ mentor duyệt) |
-| T-003 | Ghi âm kịch bản (kiểu A + B, ≥ 3 giọng) vào `data/audio/` | 01 | [ ] (cần người đọc) |
-| T-004 | Adapter faster-whisper + script benchmark Whisper vs PhoWhisper (WER/CER/MTER/RTF) | 01 | [~] code xong, chưa đo (chờ T-003 + GPU) |
-| T-005 | TranscriptNormalizer: số, tầng cột sống, sửa thuật ngữ | 01 | [x] |
-| T-006 | Rule extractor (từ khóa mục, VAS, phủ định/chưa khám) | 01 | [x] |
-| T-007 | LLM extractor qua Ollama + prompt + grounding filter | 01 | [~] code + test giả lập xong, chưa đo với Ollama |
-| T-008 | Eval harness: field F1, status confusion, hallucination | 01 | [x] |
-| T-011 | Provider OpenAI (ASR + LLM) + web app luồng đầu-cuối (ADR 05) | 01 | [x] (chờ key để chạy thật) |
-| T-012 | Kịch bản hội thoại BS–BN + prompt v3 + validator phủ định đúng chủ đề / mơ hồ (ADR 06) | 01 | [x] |
-| T-009 | UI duyệt Gradio + bấm giờ so với 8,5 phút + API cho AITC | 01 | [~] chạy được, chưa đo với bác sĩ |
+| T-003 | Record the scenarios (≥ 3 voices, C1 + C2) into `data/audio/` | 01 | [ ] needs speakers |
+| T-004 | faster-whisper adapter + Whisper vs PhoWhisper benchmark (WER/CER/MTER/RTF) | 01 | [~] code done, not measured (needs T-003 + GPU) |
+| T-007 | Local LLM extractor via Ollama + prompt + grounding validators | 01 | [~] code + fake-client tests done, not measured with Ollama |
+| T-009 | Live-writing review UI timed against the 8.5-min baseline | 01 | [~] web app working, not measured with doctors |
+| T-001 | Environment + form contract | 00 | [x] |
+| T-010 | 53-field form definition + validity test | 01 | [x] |
+| T-002 | Neurosurgery lexicon + 20 synthetic scenarios + gold forms | 01 | [x] awaiting mentor review |
+| T-005 | TranscriptNormalizer: numbers, spine levels, term repair | 01 | [x] |
+| T-006 | Rule extractor (section headers, VAS, negation / not assessed) | 01 | [x] awaiting mentor review of `extract/vocab.py` |
+| T-008 | Eval harness: field F1, status confusion, hallucinations | 01 | [x] |
+| T-011 | OpenAI provider (ASR + LLM) + end-to-end web app (ADR 05) | 01 | [x] |
+| T-013 | Standalone repo, Vite + React frontend, single requirements file (ADR 09) | 01 | [x] |
+| T-012 | Conversation scenarios + prompt v3 + on-topic / vague negation validators (ADR 06) | 01 | [x] |

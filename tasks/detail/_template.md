@@ -1,23 +1,23 @@
-# T-NNN — <tên task>
+# T-NNN — <task name>
 
-- User story: US-xxx · Sprint: NN · Trạng thái: [ ]
-- Đọc trước (chỉ những file này): `specs/...`, `adrs/...`
-- Clinical review: cần / không cần (ai duyệt)
+- Sprint: NN · Status: [ ]
+- Read first (only these files): `specs/...`, `adrs/...`
+- Clinical review: needed / not needed (who reviews)
 
-## Mục tiêu
+## Goal
 
-1 câu, kiểm chứng được.
+One verifiable sentence.
 
-## Việc cần làm
+## Steps
 
 - [ ] …
 
-## Tiêu chí hoàn thành
+## Definition of done
 
-- [ ] `pytest tests/` pass · `ruff check src/ tests/` sạch (nếu đụng code)
-- [ ] specs/adrs liên quan đã cập nhật
-- [ ] Không có dữ liệu bệnh nhân thật trong diff/log/fixture
+- [ ] `pytest -q` passes · `ruff check src/ tests/` clean (if code changed)
+- [ ] Related specs / ADRs updated
+- [ ] No real patient data in the diff / logs / fixtures
 
-## Kết quả
+## Result
 
-(điền khi xong: file đã sửa, quyết định, việc phát sinh → task mới)
+(fill in when done: files changed, decisions, follow-ups → new tasks)

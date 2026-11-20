@@ -1,21 +1,21 @@
-# NN. <Tên quyết định>
+# NN. <Decision title>
 
-- Ngày: YYYY-MM-DD
-- Trạng thái: Proposed | Accepted | Superseded by NN
+- Date: YYYY-MM-DD
+- Status: Proposed | Accepted | Superseded by NN
 
-## Bối cảnh
+## Context
 
-Vấn đề gì cần quyết định? Ràng buộc nào?
+What needs deciding? Which constraints apply?
 
-## Quyết định
+## Decision
 
-Chọn gì.
+What we choose.
 
-## Phương án đã cân nhắc
+## Alternatives considered
 
-- A — ưu / nhược
-- B — ưu / nhược
+- A — pros / cons
+- B — pros / cons
 
-## Hệ quả
+## Consequences
 
-Được gì, mất gì, việc gì phải làm tiếp.
+What we gain, what we lose, what must happen next.
