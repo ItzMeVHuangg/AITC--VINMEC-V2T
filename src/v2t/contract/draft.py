@@ -1,4 +1,4 @@
-"""Transcript + form draft models and the export to AITC's raw input shape (specs/form_contract.md).
+"""Transcript + form draft models and the JSON export of a draft (specs/form_contract.md).
 
 Invariants enforced here (AGENT.md §1b):
 - Every non-unknown field carries evidence: a verbatim quote from one transcript segment (grounded or silent).
@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.v2t.contract.catalog import FieldKind, ValueStatus, field_specs
 
-SOURCE_TYPE_DRAFT = "ai_inferred"  # AITC SourceType; a dedicated "voice_dictation" value is OQ-04
+SOURCE_TYPE_DRAFT = "ai_inferred"  # provenance of every value written by the pipeline
 
 
 class TranscriptSegment(BaseModel):
@@ -110,10 +110,10 @@ def ungrounded_fields(draft: FormDraft, transcript: Transcript) -> list[str]:
     return bad
 
 
-def to_aitc_raw(draft: FormDraft) -> dict:
-    """Export to the raw input accepted by AITC ``src.processing.normalize.normalize_case``.
+def to_export(draft: FormDraft) -> dict:
+    """Export the form as JSON: one entry per recorded field (a list for ``multiple`` fields) with provenance.
 
-    Unknown fields are omitted (AITC materializes missing catalogue fields as ``unknown`` itself).
+    Unknown fields are omitted: a consumer treats every missing field as ``unknown``.
     """
     out_fields: dict[str, object] = {}
     for f in draft.fields:

@@ -1,6 +1,6 @@
-"""Pipeline output (``DictationResult``) and clinician review → AITC export (specs/form_contract.md).
+"""Pipeline output (``DictationResult``) and clinician review → form export (specs/form_contract.md).
 
-``DictationResult`` keeps what ``to_aitc_raw`` drops: segment timestamps (audio playback), warnings and a PHI-free
+``DictationResult`` keeps what ``to_export`` drops: segment timestamps (audio playback), warnings and a PHI-free
 trace. The review export marks only clinician-confirmed fields as ``clinician_verified``.
 """
 
@@ -11,7 +11,7 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.v2t.contract.catalog import ValueStatus
-from src.v2t.contract.draft import FieldDraft, FormDraft, Transcript, to_aitc_raw
+from src.v2t.contract.draft import FieldDraft, FormDraft, Transcript, to_export
 
 
 class WarningCode(StrEnum):
@@ -61,7 +61,7 @@ class DictationResult(BaseModel):
     trace: Trace = Field(default_factory=Trace)
 
 
-# ---------------------------------------------------------------- clinician review → AITC
+# ---------------------------------------------------------------- clinician review → export
 
 
 class ReviewAction(StrEnum):
@@ -101,7 +101,7 @@ class ReviewStats(BaseModel):
 
 
 def apply_review(draft: FormDraft, review: Review) -> tuple[dict, ReviewStats]:
-    """AITC raw input after clinician review.
+    """Form export after clinician review.
 
     - accept → ``ai_inferred`` + ``clinician_verified`` + ``verified_by``
     - edit   → the clinician authored the value: ``clinician_entry`` + ``clinician_verified``
@@ -139,7 +139,7 @@ def apply_review(draft: FormDraft, review: Review) -> tuple[dict, ReviewStats]:
             kept.append(edited)
             marks.append((f.name, ReviewAction.EDIT))
 
-    raw = to_aitc_raw(FormDraft(case_id=draft.case_id, dictation_id=draft.dictation_id, fields=kept))
+    raw = to_export(FormDraft(case_id=draft.case_id, dictation_id=draft.dictation_id, fields=kept))
     # Walk entries in the same order as ``kept`` to attach verification.
     cursor: dict[str, int] = {}
     for name, action in marks:
