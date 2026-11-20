@@ -1,7 +1,8 @@
 """``SpeechToText`` adapter on faster-whisper (CTranslate2) — Whisper large-v3(-turbo) or PhoWhisper converted to CT2.
 
-Runs fully local (invariant 3). Heavy deps (requirements-asr.txt) are imported lazily so the rest of the
-package works without them. PhoWhisper (HF format) must be converted once:
+Runs fully local (invariant 3). faster-whisper is imported lazily so the rest of the package works without a GPU;
+CUDA needs the nvidia-* wheels noted in requirements.txt. PhoWhisper (HF format) must be converted once (pip install
+"transformers[torch]" ctranslate2):
     ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir models/phowhisper-medium-ct2 \
         --copy_files tokenizer.json preprocessor_config.json --quantization int8_float16
 """

@@ -1,25 +1,36 @@
-# Python
+# Whitelist: everything at the root is ignored (.env, .venv/, data/, models/, caches…) unless listed below.
+# A new root file/folder needs a "!/<name>" line.
+/*
+!/.gitignore
+!/.gitleaks.toml
+!/.env.example
+!/AGENT.md
+!/CLAUDE.md
+!/README.md
+!/CHANGELOG.md
+!/requirements.txt
+!/pytest.ini
+!/ruff.toml
+!/adrs/
+!/specs/
+!/planning/
+!/tasks/
+!/docs/
+!/scripts/
+!/prompts/
+!/src/
+!/tests/
+!/eval/
+!/frontend/
+
+# Inside whitelisted folders
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.ruff_cache/
-.venv/
-venv/
+node_modules/
+frontend/dist/
+*.tsbuildinfo
 
-# Env
-.env
-.env.*
-!.env.example
-
-# IDE / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Data, audio, models — NEVER commit
-/data/
-/models/
+# Audio and model weights — never commit (synthetic scripts only, AGENT.md invariant 5)
 *.wav
 *.mp3
 *.m4a
@@ -29,37 +40,3 @@ Thumbs.db
 *.bin
 *.safetensors
 *.gguf
-logs/
-*.log
-
-# ------------------------------------------------------------------
-# Whitelist: new root file/folder → add "!/<name>" below.
-# ------------------------------------------------------------------
-/*
-!/AGENT.md
-!/AGENTS.md
-!/CLAUDE.md
-!/.claude/
-!/specs/
-!/adrs/
-!/planning/
-!/tasks/
-!/docs/
-!/scripts/
-!/.gitignore
-!/.env.example
-!/.gitleaks.toml
-!/ruff.toml
-!/requirements.txt
-!/requirements-asr.txt
-!/requirements-ui.txt
-!/pytest.ini
-!/README.md
-!/src/
-!/tests/
-!/eval/
-!/prompts/
-!/frontend/
-!/Dockerfile
-!/docker-compose.yml
-!/.github/

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Dev setup (Git Bash / Linux / macOS). Python 3.12 recommended (ASR wheels).
+# Dev setup (Git Bash / Linux / macOS): Python 3.12 venv + requirements, .env, and the web frontend build.
 set -e
 if [ -z "${PY:-}" ]; then
   if command -v py >/dev/null 2>&1 && py -3.12 --version >/dev/null 2>&1; then PY="py -3.12"
@@ -12,4 +12,5 @@ $VPY -m pip install --upgrade pip -q
 $VPY -m pip install -r requirements.txt -q
 [ -f .env ] || { cp .env.example .env; echo "Created .env"; }
 mkdir -p data models
-echo "Done. ASR stack: $VPY -m pip install -r requirements-asr.txt"
+(cd frontend && npm install --no-audit --no-fund && npm run build)
+echo "Done. Run: $VPY -m uvicorn src.v2t.api.app:create_default_app --factory --port 8090  → http://127.0.0.1:8090/"
