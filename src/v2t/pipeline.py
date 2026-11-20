@@ -42,12 +42,16 @@ class DictationService:
     def asr_ready(self) -> bool:
         return self.stt is not None
 
-    def run_audio(self, audio_path: Path, case_id: str, dictation_id: str | None = None) -> DictationResult:
+    def transcribe(self, audio_path: Path, dictation_id: str | None = None) -> Transcript:
+        """ASR only (raw, not normalized) — used by the live web view, which re-extracts on the growing transcript."""
         if self.stt is None:
-            raise RuntimeError("ASR is not configured (set ASR_MODEL and install requirements-asr.txt)")
+            raise RuntimeError("ASR is not configured (set ASR_MODEL, or OPENAI_API_KEY with V2T_PROVIDER=openai)")
+        return self.stt.transcribe(Path(audio_path), dictation_id or new_dictation_id())
+
+    def run_audio(self, audio_path: Path, case_id: str, dictation_id: str | None = None) -> DictationResult:
         did = dictation_id or new_dictation_id()
         t0 = time.perf_counter()
-        transcript = self.stt.transcribe(Path(audio_path), did)
+        transcript = self.transcribe(audio_path, did)
         asr_ms = int((time.perf_counter() - t0) * 1000)
         result = self.run_transcript(transcript, case_id)
         result.trace.durations_ms = {"asr": asr_ms, **result.trace.durations_ms}
@@ -82,7 +86,7 @@ class DictationService:
         order = {name: i for i, name in enumerate(field_specs())}
         fields.sort(key=lambda f: order[f.name])  # form order for review (stable for multiple-value fields)
 
-        draft =FormDraft(case_id=case_id, dictation_id=normalized.dictation_id, fields=fields)
+        draft = FormDraft(case_id=case_id, dictation_id=normalized.dictation_id, fields=fields)
         return DictationResult(
             dictation_id=normalized.dictation_id,
             case_id=case_id,

@@ -25,7 +25,7 @@ from src.v2t.contract.result import PipelineWarning, WarningCode
 from src.v2t.ports import Extraction
 
 PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
-DEFAULT_PROMPT = "extract.v3"  # conversations (ADR 06); v1 = single-speaker dictation
+DEFAULT_PROMPT = "extract.v3"  # doctor-patient conversations (ADR 06)
 DEFAULT_BATCHES: tuple[tuple[str, ...], ...] = (
     ("symptoms", "neuro_exam"),
     ("history", "paraclinical", "assessment"),

@@ -77,9 +77,26 @@ def fake():
 
 
 @pytest.fixture
-def client(fake):
+def web_dir(tmp_path):
+    """Stands in for `frontend/dist` (the Vite build is not part of the Python test run)."""
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<title>Voice-to-Form</title>", encoding="utf-8")
+    (tmp_path / "assets" / "index-abc123.js").write_text("console.log(1)", encoding="utf-8")
+    return tmp_path
+
+
+@pytest.fixture
+def client(fake, web_dir):
     settings = openai_settings()
-    return TestClient(create_app(build_service(settings, transport=httpx.MockTransport(fake)), settings))
+    return TestClient(create_app(build_service(settings, transport=httpx.MockTransport(fake)), settings, web_dir))
+
+
+def test_missing_frontend_build_is_explained(fake, tmp_path):
+    settings = openai_settings()
+    c = TestClient(create_app(build_service(settings, transport=httpx.MockTransport(fake)), settings, tmp_path))
+    r = c.get("/")
+    assert r.status_code == 503 and "npm run build" in r.text
+    assert c.get("/health/ready").status_code == 200
 
 
 def test_openai_requires_synthetic_only():
@@ -131,9 +148,10 @@ def test_chat_uses_strict_schema_and_reports_refusal():
 
 def test_full_web_flow_audio_to_reviewed_export(client, fake):
     # 1) the page and its assets load
-    assert "Voice-to-Form" in client.get("/").text
-    js = client.get("/static/app.js")
-    assert js.status_code == 200 and js.headers["cache-control"] == "no-cache"
+    page = client.get("/")
+    assert "Voice-to-Form" in page.text and page.headers["cache-control"] == "no-cache"
+    js = client.get("/assets/index-abc123.js")
+    assert js.status_code == 200 and "immutable" in js.headers["cache-control"]
     health = client.get("/health/ready").json()
     assert health["cloud"] and health["asr"] and health["credentials"] and health["asr_model"] == "openai:whisper-1"
     assert len(client.get("/v2t/v1/samples").json()) == 20
@@ -164,7 +182,7 @@ def test_full_web_flow_audio_to_reviewed_export(client, fake):
     ]}
     out = client.post("/v2t/v1/exports", json={"draft": result["draft"], "review": review, "elapsed_s": 95})
     assert out.status_code == 200, out.text
-    raw = out.json()["aitc_raw"]["fields"]
+    raw = out.json()["form"]["fields"]
     assert raw["chief_complaint"]["verification_status"] == "clinician_verified"
     assert raw["pain_vas"]["value"] == 7 and raw["pain_vas"]["source_type"] == "clinician_entry"
     assert "straight_leg_raise" not in raw

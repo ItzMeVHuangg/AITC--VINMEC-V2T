@@ -1,6 +1,3 @@
-import json
-import os
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,7 +10,6 @@ from src.v2t.container import Settings, build_service
 from src.v2t.contract.result import DictationResult, Review, apply_review
 from src.v2t.normalize.lexicon import load_lexicon
 
-AITC_REPO = Path(os.environ.get("AITC_REPO", Path(__file__).resolve().parents[2] / "AITC--VINMEC"))
 TEXT = "Bệnh nhân nam 45 tuổi. Lý do khám: đau thắt lưng lan xuống chân trái. VAS sáu. Không sốt. Phản xạ chưa khám."
 
 
@@ -89,6 +85,54 @@ def test_api_audio_needs_asr(client):
     assert r.status_code == 503
 
 
+def _live_transcript(n_turns: int) -> dict:
+    turns = ["Bác bị đau lưng bao lâu rồi?", "Dạ cũng ba tháng rồi.", "Có sốt không bác?", "Không, không sốt.",
+             "Đau mấy điểm trên mười?", "Chắc khoảng VAS sáu."]
+    return {"dictation_id": "dict_live", "asr_model": "text-input",
+            "segments": [{"segment_id": f"t{i + 1}", "start_s": 2.0 * i, "end_s": 2.0 * i + 1.5, "text": t}
+                         for i, t in enumerate(turns[:n_turns])]}
+
+
+def test_api_live_transcript_grows_the_draft(client):
+    """Live view: the same growing transcript is re-sent after each turn; fields appear as they are said."""
+    names = []
+    for n in (2, 4, 6):
+        r = client.post("/v2t/v1/dictations/transcript", json={"case_id": "MOCK_L1", "transcript": _live_transcript(n)})
+        assert r.status_code == 200
+        names.append({f["name"] for f in r.json()["draft"]["fields"]})
+    assert "fever" not in names[0] and "fever" in names[1]
+    assert "pain_vas" not in names[1] and "pain_vas" in names[2]
+    assert names[1] <= names[2]
+    assert r.json()["transcript"]["segments"][5]["raw_text"] == "Chắc khoảng VAS sáu."  # normalized server-side
+
+
+def test_api_live_transcript_guards(client):
+    t = _live_transcript(2)
+    assert client.post("/v2t/v1/dictations/transcript", json={"case_id": "BN_REAL", "transcript": t}).status_code == 403
+    dup = {**t, "segments": [t["segments"][0], t["segments"][0]]}
+    assert client.post("/v2t/v1/dictations/transcript", json={"case_id": "MOCK_L1", "transcript": dup}).status_code == 422
+    empty = {**t, "segments": []}
+    assert client.post("/v2t/v1/dictations/transcript", json={"case_id": "MOCK_L1", "transcript": empty}).status_code == 422
+
+
+def test_api_transcription_chunk(client, service):
+    files = {"audio": ("c.webm", b"\x1aE\xdf\xa3", "audio/webm")}
+    assert client.post("/v2t/v1/transcriptions", data={"case_id": "MOCK_L1"}, files=files).status_code == 503
+    service.stt = FasterWhisperStt("fake-model", lexicon=load_lexicon(), engine=FakeEngine())
+    r = client.post("/v2t/v1/transcriptions", data={"case_id": "MOCK_L1", "dictation_id": "chunk_1"}, files=files)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["dictation_id"] == "chunk_1" and [s["segment_id"] for s in body["segments"]] == ["s1", "s3"]
+    assert "raw_text" not in body["segments"][0] or body["segments"][0]["raw_text"] is None  # raw ASR, not normalized
+
+
+def test_samples_carry_speakers_for_display(client):
+    s = client.get("/v2t/v1/samples").json()
+    assert len(s) == 20
+    speakers = {t["speaker"] for x in s for t in x["turns"]}
+    assert {"doctor", "patient"} <= speakers <= {"doctor", "patient", "relative", ""}
+
+
 def _reviewed(service):
     r = service.run_text(TEXT, "MOCK_R1")
     idx = {f.name: i for i, f in enumerate(r.draft.fields)}
@@ -118,22 +162,4 @@ def test_api_export(client, service):
     out = client.post("/v2t/v1/exports", json=body)
     assert out.status_code == 200 and out.json()["stats"]["edited"] == 1
     plain = client.post("/v2t/v1/exports", json={"draft": r.draft.model_dump(mode="json")}).json()
-    assert all(e["verification_status"] == "unverified" for e in plain["aitc_raw"]["fields"].values())
-
-
-@pytest.mark.skipif(not (AITC_REPO / "src" / "processing" / "normalize.py").is_file(), reason="AITC repo not found")
-def test_reviewed_export_accepted_by_aitc(service):
-    r, review = _reviewed(service)
-    raw, _ = apply_review(r.draft, review)
-    code = (
-        "import json,sys;from src.processing.normalize import normalize_case;"
-        "r=normalize_case(json.load(sys.stdin));"
-        "print(json.dumps({'issues':[i.code for i in r.issues if i.severity!='info'],"
-        "'verified':sorted(f.name for f in r.case.fields if f.provenance and "
-        "f.provenance.verification_status=='clinician_verified')}))"
-    )
-    proc = subprocess.run([os.sys.executable, "-c", code], input=json.dumps(raw), cwd=AITC_REPO,
-                          capture_output=True, text=True, encoding="utf-8", check=True)
-    result = json.loads(proc.stdout)
-    assert result["issues"] == []
-    assert result["verified"] == ["chief_complaint", "pain_vas"]
+    assert all(e["verification_status"] == "unverified" for e in plain["form"]["fields"].values())

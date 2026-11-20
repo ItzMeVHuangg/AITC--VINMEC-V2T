@@ -1,4 +1,4 @@
-"""HTTP API + web app (docs/architecture_proposal.md §5.1, ADR 05). Bind to localhost.
+"""HTTP API + web app (ADR 04, ADR 05). Bind to localhost.
 
 Run:  .venv/Scripts/python.exe -m uvicorn src.v2t.api.app:create_default_app --factory --host 127.0.0.1 --port 8090
 Web:  http://127.0.0.1:8090/
@@ -14,30 +14,51 @@ from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from src.v2t.container import Settings, service_from_env
-from src.v2t.contract.catalog import field_specs, load_snapshot
-from src.v2t.contract.draft import FormDraft, to_aitc_raw
+from src.v2t.contract.catalog import field_specs, load_catalog
+from src.v2t.contract.draft import FormDraft, Transcript, to_export
 from src.v2t.contract.result import DictationResult, Review, ReviewStats, apply_review
 from src.v2t.extract.llm import error_detail
 from src.v2t.pipeline import DictationService
 
-SYNTHETIC_PREFIX = "MOCK_"  # same convention as AITC (is_synthetic)
+SYNTHETIC_PREFIX = "MOCK_"  # synthetic case ids (invariant 5)
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # also the OpenAI audio upload limit
 AUDIO_SUFFIXES = {".wav", ".webm", ".ogg", ".mp3", ".m4a", ".mp4", ".flac"}
-WEB_DIR = Path(__file__).resolve().parents[1] / "web" / "static"
+WEB_DIR = Path(__file__).resolve().parents[3] / "frontend" / "dist"  # `npm run build` output (ADR 09)
 SAMPLES_DIR = Path(__file__).resolve().parents[3] / "eval" / "scripts"
 BASELINE_MINUTES = 8.5
+
+
+MAX_TRANSCRIPT_CHARS = 40_000  # a long visit is ~10k characters
+SPEAKERS = {"BS": "doctor", "BN": "patient"}  # anything else in a script (e.g. "Người nhà") → "relative"
 
 
 class TextDictation(BaseModel):
     case_id: str = Field(min_length=1)
     text: str = Field(min_length=1, max_length=20_000)
     dictation_id: str | None = None
+
+
+class TranscriptDictation(BaseModel):
+    """The live web view re-sends the whole (growing) raw transcript after every turn."""
+
+    case_id: str = Field(min_length=1)
+    transcript: Transcript
+
+    @field_validator("transcript")
+    @classmethod
+    def _bounded(cls, t: Transcript) -> Transcript:
+        if not t.segments:
+            raise ValueError("transcript has no segments")
+        if sum(len(s.text) for s in t.segments) > MAX_TRANSCRIPT_CHARS:
+            raise ValueError(f"transcript longer than {MAX_TRANSCRIPT_CHARS} characters")
+        if len({s.segment_id for s in t.segments}) != len(t.segments):
+            raise ValueError("duplicate segment_id")
+        return t
 
 
 class ExportRequest(BaseModel):
@@ -47,7 +68,7 @@ class ExportRequest(BaseModel):
 
 
 class ExportResponse(BaseModel):
-    aitc_raw: dict
+    form: dict
     stats: ReviewStats | None = None
 
 
@@ -67,12 +88,9 @@ def log_session(row: dict) -> None:
         w.writerow(row)
 
 
-def create_app(service: DictationService, settings: Settings) -> FastAPI:
-    app = FastAPI(title="AITC--VINMEC V2T", version="0.2.0",
-                  description="Voice-to-Form: dictation → grounded draft of the AITC neurosurgery form.")
-    origins = [o.strip() for o in os.environ.get(
-        "V2T_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
+def create_app(service: DictationService, settings: Settings, web_dir: Path | None = None) -> FastAPI:
+    app = FastAPI(title="VoiceForm", version="0.3.0",
+                  description="Outpatient visit speech → grounded draft of the neurosurgery form → clinician review.")
 
     def guard(case_id: str) -> None:
         if settings.synthetic_only and not case_id.startswith(SYNTHETIC_PREFIX):
@@ -81,12 +99,12 @@ def create_app(service: DictationService, settings: Settings) -> FastAPI:
 
     @app.get("/health/ready")
     def ready() -> dict:
-        src = load_snapshot()["source"]
+        catalog = load_catalog()
         return {
             "status": "ok",
             "asr": service.asr_ready,
             "extractor": getattr(service.extractor, "name", ""),
-            "catalog": {"commit": src["commit"], "fields": len(field_specs())},
+            "catalog": {"version": catalog["version"], "fields": len(field_specs())},
             "baseline_minutes": BASELINE_MINUTES,
             **settings.describe(),
         }
@@ -97,17 +115,22 @@ def create_app(service: DictationService, settings: Settings) -> FastAPI:
 
     @app.get("/v2t/v1/samples")
     def samples() -> list[dict]:
-        """Synthetic reading scripts (eval/scripts) for demo / testing the flow."""
+        """Synthetic visit scripts (eval/scripts) for demo / testing the flow. Speakers are for display only:
+        the extractor never sees them (whisper does not diarize, ADR 06)."""
         out = []
         for p in sorted(SAMPLES_DIR.glob("case_*.json")):
             d = json.loads(p.read_text(encoding="utf-8"))
+            speaker = {s["segment_id"]: s.get("speaker", "") for s in d.get("script", [])}
+            turns = [{"segment_id": s["segment_id"], "text": s["text"], "start_s": s["start_s"], "end_s": s["end_s"],
+                      "speaker": SPEAKERS.get(speaker.get(s["segment_id"], ""),
+                                              "relative" if speaker.get(s["segment_id"]) else "")}
+                     for s in d["transcript"]["segments"]]
             out.append({"id": p.stem, "case_id": d["case_id"], "style": d["style"], "topic": d["topic"],
-                        "text": "\n".join(s["text"] for s in d["transcript"]["segments"])})
+                        "text": "\n".join(t["text"] for t in turns), "turns": turns})
         return out
 
-    @app.post("/v2t/v1/dictations", response_model=DictationResult)
-    def dictate(audio: UploadFile = File(...), case_id: str = Form(...), dictation_id: str | None = Form(None)):
-        guard(case_id)
+    def with_upload(audio: UploadFile, run):
+        """Store the upload in a temp file only for the ASR call; audio is never kept server-side (OQ-02)."""
         if not service.asr_ready:
             raise HTTPException(503, "Chưa cấu hình ASR (OPENAI_API_KEY, hoặc ASR_MODEL khi V2T_PROVIDER=local)")
         suffix = Path(audio.filename or "").suffix.lower() or ".webm"
@@ -123,24 +146,41 @@ def create_app(service: DictationService, settings: Settings) -> FastAPI:
             with os.fdopen(fd, "wb") as fh:
                 fh.write(data)
             try:
-                return service.run_audio(Path(tmp), case_id, dictation_id)
+                return run(Path(tmp))
             except HTTPException:
                 raise
             except Exception as exc:  # ASR provider error → 502, PHI-free message
                 raise HTTPException(502, f"Lỗi nhận dạng giọng nói ({error_detail(exc)})") from exc
         finally:
-            Path(tmp).unlink(missing_ok=True)  # audio is never kept server-side (OQ-02 default)
+            Path(tmp).unlink(missing_ok=True)
+
+    @app.post("/v2t/v1/dictations", response_model=DictationResult)
+    def dictate(audio: UploadFile = File(...), case_id: str = Form(...), dictation_id: str | None = Form(None)):
+        guard(case_id)
+        return with_upload(audio, lambda path: service.run_audio(path, case_id, dictation_id))
+
+    @app.post("/v2t/v1/transcriptions", response_model=Transcript)
+    def transcribe(audio: UploadFile = File(...), case_id: str = Form(...), dictation_id: str | None = Form(None)):
+        """ASR only, for one chunk of a live visit (the client cuts the recording at pauses)."""
+        guard(case_id)
+        return with_upload(audio, lambda path: service.transcribe(path, dictation_id))
 
     @app.post("/v2t/v1/dictations/text", response_model=DictationResult)
     def dictate_text(body: TextDictation) -> DictationResult:
         guard(body.case_id)
         return service.run_text(body.text, body.case_id, body.dictation_id)
 
+    @app.post("/v2t/v1/dictations/transcript", response_model=DictationResult)
+    def dictate_transcript(body: TranscriptDictation) -> DictationResult:
+        """Normalize → extract → validate on a client-assembled raw transcript (live view)."""
+        guard(body.case_id)
+        return service.run_transcript(body.transcript, body.case_id)
+
     @app.post("/v2t/v1/exports", response_model=ExportResponse)
     def export(body: ExportRequest) -> ExportResponse:
         guard(body.draft.case_id)
         if body.review is None:
-            return ExportResponse(aitc_raw=to_aitc_raw(body.draft))
+            return ExportResponse(form=to_export(body.draft))
         try:
             raw, stats = apply_review(body.draft, body.review)
         except ValueError as exc:
@@ -152,21 +192,25 @@ def create_app(service: DictationService, settings: Settings) -> FastAPI:
             "rejected": stats.rejected, "undecided": stats.undecided,
             "provider": settings.provider, "extractor": getattr(service.extractor, "name", ""),
         })
-        return ExportResponse(aitc_raw=raw, stats=stats)
+        return ExportResponse(form=raw, stats=stats)
 
     @app.middleware("http")
-    async def no_stale_web(request, call_next):
+    async def cache_policy(request, call_next):
         response = await call_next(request)
-        if request.url.path == "/" or request.url.path.startswith("/static/"):
-            response.headers["Cache-Control"] = "no-cache"  # always revalidate: clients get web updates immediately
+        path = request.url.path
+        if path.startswith("/assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # Vite names are content-hashed
+        elif not path.startswith(("/v2t/", "/health")):
+            response.headers["Cache-Control"] = "no-cache"  # index.html: clients always get the latest build
         return response
 
-    if WEB_DIR.is_dir():
-        app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
-
+    web = web_dir or WEB_DIR
+    if (web / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=web, html=True), name="web")  # after the API routes, so they win
+    else:
         @app.get("/", include_in_schema=False)
-        def index() -> FileResponse:
-            return FileResponse(WEB_DIR / "index.html")
+        def frontend_missing() -> PlainTextResponse:
+            return PlainTextResponse("Frontend not built: cd frontend && npm install && npm run build", status_code=503)
 
     return app
 
