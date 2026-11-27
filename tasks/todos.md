@@ -4,6 +4,8 @@ Open tasks have a detail file in `tasks/detail/`; closed tasks are summarized in
 
 | Task | Description | Sprint | Status |
 |---|---|---|---|
+| T-014 | Reconcile three outpatient forms with 14 reference images and map VM20 suggestions to VM21 fields | Discovery | [x] documented; clinical questions in OQ-03/09/10 |
+| T-015 | Combine three outpatient forms, summary, reviewed snapshot and treatment proposal review in VM21 | 01 | [x] prototype and synthetic verification complete |
 | T-003 | Record the scenarios (≥ 3 voices, C1 + C2) into `data/audio/` | 01 | [ ] needs speakers |
 | T-004 | faster-whisper adapter + Whisper vs PhoWhisper benchmark (WER/CER/MTER/RTF) | 01 | [~] code done, not measured (needs T-003 + GPU) |
 | T-007 | Local LLM extractor via Ollama + prompt + grounding validators | 01 | [~] code + fake-client tests done, not measured with Ollama |

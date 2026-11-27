@@ -1,4 +1,4 @@
-# Product vision — V2T
+# Product vision — AI hỗ trợ ghi chép và gợi ý điều trị
 
 ## Problem (field reports, weeks 1–2, CP-02)
 
@@ -17,8 +17,9 @@ Outpatient doctors (primary). Later: inpatient doctors and nurses (BN01 — reme
 
 ## Solution
 
-Speech from the visit → the system writes a draft of the outpatient neurosurgery form live, while the visit goes on →
-the doctor reviews every field. No EMR write, no signing.
+VM21 hosts the outpatient visit. The target workflow summarizes the conversation with transcript evidence, fills the outpatient examination and initial assessment, and lets the clinician review individual fields. A second step uses the reviewed record and approved clinical references to propose entries for treatment and care planning. The clinician reviews each proposal before including it in the exported record.
+
+The prototype supports live extraction on the 53 specialty fields, a grounded summary, review on three outpatient forms, and field-specific treatment suggestions from a local reference registry. [Vietnamese field inventory and VM20 mapping](../docs/product_brief_vi.md) · [Combined workflow](outpatient_workflow.md)
 
 ## KPIs (proposed — Owner/mentor decide)
 
@@ -28,8 +29,6 @@ the doctor reviews every field. No EMR write, no signing.
 
 ## Scope
 
-- P0: Vietnamese speech, the 53 form fields, per-field review + JSON export, eval on synthetic data.
-- P1: replay of the source audio segment; extended lexicon; speaker diarization for conversations.
-- P2: prescriptions, EForm / EMR integration, nurses.
-- Out of scope: digital signing, writing to a real EMR, diagnosis or treatment suggestions, real patient
-  data before approval.
+- Current delivery covers Vietnamese speech and text, grounded summary, the specialty fields, three outpatient forms, scoped treatment suggestions and JSON export for synthetic visits.
+- Next delivery requires the official forms, clinical reference content, medication policy and evaluation with clinicians. Evaluate documentation accuracy and suggestion quality separately.
+- Later work includes EForm integration, broader clinical roles and diarization. Signing, issuing prescriptions and writing orders to a live EMR are outside the current design. Real patient use requires clinical and data approval.

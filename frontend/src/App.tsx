@@ -4,6 +4,7 @@ import { Conversation } from "./components/Conversation";
 import { Dock } from "./components/Dock";
 import { ExportCard } from "./components/ExportCard";
 import { FormSheet } from "./components/FormSheet";
+import { Outpatient } from "./components/Outpatient";
 import { TopBar } from "./components/TopBar";
 import { VisitController } from "./lib/visit";
 
@@ -64,7 +65,10 @@ function Shell({ error }: { error: string | null }) {
           <Conversation />
           <Console />
         </section>
-        <FormSheet>{ctl.exported && <ExportCard />}</FormSheet>
+        <FormSheet>
+          <Outpatient key={ctl.result?.dictation_id} />
+          {ctl.exported && <ExportCard />}
+        </FormSheet>
       </main>
       <Dock />
     </div>

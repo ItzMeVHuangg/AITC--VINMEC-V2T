@@ -35,6 +35,46 @@
   --r-control: 6px;
 }
 
+.outpatient {
+  margin: 20px auto;
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  scroll-margin-top: 64px;
+}
+.visit-summary > summary { color: var(--print); font-weight: 700; cursor: pointer; }
+.summary-items { margin-block: 10px; padding-inline-start: 24px; }
+.summary-items > li { margin-block: 7px; }
+.outpatient-sources { list-style: none; padding: 0; margin: 3px 0; }
+.source-quote {
+  text-align: left; color: var(--muted); background: none; border: 0;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; font-size: 0.85rem;
+}
+.outpatient-nav, .review-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.outpatient-nav { margin-block: 16px; }
+.outpatient-nav [aria-pressed="true"] { color: white; background: var(--print); }
+.outpatient-group { min-width: 0; border: 1px solid var(--print-soft); border-radius: 8px; margin-block: 12px; padding: 12px; }
+.outpatient-group legend { color: var(--print); font-weight: 650; padding-inline: 4px; }
+.outpatient-cell { padding-block: 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.outpatient-cell:last-child { border-bottom: 0; }
+.outpatient-cell > label { display: block; font-weight: 600; margin-bottom: 4px; }
+.outpatient-cell p, .plan-item p, .plan-section p { margin-block: 6px; }
+.outpatient-cell small, .cell-note, .plan-item small { color: var(--muted); }
+.cell-draft { color: var(--ink); }
+.cell-verified { color: var(--ink-ok); }
+.outpatient-cell input:not([type="checkbox"]), .outpatient-cell select, .plan-item textarea {
+  box-sizing: border-box; width: 100%; min-width: 0; margin-block: 3px 8px; padding: 7px;
+  font: inherit; border: 1px solid var(--print-soft); border-radius: 5px; color: var(--text); background: var(--paper);
+}
+.medication-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 6px; padding: 8px; border: 1px solid var(--line); }
+.multi-options { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 6px; }
+.plan-review { background: var(--print-wash); border-radius: 8px; padding: 14px; }
+.plan-section { margin-block: 8px; padding-block: 8px; border-top: 1px solid var(--print-soft); }
+.plan-section h3 { font-size: 1rem; margin-block: 4px; }
+.plan-item { background: var(--paper); padding: 10px; margin-block: 8px; border-radius: 6px; }
+.plan-item blockquote { margin-inline: 0; padding-inline-start: 10px; border-inline-start: 3px solid var(--print-soft); }
+
 * {
   box-sizing: border-box;
 }

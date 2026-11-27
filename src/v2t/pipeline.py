@@ -10,6 +10,7 @@ import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from src.v2t.asr.text_input import transcript_from_text
 from src.v2t.contract.catalog import field_specs
@@ -17,6 +18,9 @@ from src.v2t.contract.draft import FormDraft, Transcript
 from src.v2t.contract.result import DictationResult, PipelineWarning, Trace, WarningCode
 from src.v2t.ports import FormExtractor, SpeechToText, TranscriptNormalizer
 from src.v2t.validate.checks import DEFAULT_LOW_CONFIDENCE, validate_fields
+
+if TYPE_CHECKING:
+    from src.v2t.outpatient import SpokenExtractor
 
 
 def new_dictation_id() -> str:
@@ -31,12 +35,14 @@ class DictationService:
         stt: SpeechToText | None = None,
         low_confidence: float = DEFAULT_LOW_CONFIDENCE,
         before_extract: Callable[[], None] | None = None,  # e.g. free ASR VRAM before the LLM runs
+        spoken_extractor: SpokenExtractor | None = None,
     ):
         self.stt = stt
         self.normalizer = normalizer
         self.extractor = extractor
         self.low_confidence = low_confidence
         self.before_extract = before_extract
+        self.spoken_extractor = spoken_extractor
 
     @property
     def asr_ready(self) -> bool:

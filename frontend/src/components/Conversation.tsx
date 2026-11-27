@@ -39,7 +39,7 @@ function TurnRow({ turn, quotes, captured }: { turn: Turn; quotes: string[]; cap
   const cls = ["turn", turn.speaker || "unknown", turn.speaking && "speaking", turn.pending && "pending", turn.failed && "failed",
     turn.audio && "has-audio", quotes.length && "linked"].filter(Boolean).join(" ");
   return (
-    <li className={cls} data-id={turn.id} onClick={turn.audio ? () => ctl.playTurn(turn) : undefined}>
+    <li className={cls} id={`turn-${turn.id}`} data-id={turn.id} onClick={turn.audio ? () => ctl.playTurn(turn) : undefined}>
       {who ? <span className={`who ${turn.speaker}`}>{who}</span> : <span className="who time">{fmtClock(turn.start_s)}</span>}
       <div className="said-wrap">
         <p className="said" title={turn.shown && turn.shown !== turn.text ? `Nguyên văn: ${turn.text}` : undefined}>

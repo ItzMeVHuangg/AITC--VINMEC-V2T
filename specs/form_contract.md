@@ -1,5 +1,7 @@
 # Form contract (code: `src/v2t/contract/`)
 
+This describes the specialty draft and v1 export. The three-form layout, reviewed snapshot and treatment review export are defined in [Combined outpatient workflow](outpatient_workflow.md).
+
 ## Form definition
 
 `form_catalog.json` is the form definition (ADR 09). `version` + `value_statuses` + `fields[{name, group, kind, label_vi, min_value, max_value, multiple}]`.

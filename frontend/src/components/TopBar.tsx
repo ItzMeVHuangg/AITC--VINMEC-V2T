@@ -18,7 +18,7 @@ export function TopBar() {
       <div className="bar-fields">
         <label className="bar-field">
           <span>Mã ca</span>
-          <input value={ctl.caseId} disabled={ctl.live} autoComplete="off" spellCheck={false} onChange={(e) => ctl.setCase(e.target.value, ctl.verifiedBy)} />
+          <input value={ctl.caseId} disabled={ctl.mode !== "idle"} autoComplete="off" spellCheck={false} onChange={(e) => ctl.setCase(e.target.value, ctl.verifiedBy)} />
         </label>
         <label className="bar-field">
           <span>Bác sĩ</span>

@@ -115,8 +115,70 @@ export interface ReviewStats {
 }
 
 export interface ExportResponse {
-  form: { case_id: string; fields: Record<string, unknown> };
+  form: { case_id: string; fields: Record<string, unknown>; outpatient?: unknown };
   stats: ReviewStats | null;
+}
+
+export type MedicationRow = Record<string, string>;
+export type CellValue = string | number | string[] | MedicationRow[];
+
+export interface OutpatientSlot {
+  name: string;
+  label: string;
+  kind: "text" | "number" | "choice" | "multi" | "medications" | "date" | "datetime-local" | "pressure";
+  options: string[];
+  when: [string, string] | null;
+  manual: boolean;
+}
+
+export interface OutpatientCatalog {
+  version: string;
+  medication_columns: Record<string, string>;
+  forms: { id: string; label: string; groups: { label: string; fields: OutpatientSlot[] }[] }[];
+}
+
+export interface Candidate {
+  name: string;
+  value: CellValue;
+  evidence: Evidence[];
+}
+
+export interface OutpatientDraft {
+  candidates: Record<string, Candidate>;
+  summary: { name: string; label: string; status: Status; value: CellValue | null; evidence: Evidence[]; group: string }[];
+  spoken: { name: string; segment_id: string; quote: string }[];
+}
+
+export interface ReviewedVisit {
+  draft: FormDraft;
+  transcript: Transcript;
+  review: { verified_by: string; decisions: ReviewDecision[] };
+  values: Record<string, CellValue>;
+  accepted: string[];
+  rejected: string[];
+  spoken: OutpatientDraft["spoken"];
+}
+
+export interface Suggestion {
+  id: string;
+  target: string;
+  text: string;
+  rationale: string;
+  citation: { title: string; excerpt: string; document_id: string; chunk_id: string; version: string; status: string };
+  field_ids: string[];
+  demo: boolean;
+}
+
+export interface SuggestionRun {
+  revision: string;
+  run_id: string;
+  sections: { section: string; targets: string[]; status: string; reason: string | null; items: Suggestion[] }[];
+}
+
+export interface SuggestionDecision {
+  suggestion_id: string;
+  action: Action;
+  text?: string;
 }
 
 /** One line of the conversation as shown on screen. */

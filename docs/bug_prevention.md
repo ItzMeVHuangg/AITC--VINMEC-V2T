@@ -13,6 +13,7 @@
 
 | ID | Date | Description | Cause | Prevention |
 |---|---|---|---|---|
+| B-007 | 2026-11-27 | Second medication cut off at a semicolon in the text endpoint | text input splits sentences into segments | use a labeled line per medication and aggregate grounded rows across segments |
 | B-001 | 2026-11-19 | Finding value cut at the next trigger ("tê bì hai chân" → empty value) | value ran to the next trigger instead of the end of the clause | value = end of clause; cue scope handled separately |
 | B-002 | 2026-11-19 | "50 year old" detected as symptom duration | duration regex did not exclude "old" | lookahead `(?![ -]old)` + test |
 | B-003 | 2026-11-19 | ASR hotwords contained only the first 80 anatomy entries of the file | taken in file order | abbreviations / proper names first (most often misheard) + test |

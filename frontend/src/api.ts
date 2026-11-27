@@ -1,4 +1,7 @@
-import type { DictationResult, ExportResponse, FieldSpec, FormDraft, Health, ReviewDecision, Sample, Segment, Transcript } from "./types";
+import type {
+  DictationResult, ExportResponse, FieldSpec, FormDraft, Health, OutpatientCatalog, OutpatientDraft,
+  ReviewDecision, ReviewedVisit, Sample, Segment, SuggestionDecision, SuggestionRun, Transcript,
+} from "./types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, init);
@@ -23,6 +26,11 @@ export const api = {
   health: () => call<Health>("/health/ready"),
   catalog: () => call<FieldSpec[]>("/v2t/v1/catalog"),
   samples: () => call<Sample[]>("/v2t/v1/samples").catch(() => [] as Sample[]),
+  outpatientCatalog: () => call<OutpatientCatalog>("/v2t/v2/outpatient/catalog"),
+  outpatientDraft: ({ draft, transcript }: DictationResult) => postJson<OutpatientDraft>("/v2t/v2/outpatient/drafts", { draft, transcript }),
+  suggestions: (visit: ReviewedVisit) => postJson<SuggestionRun>("/v2t/v2/outpatient/suggestions", visit),
+  exportOutpatient: (visit: ReviewedVisit, plan?: { revision: string; run_id: string; decisions: SuggestionDecision[] }) =>
+    postJson<ExportResponse>("/v2t/v2/outpatient/exports", { ...visit, plan }),
 
   /** ASR only, one chunk of a live visit or a whole uploaded file. */
   transcribe(caseId: string, dictationId: string, audio: Blob, filename: string) {

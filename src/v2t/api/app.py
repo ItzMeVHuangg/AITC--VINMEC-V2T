@@ -18,11 +18,13 @@ from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from src.v2t.container import Settings, service_from_env
+from src.v2t.container import Settings, build_treatment_service, service_from_env
 from src.v2t.contract.catalog import field_specs, load_catalog
-from src.v2t.contract.draft import FormDraft, Transcript, to_export
+from src.v2t.contract.draft import FormDraft, Transcript, to_export, ungrounded_fields
+from src.v2t.contract.outpatient_catalog import catalog as outpatient_catalog
 from src.v2t.contract.result import DictationResult, Review, ReviewStats, apply_review
 from src.v2t.extract.llm import error_detail
+from src.v2t.outpatient import OutpatientExport, ReviewedVisit, reviewed_record, summary
 from src.v2t.pipeline import DictationService
 
 SYNTHETIC_PREFIX = "MOCK_"  # synthetic case ids (invariant 5)
@@ -72,6 +74,11 @@ class ExportResponse(BaseModel):
     stats: ReviewStats | None = None
 
 
+class OutpatientDraftRequest(BaseModel):
+    draft: FormDraft
+    transcript: Transcript
+
+
 def _sessions_csv() -> Path:
     return Path(os.environ.get("DATA_DIR", "data")) / "review_sessions.csv"
 
@@ -91,6 +98,7 @@ def log_session(row: dict) -> None:
 def create_app(service: DictationService, settings: Settings, web_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="VoiceForm", version="0.3.0",
                   description="Outpatient visit speech → grounded draft of the neurosurgery form → clinician review.")
+    treatment = build_treatment_service(settings)
 
     def guard(case_id: str) -> None:
         if settings.synthetic_only and not case_id.startswith(SYNTHETIC_PREFIX):
@@ -193,6 +201,45 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
             "provider": settings.provider, "extractor": getattr(service.extractor, "name", ""),
         })
         return ExportResponse(form=raw, stats=stats)
+
+    @app.get("/v2t/v2/outpatient/catalog")
+    def form_layout():
+        return outpatient_catalog()
+
+    @app.post("/v2t/v2/outpatient/drafts")
+    def outpatient_draft(body: OutpatientDraftRequest):
+        guard(body.draft.case_id)
+        try:
+            TranscriptDictation.model_validate({"case_id": body.draft.case_id, "transcript": body.transcript})
+        except ValueError as exc:
+            raise HTTPException(422, "Bản nháp và hội thoại không khớp.") from exc
+        if (body.transcript.dictation_id != body.draft.dictation_id
+                or ungrounded_fields(body.draft, body.transcript)):
+            raise HTTPException(422, "Bản nháp và hội thoại không khớp.")
+        spoken = service.spoken_extractor.extract(body.transcript) if service.spoken_extractor else []
+        try:
+            return summary(body.draft, body.transcript, spoken)
+        except ValueError as exc:
+            raise HTTPException(422, "Bản nháp và hội thoại không khớp.") from exc
+
+    @app.post("/v2t/v2/outpatient/suggestions")
+    def suggestions(body: ReviewedVisit):
+        guard(body.draft.case_id)
+        try:
+            reviewed = reviewed_record(body)
+        except ValueError as exc:
+            raise HTTPException(422, "Dữ liệu hoặc quyết định duyệt hồ sơ không hợp lệ.") from exc
+        return treatment.suggest(reviewed)
+
+    @app.post("/v2t/v2/outpatient/exports", response_model=ExportResponse)
+    def export_outpatient(body: OutpatientExport):
+        guard(body.draft.case_id)
+        try:
+            reviewed = reviewed_record(body)
+            form = treatment.export(body, reviewed)
+        except ValueError as exc:
+            raise HTTPException(422, "Hồ sơ hoặc quyết định duyệt đã đổi hoặc không hợp lệ.") from exc
+        return ExportResponse(form=form, stats=reviewed["stats"])
 
     @app.middleware("http")
     async def cache_policy(request, call_next):

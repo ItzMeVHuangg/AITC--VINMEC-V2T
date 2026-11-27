@@ -18,6 +18,7 @@ from src.v2t.extract.composite import RulesThenLlmExtractor
 from src.v2t.extract.rules import RuleExtractor
 from src.v2t.normalize.lexicon import DEFAULT_LEXICON, load_lexicon
 from src.v2t.normalize.normalizer import RuleNormalizer
+from src.v2t.outpatient import SpokenExtractor, TreatmentService, load_references
 from src.v2t.pipeline import DictationService
 from src.v2t.validate.checks import DEFAULT_LOW_CONFIDENCE
 
@@ -65,6 +66,9 @@ class Settings:
     lexicon_path: Path = DEFAULT_LEXICON
     low_confidence: float = DEFAULT_LOW_CONFIDENCE
     synthetic_only: bool = True  # invariant 5: refuse non-MOCK_ case ids until governance approval
+    treatment_enabled: bool = True
+    treatment_demo: bool = True
+    treatment_kb_path: str = ""
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -101,6 +105,9 @@ class Settings:
             lexicon_path=Path(e("ASR_LEXICON_PATH", "") or DEFAULT_LEXICON),
             low_confidence=float(e("LOW_CONFIDENCE_THRESHOLD", str(DEFAULT_LOW_CONFIDENCE))),
             synthetic_only=_flag(e("V2T_SYNTHETIC_ONLY"), True),
+            treatment_enabled=_flag(e("V2T_TREATMENT_ENABLED"), True),
+            treatment_demo=_flag(e("V2T_TREATMENT_DEMO"), True),
+            treatment_kb_path=e("V2T_TREATMENT_KB_PATH", ""),
         )
 
     def describe(self) -> dict:
@@ -131,6 +138,7 @@ def build_service(settings: Settings, transport=None) -> DictationService:
     cloud = settings.provider == "openai"
 
     llm = None
+    chat = None
     if settings.extractor_mode != "rules":
         from src.v2t.extract.llm import DEFAULT_BATCHES, SINGLE_BATCH, LlmExtractor, OpenAICompatibleChat  # noqa: PLC0415
 
@@ -143,8 +151,6 @@ def build_service(settings: Settings, transport=None) -> DictationService:
             chat = OpenAICompatibleChat(settings.llm_base_url, settings.llm_model, settings.llm_api_key,
                                         settings.llm_timeout_s, settings.llm_allowed_hosts,
                                         temperature=settings.llm_temperature, transport=transport)
-        else:
-            chat = None
         if chat is not None:
             llm = LlmExtractor(chat, batches=SINGLE_BATCH if single else DEFAULT_BATCHES)
 
@@ -172,9 +178,18 @@ def build_service(settings: Settings, transport=None) -> DictationService:
     if not cloud and stt is not None and llm is not None and settings.free_asr_before_llm:
         before = stt.close  # type: ignore[union-attr]
     return DictationService(normalizer, extractor, stt=stt, low_confidence=settings.low_confidence,
-                            before_extract=before)
+                            before_extract=before, spoken_extractor=SpokenExtractor(chat) if chat else None)
 
 
 def service_from_env() -> tuple[DictationService, Settings]:
     settings = Settings.from_env()
     return build_service(settings), settings
+
+
+def build_treatment_service(settings: Settings) -> TreatmentService:
+    demo = settings.synthetic_only and settings.treatment_demo and not settings.treatment_kb_path
+    try:
+        refs = load_references(Path(settings.treatment_kb_path)) if settings.treatment_kb_path else ()
+    except (OSError, ValueError):
+        return TreatmentService(enabled=settings.treatment_enabled, available=False)
+    return TreatmentService(refs, demo=demo, enabled=settings.treatment_enabled)
