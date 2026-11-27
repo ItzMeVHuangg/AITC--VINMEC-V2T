@@ -6,6 +6,8 @@ goes on** → the doctor accepts, edits or rejects every field → JSON export w
 
 Synthetic data only. Never commit audio, `data/`, `models/` or `.env`.
 
+**AI hỗ trợ ghi chép và gợi ý điều trị** extends the live VM21 workflow to three outpatient forms and treatment suggestions based on clinician-reviewed data. [Field inventory and VM20 mapping (Vietnamese)](docs/product_brief_vi.md) · [Combined workflow](specs/outpatient_workflow.md)
+
 - Agents and new contributors: read [`AGENT.md`](AGENT.md) first.
 - Pipeline: [`specs/pipeline.md`](specs/pipeline.md) · Form and export: [`specs/form_contract.md`](specs/form_contract.md)
   · Decisions: [`adrs/`](adrs/) · History: [`CHANGELOG.md`](CHANGELOG.md)
@@ -38,6 +40,8 @@ Local ASR on an NVIDIA GPU also needs the CUDA wheels noted at the end of [`requ
 
 Open <http://127.0.0.1:8090/> → record, run a sample visit, paste a conversation or upload audio → watch the form being
 written → review each field → export. Without an API key the app still works on samples and pasted text (rule extractor).
+
+To try the combined flow, paste `BN: VAS 5.` in a synthetic case and run the visit. Confirm the pain score, then open **Hồ sơ và điều trị → Kế hoạch điều trị và chăm sóc → Tạo gợi ý**. Review the simulated follow-up suggestion and choose **Xuất hồ sơ**.
 
 UI development with hot reload (proxies `/v2t` and `/health` to the backend on :8090):
 

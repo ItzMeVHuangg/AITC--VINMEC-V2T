@@ -19,8 +19,13 @@ export function Dock() {
           </span>
         </div>
       )}
-      <button className="btn btn-primary" type="button" disabled={!total || ctl.live || ctl.inflight} onClick={() => void ctl.exportForm()}>
-        Xác nhận và xuất
+      {!ctl.live && ctl.result && <button className="btn btn-quiet" type="button"
+        onClick={() => document.getElementById("outpatient")?.scrollIntoView({ block: "start" })}>
+        Hồ sơ và điều trị
+      </button>}
+      <button className="btn btn-primary" type="button" disabled={!ctl.result || ctl.live || ctl.inflight || ctl.outpatientBusy}
+        onClick={() => void ctl.exportForm()}>
+        Xuất hồ sơ
       </button>
     </footer>
   );

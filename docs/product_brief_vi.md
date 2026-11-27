@@ -1,4 +1,99 @@
-# VoiceForm — Mô tả sản phẩm và kịch bản video demo
+# AI hỗ trợ ghi chép và gợi ý điều trị
+
+## Phạm vi đề xuất ngày 27/11/2026
+
+Trong một lượt khám, bác sĩ có thể xem lại hội thoại, đọc bản tóm tắt, duyệt dữ kiện trên phiếu khám và phiếu đánh giá ban đầu, rồi yêu cầu gợi ý cho từng ô điều trị. VM21 là ứng dụng chính. Bản gộp đã có ba biểu mẫu, bản tóm tắt kèm nguồn và luồng gợi ý đã kiểm tra với ca mô phỏng. [Luồng đã triển khai](../specs/outpatient_workflow.md)
+
+| Bước trong lượt khám | Bác sĩ thấy gì? | Căn cứ để ghi |
+|---|---|---|
+| 1. Tóm tắt hội thoại | Lý do khám, diễn tiến, tiền sử, khám và xử trí đã được nhắc tới. Bấm một ý để xem đoạn hội thoại. | Mỗi ý giữ mã đoạn và câu trích. Trình điền phiếu có thể dùng các ý đã nhóm này nhưng phải đối chiếu lại lời gốc. |
+| 2. Duyệt hồ sơ | Hai phiếu đầu hiển thị dữ liệu hành chính, số đo và dữ kiện hỏi/khám. Bác sĩ xác nhận, sửa, bỏ hoặc bổ sung ô trống. | Lời nói, số đo, dữ liệu tiếp nhận hoặc người nhập có nguồn riêng. Câu hỏi chưa trả lời và mục chưa hỏi để trống. |
+| 3. Gợi ý theo trường | Bác sĩ chọn tạo gợi ý từ phiên bản hồ sơ vừa duyệt. Mỗi ý nêu trường đích, dữ kiện của ca và đoạn tài liệu chuyên môn đã duyệt. | Chỉ dùng dữ kiện đã xác nhận. Thiếu dữ kiện hoặc tài liệu phù hợp thì nêu lý do ở chính ô đó. |
+| 4. Hoàn thiện | Bác sĩ nhận, sửa hoặc bỏ từng ý, sau đó xuất hồ sơ kèm nguồn. | Lưu bản gợi ý gốc và quyết định của người duyệt. Nếu dữ kiện đầu vào thay đổi, các ý phụ thuộc cần duyệt lại. |
+
+Ví dụ giả lập: khi bác sĩ nói “tôi dự kiến cho làm xét nghiệm”, bản ghi có thể điền nháp **Kế hoạch xét nghiệm, thăm dò chính** và dẫn lại câu nói. **Kết quả xét nghiệm** và **Đã xử lý** vẫn trống. Nếu sau đó trợ lý cũng gợi ý cùng xét nghiệm, giao diện đối chiếu với kế hoạch đã có để bác sĩ xử lý một lần.
+
+### Chỉ mục 14 ảnh dùng để đối chiếu
+
+Mã dưới đây là bốn chữ số cuối của tiền tố thời gian trong tên JPG tại `img-fields/` ở thư mục cha của repo. Bảng chỉ ghi nhãn và cấu trúc biểu mẫu. Các ô có giá trị, ô được chọn, thông tin người bệnh và chữ ký trong ảnh không dùng làm mặc định hoặc dữ liệu mẫu.
+
+| Mã ảnh | Nội dung đọc được | Ứng dụng vào thiết kế |
+|---|---|---|
+| 7785 | Phiếu khám trên màn hình, đánh giá chung, sinh hiệu, thông tin buổi khám, lý do, tiền sử bản thân/gia đình, dị ứng, bệnh sử | Đối chiếu phiếu khám; sinh hiệu được dùng lại ở phiếu đánh giá. |
+| 7836 | Bảng thuốc tại nhà, bốn phần khám lâm sàng, chẩn đoán ban đầu, xét nghiệm/thăm dò chính và chẩn đoán ra viện | Dòng thuốc lặp; phân biệt từng thời điểm chẩn đoán. |
+| 7864 | Đã xử lý, điều trị, lời dặn, hẹn tái khám, tình trạng ra viện; khối nhập nội trú | Thêm nhánh chuyển nội trú khi có quyết định. |
+| 7890, 7916 | Các góc chụp chồng lặp của thông tin khác, trạng thái bệnh nhân và xác nhận | Metadata nghiệp vụ; tránh đếm một trường hai lần. |
+| 7942, 7968, 7993 | Bản in hành chính, hỏi bệnh, khám, điều trị ngoại trú, tổng kết bệnh án và bàn giao hồ sơ | Chi tiết hành chính, thuốc, chẩn đoán và cách tái sử dụng trường khi in. |
+| 8019, 8045, 8071 | Các phần của y lệnh kháng sinh dự phòng trước phẫu thuật tiêu hóa | Mẫu nghiệp vụ riêng gồm chẩn đoán, điều kiện áp dụng, thời gian/loại phẫu thuật, lựa chọn thuốc và xác nhận thực hiện. Tách khỏi phạm vi gợi ý ngoại trú. |
+| 8098, 8126, 8153 | Phiếu khai thác tiền sử dùng thuốc cho người lớn, hai bảng thuốc/thực phẩm chức năng và đánh giá tuân thủ | Nguồn mở rộng cho tiền sử thuốc; lưu được nhiều dòng và thời điểm liều cuối. |
+
+Trong 14 ảnh chưa thấy toàn bộ màn hình mang tiêu đề **Đánh giá ban đầu người bệnh ngoại trú thông thường** hoặc **Kế hoạch điều trị và chăm sóc**. Danh sách ở hai mục này dựa trên ghi chép của người dùng. Chỗ có đối chiếu trực tiếp với một trường ở phiếu khác được ghi rõ bên dưới. Tên kỹ thuật có dấu ngoặc ngược là khóa VM21 hiện có, trừ nơi ghi rõ là đề xuất.
+
+### Phiếu khám ngoại trú
+
+| Mục | Trường và cấu trúc cần giữ | Đối chiếu VM21 và cách điền |
+|---|---|---|
+| I. Hành chính | Họ tên, ngày sinh, tuổi, giới, nghề nghiệp, dân tộc, ngoại kiều, địa chỉ, nơi làm việc; đối tượng (BHYT, thu phí, miễn, khác), số thẻ và hạn BHYT; người liên hệ, địa chỉ và điện thoại; thời điểm đến khám, nơi giới thiệu/tự đến, chẩn đoán nơi giới thiệu. Màn hình còn có mã người bệnh/lượt khám, phòng khám, bác sĩ khám, thời gian khám. | Nguồn ưu tiên là tiếp nhận hoặc nhân viên nhập. VM21 có mã ca kỹ thuật và `age_years`; mã ca thử chưa phải mã hành chính. Tuổi dùng cho sàng lọc cần tính tại ngày khám. |
+| II. Lý do vào viện / đến khám | Văn bản ngắn theo lời người bệnh. | `chief_complaint`. Giữ lý do đến khám riêng với chẩn đoán. |
+| III.1. Quá trình bệnh lý | Khởi phát, diễn tiến, triệu chứng và điều trị trước khi đến khám. | Thêm ô diễn tiến; dùng `symptom_duration`, `radiating_pain`, `numbness`, `weakness`, `prior_treatment` khi có căn cứ. |
+| III.2–3. Tiền sử bệnh và dị ứng | Tiền sử bản thân, gia đình, phẫu thuật; tiền sử dị ứng và chất dị ứng nếu biết. | `medical_history`, `previous_surgery`, `allergies` đã có; cần phần gia đình riêng và trạng thái dị ứng có cấu trúc, dùng chung với đánh giá ban đầu. |
+| III.4. Thuốc đang dùng tại nhà | Có dùng thuốc hay không/chưa rõ; mỗi thuốc một dòng: tên, nồng độ/hàm lượng nếu có, liều, số ngày, đường dùng, ngày/thời điểm dùng gần nhất. Màn hình ghi “Liều/số ngày”, bản in ghi “Liều dùng/ngày”. | `current_medications` hiện là văn bản đơn. Giữ nguyên cách diễn đạt khi đơn vị hoặc ý nghĩa chưa rõ. Bác sĩ có thể ghi lại liều bệnh nhân đã dùng. Đây là tiền sử dùng thuốc. |
+| IV.1. Khám lâm sàng | Toàn thân; chuyên khoa; tim mạch và hô hấp; các bộ phận khác. | Tách bốn ô. Giữ các trường khám thần kinh chi tiết như `motor_strength`, `sensory_exam`, `reflexes`, `straight_leg_raise` dưới khám chuyên khoa; từng phát hiện giữ bằng chứng. |
+| IV.2–4. Chẩn đoán và thăm dò | Chẩn đoán ban đầu, chẩn đoán khác nếu ghi; các xét nghiệm/thăm dò chính cùng kết quả đã có; chẩn đoán khi ra viện (bệnh chính, bệnh kèm, mã ICD nếu có). | `working_diagnosis`, `icd10` và bốn trường `mri_report_text`, `xray_report_text`, `emg_eeg_report_text`, `other_tests` là điểm xuất phát. Tách mã theo lần chẩn đoán. Bệnh chính khi ra viện do bác sĩ xác nhận. |
+| IV.5. Đã xử lý | Thuốc đã dùng trong lượt khám, chăm sóc hoặc can thiệp đã thực hiện. | Thêm trường sự kiện đã thực hiện. Chỉ ghi từ lời xác nhận hoặc hồ sơ thực hiện có nguồn. |
+| IV.6–8. Hướng điều trị, lời dặn và hẹn | Hướng điều trị; lời dặn và theo dõi; ngày hẹn tái khám. | Ba trường riêng. Kế hoạch bác sĩ đã nói có thể trích từ hội thoại. Gợi ý mới ở bước 3 có nhãn riêng. Ghi riêng khoảng tái khám dự kiến và ngày hẹn được xác nhận. |
+| IV.9. Tình trạng người bệnh ra viện | Khỏi / Đỡ (bản in: Đỡ, giảm) / Chưa thay đổi / Nặng hơn / Khác. | Một lựa chọn do người khám đánh giá; cho phép bỏ trống trước khi đánh giá. |
+
+**Cách giữ 53 trường của VM21.** Danh mục hiện tại có 6 trường triệu chứng, 6 trường khám thần kinh, 5 trường tiền sử, 4 trường cận lâm sàng, 3 trường đánh giá, 22 dấu hiệu cảnh báo và 7 trường an toàn thuốc. Năm nhóm đầu cung cấp dữ kiện cho phiếu khám. Hai nhóm sau vẫn cần cho phần chuyên khoa và bước gợi ý, kể cả khi mẫu in thiếu ô tương ứng. Ví dụ, cân nặng có thể dùng lại từ cùng lần đo, còn chức năng thận (`egfr`, `renal_impairment`) chỉ có giá trị khi hồ sơ có căn cứ riêng. Trường không xuất hiện trên mẫu in vẫn giữ được nguồn và trạng thái duyệt trong bản xuất chi tiết.
+
+**Chi tiết bổ sung từ ảnh.** Khi chuyển nội trú, ảnh 7864 có lý do chuyển, kế hoạch tiếp theo, tình trạng hiện tại, nơi nhận và cờ dùng biên bản bàn giao. Ảnh 7890/7916 có bác sĩ chính, bác sĩ được ủy quyền, chuyển nội soi, xác nhận bệnh tật, nghỉ việc hưởng BHXH, xác nhận người mẹ không đủ sức khỏe chăm sóc con và trạng thái bệnh nhân. Đây là dữ liệu quy trình do nhân viên xác nhận.
+
+Bản in có khoảng ngày điều trị ngoại trú và phần **Tổng kết bệnh án** gồm diễn biến, kết quả cận lâm sàng có giá trị chẩn đoán, bệnh chính/kèm theo, phương pháp điều trị, tình trạng ra viện, hướng điều trị tiếp theo. Phần bàn giao có loại và số tờ hồ sơ/phim/ảnh, người giao, người nhận, ngày và bác sĩ điều trị. Khi cùng một dữ kiện xuất hiện trên màn hình và bản in, nên hiển thị từ cùng giá trị đã duyệt.
+
+Phiếu tiền sử dùng thuốc cho người lớn ghi thêm tiền sử rượu/thuốc lá, nhóm thuốc điều trị mạn tính và thuốc dùng ngoài. Hai bảng **Thuốc** và **Thực phẩm chức năng** có tên/hàm lượng, liều/cách dùng, thời gian dùng liều cuối, kế hoạch dùng thuốc, lưu ý và nguồn. Phần tuân thủ ghi khó khăn khi dùng thuốc, người hỗ trợ, hiểu biết của người bệnh và ghi chú khác. Các trường này là phần mở rộng của đối chiếu thuốc; kế hoạch có sẵn trong phiếu thuốc phải giữ nguồn của người ghi.
+
+### Đánh giá ban đầu người bệnh ngoại trú thông thường
+
+| Mục | Trường, lựa chọn và điều kiện hiển thị | Đối chiếu VM21 |
+|---|---|---|
+| 1. Đánh giá chung | Ghi nhận chung của người đánh giá. | Thêm ô riêng, có người ghi và thời điểm. |
+| 2. Dấu hiệu sinh tồn | Mạch (lần/phút), nhiệt độ (°C), huyết áp tâm thu/tâm trương (mmHg), SpO₂ (%), nhịp thở (lần/phút), cân nặng (kg), chiều cao (cm), BMI, ghi chú. | Ảnh 7785 xác nhận các số đo và BMI; ghi chú theo ghi chép. Có `weight_kg`. Liên kết cùng lần đo ở hai phiếu. Nếu tính BMI, lưu nguồn là phép tính từ cân nặng và chiều cao cùng lần đo. |
+| 3. Dị ứng | Không / Không xác định / Có. Nếu Có, ghi chất dị ứng (có thể có nhiều chất). | `allergies` là văn bản. “Không xác định” là câu trả lời đã ghi; chưa hỏi vẫn để trống. |
+| 4. Đau | Không / Có. Nếu Có: điểm đau, vị trí, ngày/thời điểm khởi phát, tần suất (theo cơn / liên tục / khi kích thích / khác), tính chất; đã dùng thuốc giảm đau chưa. Nếu đã dùng: danh sách thuốc và hiệu quả (tốt / không tốt / không áp dụng theo ghi chép). | Có `pain_vas`; cần các ô điều kiện. Liên kết thuốc giảm đau với dòng thuốc tại nhà khi là cùng một thuốc. Trống điểm đau không đồng nghĩa với điểm 0. |
+| 5–6. Có thai, cho con bú | Hai câu độc lập, mỗi câu có Không / Có / Không áp dụng. | `pregnancy`, `breastfeeding` hiện là `finding`. Cần biểu diễn “không áp dụng” riêng với âm tính, chưa đánh giá và chưa có dữ liệu. |
+| 7. Sàng lọc bệnh dịch truyền nhiễm trong 14 ngày | C1 đi du lịch/đến vùng dịch (danh sách vùng thay đổi theo thời điểm), C2 tiếp xúc gần người hoặc động vật nghi nhiễm/mắc bệnh: mỗi câu Không / Có. C3 chọn triệu chứng: sốt, “ho và khó thở”, phát ban, tiêu chảy, không. | Thêm nhóm câu hỏi có mốc 14 ngày và phiên bản. “Không” loại trừ các triệu chứng đã chọn. Trường `fever` chuyên khoa thiếu ngữ cảnh của câu hỏi này. |
+| 8. Kết quả sàng lọc | Âm tính / dương tính; lưu người xác nhận hoặc phiên bản quy tắc, tuổi tại lượt khám và các câu trả lời nguồn. | Theo ghi chép, nhóm ≤ 6 tuổi dương tính nếu C1 hoặc C2 là Có. Với nhóm > 6 tuổi ghi “Câu 1 hoặc câu 2 trả lời CÓ, và/khi người bệnh có 2 triệu chứng trở lên tại câu 3”. Cần xác nhận phép kết hợp và cách đếm “ho và khó thở”. |
+
+Để chốt quy tắc, cần khoa điền kết quả mong đợi cho ba ca giả lập: đúng 6 tuổi, C1 Có và không triệu chứng; trên 6 tuổi, C2 Có và một triệu chứng; trên 6 tuổi, cả C1/C2 Không và có hai triệu chứng. Hai ca sau phân biệt cách hiểu **và** với **hoặc**. Khi chưa rõ phiên bản quy tắc hoặc thiếu đầu vào quyết định, giữ câu trả lời gốc, để kết quả tự tính ở trạng thái chờ xác nhận.
+
+### Kế hoạch điều trị và chăm sóc
+
+“Yêu cầu đặc biệt về chăm sóc và theo dõi” xuất hiện hai lần trong ghi chép. Bản tổng hợp dùng một trường cho đến khi có mẫu gốc cho thấy hai vị trí mang ý nghĩa khác nhau.
+
+| Trường đích theo ghi chép | Dữ liệu có thể dùng từ VM20 | Cách đưa vào VM21 |
+|---|---|---|
+| Chẩn đoán | `working_diagnosis` | Ưu tiên chẩn đoán bác sĩ đã ghi trong hồ sơ. Mọi đề xuất chẩn đoán làm việc là một mục cần duyệt. |
+| Phương pháp điều trị và kế hoạch chăm sóc chính; hướng điều trị trên phiếu khám | `non_pharmacological`, `medication`, `procedure_indication` | Hiển thị từng phương án để chọn trường đích. Phạm vi thuốc của VM20 là tên hoạt chất và nhóm, cần danh mục được duyệt. Giữ riêng tiền sử thuốc, phương án và xử trí thực tế. |
+| Kế hoạch xét nghiệm, thăm dò chính | `investigations` | Ghi xét nghiệm dự kiến. Kết quả đã có thuộc IV.3 của phiếu khám. |
+| Yêu cầu đặc biệt về chăm sóc và theo dõi | `follow_up` | Chỉ chuyển ý phù hợp với yêu cầu theo dõi cụ thể. |
+| Phân cấp chăm sóc | Chưa có mục tương ứng | Nhân viên có thẩm quyền chọn cấp; danh mục và người được nhập cần xác nhận. |
+| Kế hoạch giáo dục sức khỏe (GDSK); lời dặn và theo dõi trên phiếu khám | `patient_instructions`, `follow_up` | Duyệt ý giáo dục, lời dặn, nội dung theo dõi theo đúng ô đích. Bác sĩ xác nhận ngày hẹn thực tế. |
+| Mục tiêu | `treatment_goals` | Duyệt từng mục tiêu; lưu riêng với kết quả đạt được. |
+| Kết quả | Chưa có mục tương ứng | Ghi nhận đánh giá thực tế sau điều trị/chăm sóc, kèm thời điểm và người đánh giá. |
+| Người xây dựng | Thông tin người dùng/nhân viên | Điền từ danh tính nhân viên xác thực hoặc do nhân viên xác nhận; lưu riêng với nguồn AI và người duyệt. |
+
+### Thứ tự điều chỉnh và tiêu chí kiểm tra
+
+1. **Chốt danh mục biểu mẫu.** Đối chiếu hai phiếu còn thiếu ảnh, lựa chọn “không áp dụng”, mục chăm sóc trùng, nghĩa của “liều/số ngày” và quy tắc sàng lọc với khoa. Bổ sung kiểu dữ liệu cho lựa chọn, nhiều lựa chọn, ngày và dòng thuốc lặp. Giữ ánh xạ 53 trường cũ, kể cả dấu hiệu cảnh báo và an toàn thuốc, để đọc lại các ca đã có.
+2. **Mở rộng bước ghi chép của VM21.** Bổ sung bản tóm tắt và bố cục ba phiếu. Kiểm thử bằng hội thoại giả lập có hai thuốc, một trường bị phủ định, một câu hỏi chưa trả lời, một chỉ định dự kiến. Từng ô trích xuất và từng ý tóm tắt phải truy ngược được về đoạn nguồn; phụ lục in và các phiếu dùng chung cùng lần đo.
+3. **Nối phần gợi ý vào hồ sơ đã duyệt.** Chuyển các phần phù hợp của VM20 vào VM21 qua ánh xạ trường. Xuất riêng các trường đã duyệt cho bước gợi ý vì bản xuất VM21 hiện còn chứa mục chưa duyệt. Mỗi gợi ý mang trường đích, phiên bản hồ sơ, tham chiếu dữ kiện, tài liệu và trạng thái duyệt. Thử ca thiếu tài liệu, dữ kiện bị bác sĩ sửa, hai gợi ý cùng đích và mục bị bác sĩ từ chối.
+4. **Đo hai bước riêng.** Với ghi chép, đo độ đúng từng trường, dẫn nguồn, lỗi biến “chưa hỏi” thành “không” và thời gian duyệt. Với gợi ý, kiểm tra đúng trường đích và căn cứ, tỷ lệ bác sĩ nhận/sửa/bỏ, thời gian hoàn tất; thử cả khi bộ gợi ý tắt. Điểm F1 của 20 ca VM21 hiện có chỉ phản ánh bước trích xuất trên danh mục cũ.
+
+VM20 đã có API copilot, hợp đồng dữ liệu cho tám mục, bộ truy xuất tài liệu và cơ chế kiểm tra đầu ra. Theo backlog VM20, phần truy xuất theo từng mục, sinh toàn bộ phác đồ, kiểm tra từng mục và giao diện duyệt phác đồ còn là việc tiếp theo (T-060–T-064). ADR 17 ghi nhận **0 đoạn tài liệu đã được duyệt chuyên môn tại lần kiểm tra 18/11/2026**. Cần kiểm lại kho tài liệu trước khi đánh giá khả năng sử dụng cho ca thật. [Định hướng sản phẩm trong VM21](../specs/product_vision.md)
+
+---
+
+## Hồ sơ sàng lọc giữa kỳ và kịch bản demo VoiceForm ngày 20/11/2026
 
 > Vinmec AI Exploration Sprint — hồ sơ sàng lọc giữa kỳ (đợt 1: 20/11/2026).
 > Tài liệu viết bằng tiếng Việt cho mentor chấm và để dựng video demo; các mục đánh số theo đúng bộ tiêu chí.

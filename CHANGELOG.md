@@ -2,6 +2,12 @@
 
 Dated, newest first. One entry per working day; closed tasks are summarized here and their detail files removed.
 
+## 2026-11-27
+
+- T-015 added the three-form review panel, conversation summary, versioned outpatient exports and the reviewed-record treatment workflow based on VM20's eight sections. A local registry supplies reviewed suggestions and a synthetic reference supports demos.
+
+- T-014 documented the combined VM21 product scope, three outpatient forms, findings from 14 reference images, VM20 plan-section mapping and open clinical questions. ADR 10 proposes the reviewed-record handoff. The Vietnamese brief preserves the November 20 demo as a historical section.
+
 ## 2026-11-20
 
 - `docs/product_brief_vi.md`: product brief in Vietnamese mapped to the mid-term screening criteria (conditions 01–06,

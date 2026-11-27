@@ -4,7 +4,10 @@
  * `useSyncExternalStore` and re-render on every `emit()`. Speaker labels are display-only — the server receives text
  * only (ADR 06). Every value stays a draft until the doctor accepts or edits it (invariant 1). */
 import { api } from "../api";
-import type { Action, Decision, DictationResult, Entry, ExportResponse, FieldSpec, Health, Sample, Speaker, Status, Turn, Value } from "../types";
+import type {
+  Action, CellValue, Decision, DictationResult, Entry, ExportResponse, FieldSpec, Health, OutpatientCatalog,
+  OutpatientDraft, ReviewedVisit, Sample, Speaker, Status, SuggestionDecision, SuggestionRun, Turn, Value,
+} from "../types";
 import { carryDecisions, diffFields, keyFields, nextUndecided, reviewPayload } from "./fields";
 import { parseConversation } from "./paste";
 
@@ -54,6 +57,15 @@ export class VisitController {
   health: Health | null = null;
   catalog: Record<string, FieldSpec> = {};
   samples: Sample[] = [];
+  outpatientCatalog: OutpatientCatalog | null = null;
+  outpatientDraft: OutpatientDraft | null = null;
+  cellValues: Record<string, CellValue> = {};
+  cellReviews = new Map<string, "accept" | "reject">();
+  plan: SuggestionRun | null = null;
+  planDecisions = new Map<string, SuggestionDecision>();
+  planInput = "";
+  outpatientBusy = false;
+  outpatientError = "";
 
   /* ---- visit state (read by components) */
   caseId = "MOCK_V2T_DEMO";
@@ -106,10 +118,13 @@ export class VisitController {
   /* ================================================================ boot */
 
   async load() {
-    const [health, catalog, samples] = await Promise.all([api.health(), api.catalog(), api.samples()]);
+    const [health, catalog, samples, outpatient] = await Promise.all([
+      api.health(), api.catalog(), api.samples(), api.outpatientCatalog(),
+    ]);
     this.health = health;
     this.catalog = Object.fromEntries(catalog.map((f) => [f.name, f]));
     this.samples = samples;
+    this.outpatientCatalog = outpatient;
     this.emit();
   }
 
@@ -120,6 +135,7 @@ export class VisitController {
     return this.startedAt ? ((this.endedAt ?? Date.now()) - this.startedAt) / 1000 : 0;
   }
   setCase(caseId: string, verifiedBy: string) {
+    if (this.verifiedBy !== verifiedBy) this.exported = null;
     this.caseId = caseId;
     this.verifiedBy = verifiedBy;
     this.emit();
@@ -182,6 +198,8 @@ export class VisitController {
       mode: "idle" as Mode, turns: [], result: null, fields: new Map(), decisions: new Map(), reopened: new Set(),
       selected: null, editing: null, lastFresh: [], startedAt: null, endedAt: null, inflight: false, exported: null,
       audioUrls: [], paused: false, turnSeq: 0, dirty: false, playing: null, liveLabel: "Đang nghe",
+      outpatientDraft: null, cellValues: {}, cellReviews: new Map(), plan: null, planDecisions: new Map(),
+      planInput: "", outpatientBusy: false, outpatientError: "",
     });
     this.idleStatus();
   }
@@ -254,7 +272,10 @@ export class VisitController {
       if (visit === this.visit) {
         this.inflight = false;
         if (this.dirty) void this.pump();
-        else if (this.mode === "done" || !this.lastFresh.length) this.idleStatus();
+        else if (this.mode === "done" || !this.lastFresh.length) {
+          this.idleStatus();
+          if (this.mode === "done" && this.result) void this.loadOutpatient();
+        }
         this.emit();
       }
     }
@@ -311,12 +332,14 @@ export class VisitController {
     } else if (cur?.action === action) next.delete(key);
     else next.set(key, { action });
     this.decisions = next;
+    this.exported = null;
     this.emit();
   }
 
   saveEdit(key: string, status: Status, value: Value) {
     this.decisions = new Map(this.decisions).set(key, { action: "edit", status, value });
     this.editing = null;
+    this.exported = null;
     this.emit();
   }
 
@@ -352,19 +375,121 @@ export class VisitController {
     return [...this.fields.keys()].filter((k) => !this.decisions.has(k) || this.decisions.get(k)!.editing).length;
   }
 
+  async loadOutpatient() {
+    const result = this.result;
+    if (!result || this.outpatientBusy) return;
+    const visit = this.visit;
+    this.outpatientBusy = true;
+    this.outpatientError = "";
+    this.emit();
+    try {
+      const draft = await api.outpatientDraft(result);
+      if (visit === this.visit && result === this.result) this.outpatientDraft = draft;
+    } catch (e) {
+      if (visit === this.visit) this.outpatientError = (e as Error).message;
+    } finally {
+      if (visit === this.visit) {
+        this.outpatientBusy = false;
+        this.emit();
+      }
+    }
+  }
+
+  reviewCell(name: string, action: "accept" | "reject" | "clear", value?: CellValue) {
+    const next = { ...this.cellValues };
+    delete next[name];
+    this.cellReviews.delete(name);
+    if (value !== undefined) next[name] = value;
+    else if (action !== "clear") this.cellReviews.set(name, action);
+    this.cellValues = next;
+    this.exported = null;
+    this.emit();
+  }
+
+  private reviewedVisit(): ReviewedVisit | null {
+    if (!this.result || this.live || this.inflight || this.editing || !this.verifiedBy.trim()) return null;
+    return {
+      draft: this.result.draft, transcript: this.result.transcript,
+      review: { verified_by: this.verifiedBy.trim(), decisions: reviewPayload(this.decisions, this.fields) },
+      values: this.cellValues,
+      accepted: [...this.cellReviews].filter(([, action]) => action === "accept").map(([name]) => name),
+      rejected: [...this.cellReviews].filter(([, action]) => action === "reject").map(([name]) => name),
+      spoken: this.outpatientDraft?.spoken ?? [],
+    };
+  }
+
+  private recordKey(input: ReviewedVisit) {
+    return JSON.stringify(input);
+  }
+
+  get stalePlan() {
+    const input = this.reviewedVisit();
+    return Boolean(this.plan && (!input || this.planInput !== this.recordKey(input)));
+  }
+
+  async generatePlan() {
+    const input = this.reviewedVisit();
+    if (this.outpatientBusy) return;
+    if (!input) return this.flash("Hoàn tất lượt khám, nhập tên bác sĩ và lưu mục đang sửa.");
+    const visit = this.visit;
+    const key = this.recordKey(input);
+    this.outpatientBusy = true;
+    this.outpatientError = "";
+    this.emit();
+    try {
+      const run = await api.suggestions(input);
+      const current = this.reviewedVisit();
+      if (visit !== this.visit || !current || key !== this.recordKey(current)) return;
+      if (run.run_id !== this.plan?.run_id) this.planDecisions = new Map();
+      this.plan = run;
+      this.planInput = key;
+      this.exported = null;
+    } catch (e) {
+      if (visit === this.visit) this.outpatientError = (e as Error).message;
+    } finally {
+      if (visit === this.visit) {
+        this.outpatientBusy = false;
+        this.emit();
+      }
+    }
+  }
+
+  decidePlan(decision: SuggestionDecision) {
+    if (this.stalePlan) return;
+    this.planDecisions.set(decision.suggestion_id, decision);
+    this.exported = null;
+    this.emit();
+  }
+
   async exportForm() {
     if (!this.result || this.live) return;
     if (this.editing) return this.flash("Lưu hoặc hủy mục đang sửa trước khi xuất.");
     if (!this.verifiedBy.trim()) return this.flash("Nhập tên bác sĩ ở thanh trên trước khi xuất.");
+    const input = this.reviewedVisit();
+    if (!input || this.outpatientBusy) return;
+    if (this.stalePlan) return this.flash("Hồ sơ đã đổi. Tạo lại gợi ý trước khi xuất.");
+    const visit = this.visit;
+    const key = this.recordKey(input);
+    const decisions = [...this.planDecisions.values()];
+    const plan = this.plan ? { revision: this.plan.revision, run_id: this.plan.run_id, decisions } : undefined;
     const elapsed = this.elapsed();
+    this.outpatientBusy = true;
+    this.emit();
     try {
-      const response = await api.exportForm(this.result.draft, this.verifiedBy.trim(), reviewPayload(this.decisions, this.fields), elapsed);
+      const response = await api.exportOutpatient(input, plan);
+      const current = this.reviewedVisit();
+      if (visit !== this.visit || !current || key !== this.recordKey(current) ||
+          JSON.stringify(decisions) !== JSON.stringify([...this.planDecisions.values()])) return;
       this.exported = { response, elapsed };
       this.setStatus("Đã xuất", "done");
     } catch (e) {
-      this.setStatus(`Không xuất được: ${(e as Error).message}`);
+      if (visit === this.visit) this.setStatus(`Không xuất được: ${(e as Error).message}`);
+    } finally {
+      if (visit === this.visit) {
+        this.outpatientBusy = false;
+        this.emit();
+      }
     }
-    this.emit();
   }
 
   private flash(text: string) {
