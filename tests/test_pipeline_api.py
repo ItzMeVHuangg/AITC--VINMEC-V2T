@@ -128,7 +128,7 @@ def test_api_transcription_chunk(client, service):
 
 def test_samples_carry_speakers_for_display(client):
     s = client.get("/v2t/v1/samples").json()
-    assert len(s) == 20
+    assert len([sample for sample in s if sample["id"].startswith("case_")]) == 20
     speakers = {t["speaker"] for x in s for t in x["turns"]}
     assert {"doctor", "patient"} <= speakers <= {"doctor", "patient", "relative", ""}
 

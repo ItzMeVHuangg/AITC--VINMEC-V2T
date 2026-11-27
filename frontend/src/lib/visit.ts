@@ -6,9 +6,10 @@
 import { api } from "../api";
 import type {
   Action, CellValue, Decision, DictationResult, Entry, ExportResponse, FieldSpec, Health, OutpatientCatalog,
-  OutpatientDraft, ReviewedVisit, Sample, Speaker, Status, SuggestionDecision, SuggestionRun, Turn, Value,
+  OutpatientDraft, OutpatientSlot, ReviewedVisit, Sample, Speaker, Status, SuggestionDecision, SuggestionRun, Turn, Value,
 } from "../types";
 import { carryDecisions, diffFields, keyFields, nextUndecided, reviewPayload } from "./fields";
+import { GROUPS } from "./format";
 import { parseConversation } from "./paste";
 
 export type Mode = "idle" | "mic" | "replay" | "transcribing" | "done";
@@ -20,6 +21,19 @@ export const VAD = { level: 0.07, pauseMs: 750, minMs: 1600, maxMs: 18000, tickM
 export const PACE = { msPerWord: 330, minTurnMs: 900, gapMs: 520 };
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RELATED_REVIEW_FIELDS: Record<string, readonly string[]> = {
+  allergies: ["allergy_status", "allergens"],
+  current_medications: ["home_medication_status"],
+  mri_report_text: ["completed_investigations"],
+};
+const SUPPLEMENTAL_SECTION: Record<string, string> = {
+  illness_course: "symptoms", pain_present: "symptoms", pain_location: "symptoms", pain_onset: "symptoms",
+  pain_frequency: "symptoms", pain_quality: "symptoms", specialty_exam: "neuro_exam",
+  family_history: "history", allergy_status: "history", allergens: "history", home_medication_status: "history",
+  home_medications: "history", completed_investigations: "paraclinical", secondary_diagnoses: "assessment",
+  discharge_diagnosis: "assessment", discharge_icd10: "assessment", analgesic_used: "medication_safety",
+  analgesics: "medication_safety", analgesia_effect: "medication_safety",
+};
 
 interface TurnSpec {
   speaker?: Speaker;
@@ -61,6 +75,7 @@ export class VisitController {
   outpatientDraft: OutpatientDraft | null = null;
   cellValues: Record<string, CellValue> = {};
   cellReviews = new Map<string, "accept" | "reject">();
+  editingCell: string | null = null;
   plan: SuggestionRun | null = null;
   planDecisions = new Map<string, SuggestionDecision>();
   planInput = "";
@@ -68,8 +83,8 @@ export class VisitController {
   outpatientError = "";
 
   /* ---- visit state (read by components) */
-  caseId = "MOCK_V2T_DEMO";
-  verifiedBy = "dr_mock";
+  caseId = "MOCK_BN-0001";
+  verifiedBy = "Nguyễn Văn An";
   mode: Mode = "idle";
   turns: Turn[] = [];
   result: DictationResult | null = null;
@@ -151,7 +166,7 @@ export class VisitController {
     if (this.mode === "mic") this.setStatus("Đang nghe", "listening");
     else if (this.mode === "replay") this.setStatus(this.paused ? "Đã tạm dừng" : "Đang nghe", "listening");
     else if (this.mode === "transcribing") this.setStatus("Đang nhận dạng file audio…", "writing");
-    else if (this.mode === "done") this.setStatus(this.fields.size ? "Đã kết thúc khám. Duyệt từng mục rồi xuất" : "Đã kết thúc khám", "done");
+    else if (this.mode === "done") this.setStatus("Đã kết thúc khám", "done");
     else this.setStatus("Chưa bắt đầu khám");
   }
 
@@ -159,7 +174,7 @@ export class VisitController {
 
   private begin(mode: Mode): boolean {
     this.notices = [];
-    if (!this.caseId.trim()) {
+    if (!this.caseId.trim() || this.caseId.trim() === "MOCK_") {
       this.notice("Nhập mã ca ở thanh trên trước khi bắt đầu.");
       return false;
     }
@@ -198,7 +213,7 @@ export class VisitController {
       mode: "idle" as Mode, turns: [], result: null, fields: new Map(), decisions: new Map(), reopened: new Set(),
       selected: null, editing: null, lastFresh: [], startedAt: null, endedAt: null, inflight: false, exported: null,
       audioUrls: [], paused: false, turnSeq: 0, dirty: false, playing: null, liveLabel: "Đang nghe",
-      outpatientDraft: null, cellValues: {}, cellReviews: new Map(), plan: null, planDecisions: new Map(),
+      outpatientDraft: null, cellValues: {}, cellReviews: new Map(), editingCell: null, plan: null, planDecisions: new Map(),
       planInput: "", outpatientBusy: false, outpatientError: "",
     });
     this.idleStatus();
@@ -310,6 +325,171 @@ export class VisitController {
 
   /* ================================================================ review */
 
+  get reviewForms() {
+    const seen = new Set<string>();
+    return (this.outpatientCatalog?.forms ?? []).map((form) => ({
+      ...form,
+      groups: form.groups.map((group) => ({
+        ...group,
+        label: group.label === "Dị ứng và đau" ? "Đau và an toàn thuốc" : group.label,
+        fields: group.fields.filter(({ name }) => {
+          if (seen.has(name)) return false;
+          seen.add(name);
+          return true;
+        }),
+      })),
+    }));
+  }
+
+  get reviewSections() {
+    const forms = this.reviewForms;
+    const slots = new Map(forms.flatMap((form) => form.groups.flatMap((group) => group.fields.map((slot) => [slot.name, slot] as const))));
+    const used = new Set<string>();
+    const sections = GROUPS.map(([id, label, short]) => {
+      const names = Object.values(this.catalog).filter((spec) => spec.group === id).map(({ name }) => name);
+      for (const name of slots.keys()) {
+        if (SUPPLEMENTAL_SECTION[name] === id && !names.includes(name)) names.push(name);
+      }
+      names.forEach((name) => used.add(name));
+      return { id, label, short, fields: names.map((name) => ({ name, slot: slots.get(name) })) };
+    });
+    for (const form of forms) {
+      for (const [index, group] of form.groups.entries()) {
+        const fields = group.fields.filter(({ name }) => !used.has(name));
+        if (!fields.length) continue;
+        const label = form.id === "care_plan" && group.label === "Kế hoạch" ? "Kế hoạch điều trị và chăm sóc" : group.label;
+        sections.push({ id: `${form.id}-${index}`, label, short: label,
+          fields: fields.map((slot) => ({ name: slot.name, slot })) });
+      }
+    }
+    return sections;
+  }
+
+  private outpatientValue(name: string): CellValue | undefined {
+    if (this.cellReviews.get(name) === "reject") return undefined;
+    const cell = this.cellValues[name] ?? this.outpatientDraft?.candidates[name]?.value;
+    if (cell !== undefined) return cell;
+    if (name === "pain_present") {
+      const vas = this.outpatientValue("pain_vas");
+      return typeof vas === "number" && vas > 0 ? "Có" : undefined;
+    }
+    const entry = this.fields.get(name + "#1")?.f;
+    const decision = this.decisions.get(name + "#1");
+    if (decision?.action === "reject") return undefined;
+    const edited = decision?.action === "edit" && !decision.editing;
+    const status = edited ? decision.status : entry?.status;
+    if (status === "positive" || status === "negative") return status === "positive" ? "Có" : "Không";
+    return (edited ? decision.value : entry?.value) ?? undefined;
+  }
+
+  isRelevant(slot: OutpatientSlot) {
+    if (slot.name === "home_medications") return this.outpatientValue("home_medication_status") !== "Không";
+    if (!slot.when) return true;
+    const [field, expected] = slot.when;
+    return this.outpatientValue(field) === expected &&
+      (field !== "analgesic_used" || this.outpatientValue("pain_present") === "Có");
+  }
+
+  hasOutpatientDraft(name: string) {
+    return Boolean(this.outpatientDraft?.candidates[name] || name in this.cellValues || this.cellReviews.has(name));
+  }
+
+  private sameReviewValue(key: string, name: string) {
+    const field = this.fields.get(key)?.f;
+    const candidate = this.outpatientDraft?.candidates[name];
+    if (!field || !candidate || field.status !== "present") return false;
+    const normalized = (value: CellValue | null) => typeof value === "string"
+      ? value.normalize("NFC").trim().toLowerCase().replace(/[.。]$/, "") : value;
+    const recorded = normalized(field.value);
+    const draft = normalized(candidate.value);
+    const sameValue = name === "completed_investigations" && field.name === "mri_report_text" && typeof recorded === "string" &&
+      typeof draft === "string" ? draft.replace(/^mri (có|ghi nhận) /, "") === recorded.replace(/^mri (có|ghi nhận) /, "")
+      : recorded === draft;
+    return sameValue && field.evidence.some((evidence) => candidate.evidence.some((source) =>
+      evidence.segment_id === source.segment_id && (source.quote.includes(evidence.quote) || evidence.quote.includes(source.quote)),
+    ));
+  }
+
+  outpatientReviewTarget(key: string) {
+    const field = this.fields.get(key)?.f.name;
+    if (!field) return null;
+    if (this.hasOutpatientDraft(field)) return field;
+    return RELATED_REVIEW_FIELDS[field]?.find((name) => this.sameReviewValue(key, name)) ?? null;
+  }
+
+  get reviewedProposals() {
+    return this.stalePlan ? [] : (this.plan?.sections.flatMap((s) => s.items) ?? []).filter(
+      (item) => ["accept", "edit"].includes(this.planDecisions.get(item.id)?.action ?? ""),
+    );
+  }
+
+  get reviewQueue() {
+    const rows = this.reviewSections.flatMap(({ fields }) => fields);
+    const slots = new Map(rows.map(({ name, slot }) => [name, slot]));
+    const rank = new Map(rows.map(({ name }, index) => [name, index]));
+    const queue: { key: string; action?: Action; order: number }[] = [];
+    for (const [key, entry] of this.fields) {
+      const name = entry.f.name;
+      const slot = slots.get(name);
+      if (entry.f.status === "unknown" || (slot && !this.isRelevant(slot)) || this.outpatientReviewTarget(key)) continue;
+      const decision = this.decisions.get(key);
+      queue.push({ key, action: decision?.editing ? undefined : decision?.action,
+        order: rank.get(name) ?? rank.size });
+    }
+    for (const name of Object.keys(this.outpatientDraft?.candidates ?? {})) {
+      const slot = slots.get(name);
+      if (!slot || !this.isRelevant(slot)) continue;
+      queue.push({ key: `outpatient:${name}`, action: name in this.cellValues ? "edit" : this.cellReviews.get(name),
+        order: rank.get(name) ?? 0 });
+    }
+    return queue.sort((left, right) => left.order - right.order);
+  }
+
+  get reviewEditing() {
+    return Boolean(this.editing || this.editingCell);
+  }
+
+  setCellEditing(name: string | null) {
+    this.editingCell = name;
+    this.emit();
+  }
+
+  get hasApprovedRecord() {
+    return Object.keys(this.cellValues).length > 0 || this.reviewQueue.some(({ action }) => action === "accept" || action === "edit");
+  }
+
+  acceptAllDrafts() {
+    if (this.mode !== "done" || this.inflight || this.outpatientBusy || this.reviewEditing) return;
+    const decisions = new Map(this.decisions);
+    const cells = new Map(this.cellReviews);
+    for (const { key, action } of this.reviewQueue) {
+      if (action) continue;
+      if (key.startsWith("outpatient:")) cells.set(key.slice("outpatient:".length), "accept");
+      else decisions.set(key, { action: "accept" });
+    }
+    this.decisions = decisions;
+    this.cellReviews = cells;
+    this.exported = null;
+    this.emit();
+  }
+
+  get reviewProgress() {
+    const queue = this.reviewQueue;
+    return {
+      total: queue.length,
+      accepted: queue.filter(({ action }) => action === "accept").length,
+      edited: queue.filter(({ action }) => action === "edit").length,
+      rejected: queue.filter(({ action }) => action === "reject").length,
+      undecided: queue.filter(({ action }) => !action).length,
+    };
+  }
+
+  evidenceFor(key: string | null) {
+    if (!key) return [];
+    if (key.startsWith("outpatient:")) return this.outpatientDraft?.candidates[key.slice("outpatient:".length)]?.evidence ?? [];
+    return this.fields.get(key)?.f.evidence ?? [];
+  }
+
   select(key: string) {
     this.selected = this.selected === key ? null : key;
     const entry = this.selected ? this.fields.get(key) : undefined;
@@ -323,6 +503,7 @@ export class VisitController {
   decide(key: string, action: Action) {
     const entry = this.fields.get(key);
     if (!entry) return;
+    if (this.reviewEditing && this.editing !== key) return;
     const cur = this.decisions.get(key);
     const next = new Map(this.decisions);
     this.reopened.delete(key);
@@ -356,23 +537,22 @@ export class VisitController {
 
   /** Select an entry and ask the sheet to scroll to it and focus it (chips in the conversation, "next" in review). */
   reveal(key: string) {
-    if (!this.fields.has(key)) return;
+    if (this.reviewEditing && this.editing !== key && key !== `outpatient:${this.editingCell}`) return;
+    const target = this.mode === "done" && this.outpatientReviewTarget(key);
+    if (target) key = `outpatient:${target}`;
+    const evidence = this.evidenceFor(key);
+    if (!evidence.length && !this.fields.has(key) && !key.startsWith("outpatient:")) return;
     this.selected = key;
     this.revealSeq += 1;
-    const entry = this.fields.get(key)!;
-    const first = this.turns.find((t) => entry.f.evidence.some((e) => e.segment_id === t.id));
+    const first = this.turns.find((t) => evidence.some((e) => e.segment_id === t.id));
     if (first) this.playTurn(first);
     this.emit();
   }
 
   revealNext(after: string | null = this.selected) {
-    const key = nextUndecided(this.fields, this.decisions, after);
+    const key = nextUndecided(this.reviewQueue, after);
     if (key) this.reveal(key);
     return key;
-  }
-
-  get undecided() {
-    return [...this.fields.keys()].filter((k) => !this.decisions.has(k) || this.decisions.get(k)!.editing).length;
   }
 
   async loadOutpatient() {
@@ -396,6 +576,7 @@ export class VisitController {
   }
 
   reviewCell(name: string, action: "accept" | "reject" | "clear", value?: CellValue) {
+    if (this.reviewEditing && this.editingCell !== name) return;
     const next = { ...this.cellValues };
     delete next[name];
     this.cellReviews.delete(name);
@@ -407,10 +588,18 @@ export class VisitController {
   }
 
   private reviewedVisit(): ReviewedVisit | null {
-    if (!this.result || this.live || this.inflight || this.editing || !this.verifiedBy.trim()) return null;
+    if (!this.result || this.live || this.inflight || this.reviewEditing || !this.verifiedBy.trim()) return null;
+    const decisions = new Map(this.decisions);
+    for (const key of this.fields.keys()) {
+      const target = this.outpatientReviewTarget(key);
+      if (!target) continue;
+      const action = this.cellReviews.get(target);
+      if (action && this.sameReviewValue(key, target)) decisions.set(key, { action });
+      else decisions.delete(key);
+    }
     return {
       draft: this.result.draft, transcript: this.result.transcript,
-      review: { verified_by: this.verifiedBy.trim(), decisions: reviewPayload(this.decisions, this.fields) },
+      review: { verified_by: this.verifiedBy.trim(), decisions: reviewPayload(decisions, this.fields) },
       values: this.cellValues,
       accepted: [...this.cellReviews].filter(([, action]) => action === "accept").map(([name]) => name),
       rejected: [...this.cellReviews].filter(([, action]) => action === "reject").map(([name]) => name),
@@ -431,6 +620,7 @@ export class VisitController {
     const input = this.reviewedVisit();
     if (this.outpatientBusy) return;
     if (!input) return this.flash("Hoàn tất lượt khám, nhập tên bác sĩ và lưu mục đang sửa.");
+    if (!this.hasApprovedRecord) return this.flash("Xác nhận ít nhất một mục trong hồ sơ trước khi đề xuất.");
     const visit = this.visit;
     const key = this.recordKey(input);
     this.outpatientBusy = true;
@@ -463,7 +653,7 @@ export class VisitController {
 
   async exportForm() {
     if (!this.result || this.live) return;
-    if (this.editing) return this.flash("Lưu hoặc hủy mục đang sửa trước khi xuất.");
+    if (this.reviewEditing) return this.flash("Lưu hoặc hủy mục đang sửa trước khi xuất.");
     if (!this.verifiedBy.trim()) return this.flash("Nhập tên bác sĩ ở thanh trên trước khi xuất.");
     const input = this.reviewedVisit();
     if (!input || this.outpatientBusy) return;

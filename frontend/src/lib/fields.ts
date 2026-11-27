@@ -1,4 +1,4 @@
-import type { Decision, Entry, FieldDraft, ReviewDecision } from "../types";
+import type { Action, Decision, Entry, FieldDraft, ReviewDecision } from "../types";
 
 /** Status + value: what the doctor reviews. Evidence changes alone do not re-open a decision. */
 export const signature = (f: FieldDraft) => `${f.status}|${JSON.stringify(f.value ?? null)}`;
@@ -51,16 +51,10 @@ export function carryDecisions(decisions: Map<string, Decision>, diff: FieldDiff
   return { kept, reopened };
 }
 
-/** The next entry without a decision, in form order, after `after` (wrapping); null when everything is decided. */
-export function nextUndecided(fields: Map<string, Entry>, decisions: Map<string, Decision>, after: string | null): string | null {
-  const ordered = [...fields].sort((a, b) => a[1].i - b[1].i).map(([k]) => k);
-  const open = (k: string) => !decisions.has(k) || Boolean(decisions.get(k)!.editing);
-  const start = after ? ordered.indexOf(after) + 1 : 0;
-  for (let n = 0; n < ordered.length; n++) {
-    const k = ordered[(start + n) % ordered.length];
-    if (k !== after && open(k)) return k;
-  }
-  return null;
+/** The next entry without a saved decision, wrapping once through the review queue. */
+export function nextUndecided(queue: { key: string; action?: Action }[], after: string | null): string | null {
+  const start = queue.findIndex(({ key }) => key === after) + 1;
+  return [...queue.slice(start), ...queue.slice(0, start)].find((item) => item.key !== after && !item.action)?.key ?? null;
 }
 
 /** Turn id → keys of the entries that quote it (what was written on the form from that turn). */

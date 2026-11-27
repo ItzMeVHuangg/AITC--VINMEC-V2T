@@ -18,11 +18,12 @@ export function TopBar() {
       <div className="bar-fields">
         <label className="bar-field">
           <span>Mã ca</span>
-          <input value={ctl.caseId} disabled={ctl.mode !== "idle"} autoComplete="off" spellCheck={false} onChange={(e) => ctl.setCase(e.target.value, ctl.verifiedBy)} />
+          <input value={ctl.caseId.replace(/^MOCK_/, "")} disabled={ctl.mode !== "idle"} autoComplete="off" spellCheck={false}
+            onChange={(e) => ctl.setCase(ctl.health?.synthetic_only !== false ? `MOCK_${e.target.value.replace(/^MOCK_/, "")}` : e.target.value, ctl.verifiedBy)} />
         </label>
         <label className="bar-field">
           <span>Bác sĩ</span>
-          <input value={ctl.verifiedBy} autoComplete="off" spellCheck={false} onChange={(e) => ctl.setCase(ctl.caseId, e.target.value)} />
+          <input value={ctl.verifiedBy} placeholder="Nhập tên bác sĩ" autoComplete="off" spellCheck={false} onChange={(e) => ctl.setCase(ctl.caseId, e.target.value)} />
         </label>
       </div>
       <div className="clock" title="Thời gian ca khám so với nhập EForm trung bình 8 phút 30 giây">

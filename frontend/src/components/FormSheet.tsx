@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useVisit } from "../App";
 import { CHECKLIST_GROUPS, GROUPS } from "../lib/format";
 import { signature } from "../lib/fields";
@@ -8,7 +8,7 @@ import { BlankEntry, FieldEntry } from "./FieldEntry";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The printed outpatient form: every field is on paper from the start, so writing never shifts the layout. */
-export function FormSheet({ children }: { children?: ReactNode }) {
+export function FormSheet() {
   const ctl = useVisit();
   const [onlyFilled, setOnlyFilled] = useState(false);
   const scroller = useRef<HTMLElement>(null);
@@ -38,56 +38,13 @@ export function FormSheet({ children }: { children?: ReactNode }) {
   const markScroll = () => {
     userScrolledAt.current = Date.now();
   };
-  const jump = (g: string) => {
-    scroller.current?.querySelector(`#grp-${g}`)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
-    markScroll();
-  };
-  const counts = GROUPS.map(([g, title, short]) => {
-    const specs = byGroup[g] ?? [];
-    return { g, title, short, total: specs.length, filled: specs.filter((s) => entriesOf(s.name).length > 0).length };
-  }).filter((c) => c.total > 0);
-
   return (
     <section className="sheet-scroll" aria-label="Phiếu khám" ref={scroller} onWheel={markScroll} onTouchMove={markScroll} onKeyDown={markScroll}>
-      <nav className="sections" aria-label="Các nhóm trong phiếu">
-        {counts.map((c) => (
-          <button
-            key={c.g}
-            type="button"
-            className={`section-chip ${c.filled ? "has" : ""}`}
-            title={`${c.title}: ${c.filled}/${c.total} mục đã ghi`}
-            aria-label={`${c.title}, ${c.filled} trên ${c.total} mục đã ghi`}
-            onClick={() => jump(c.g)}
-          >
-            {c.short}
-            {/* remounts when the count changes → the number flashes as the group gets written */}
-            <span key={c.filled} className="section-count">
-              {c.filled}
-            </span>
-          </button>
-        ))}
-      </nav>
       <article className={`sheet ${onlyFilled ? "only-filled" : ""}`}>
-        <header className="sheet-head">
-          <div>
-            <h1>Phiếu khám ngoại trú</h1>
-            <p>Ngoại thần kinh, cột sống</p>
-          </div>
-          <dl className="sheet-meta">
-            <div>
-              <dt>Mã ca</dt>
-              <dd>{ctl.caseId}</dd>
-            </div>
-            <div>
-              <dt>Ngày khám</dt>
-              <dd>{new Date().toLocaleDateString("vi-VN")}</dd>
-            </div>
-          </dl>
-        </header>
+        <SheetHeader caseId={ctl.caseId} />
         <div className="sheet-tools">
           <p className="legend">
-            <span className="ink-sample draft">Mực xanh</span> là AI ghi nháp từ lời nói. <span className="ink-sample ok">Mực đen</span> là đã được bác sĩ
-            xác nhận.
+            <span className="ink-sample draft">Mực xanh</span> là nội dung ghi nháp. Duyệt hồ sơ sau khi kết thúc khám.
           </p>
           <label className="only-filled-toggle">
             <input type="checkbox" checked={onlyFilled} onChange={(e) => setOnlyFilled(e.target.checked)} /> Chỉ hiện mục đã ghi
@@ -115,7 +72,6 @@ export function FormSheet({ children }: { children?: ReactNode }) {
           );
         })}
       </article>
-      {children}
     </section>
   );
 }
@@ -134,4 +90,17 @@ function Slot({ spec, entries }: { spec: FieldSpec; entries: [string, Entry][] }
       </div>
     </div>
   );
+}
+
+export function SheetHeader({ caseId }: { caseId: string }) {
+  return <header className="sheet-head">
+    <div>
+      <h1 id="outpatient-title">Phiếu khám ngoại trú</h1>
+      <p>Ngoại thần kinh, cột sống</p>
+    </div>
+    <dl className="sheet-meta">
+      <div><dt>Mã ca</dt><dd>{caseId.replace(/^MOCK_/, "")}</dd></div>
+      <div><dt>Ngày khám</dt><dd>{new Date().toLocaleDateString("vi-VN")}</dd></div>
+    </dl>
+  </header>;
 }

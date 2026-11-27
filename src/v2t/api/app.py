@@ -126,7 +126,7 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
         """Synthetic visit scripts (eval/scripts) for demo / testing the flow. Speakers are for display only:
         the extractor never sees them (whisper does not diarize, ADR 06)."""
         out = []
-        for p in sorted(SAMPLES_DIR.glob("case_*.json")):
+        for p in [*sorted(SAMPLES_DIR.glob("demo_*.json")), *sorted(SAMPLES_DIR.glob("case_*.json"))]:
             d = json.loads(p.read_text(encoding="utf-8"))
             speaker = {s["segment_id"]: s.get("speaker", "") for s in d.get("script", [])}
             turns = [{"segment_id": s["segment_id"], "text": s["text"], "start_s": s["start_s"], "end_s": s["end_s"],

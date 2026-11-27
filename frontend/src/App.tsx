@@ -65,10 +65,12 @@ function Shell({ error }: { error: string | null }) {
           <Conversation />
           <Console />
         </section>
-        <FormSheet>
-          <Outpatient key={ctl.result?.dictation_id} />
-          {ctl.exported && <ExportCard />}
-        </FormSheet>
+        {ctl.mode === "done" ? (
+          <section className="sheet-scroll" aria-label="Duyệt hồ sơ">
+            <Outpatient key={ctl.result?.dictation_id} />
+            {ctl.exported && <ExportCard />}
+          </section>
+        ) : <FormSheet />}
       </main>
       <Dock />
     </div>

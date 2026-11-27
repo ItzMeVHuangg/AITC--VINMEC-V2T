@@ -67,6 +67,16 @@ def test_reviewed_visit_to_plan_and_export(tmp_path):
         **review, "draft": {**review["draft"], "case_id": "REAL"},
     }).status_code == 403
 
+    on_prem = Settings(provider="local", extractor_mode="rules", synthetic_only=False, treatment_kb_path=str(kb))
+    on_prem_client = TestClient(create_app(build_service(on_prem), on_prem))
+    review["values"]["working_diagnosis"] = "Chẩn đoán giả lập"
+    response = on_prem_client.post(f"{PREFIX}/suggestions", json={
+        **review, "draft": {**review["draft"], "case_id": "TEST_ON_PREM"},
+    })
+    assert response.status_code == 200, response.text
+    clinical_item, = [item for section in response.json()["sections"] for item in section["items"]]
+    assert not clinical_item["demo"] and clinical_item["citation"]["document_id"] == "fixture"
+
 
 def test_demo_and_screening_use_reviewed_inputs_only():
     result = build_service(Settings(extractor_mode="rules")).run_text("VAS 5.", "MOCK_SCREEN")
@@ -86,6 +96,80 @@ def test_demo_and_screening_use_reviewed_inputs_only():
     assert not any(s["items"] for s in TreatmentService((DEMO,)).suggest(reviewed)["sections"])
     demo_items = [i for s in TreatmentService(demo=True).suggest(reviewed)["sections"] for i in s["items"]]
     assert demo_items[0]["demo"]
+
+
+def test_full_demo_from_replayed_sample_to_reviewed_plan_export():
+    settings = Settings(extractor_mode="rules")
+    client = TestClient(create_app(build_service(settings), settings))
+    sample = next(row for row in client.get("/v2t/v1/samples").json() if row["id"] == "demo_l4l5_plan")
+    transcript = {
+        "dictation_id": "demo-plan-test", "asr_model": "synthetic-script",
+        "segments": [{k: v for k, v in turn.items() if k != "speaker"} for turn in sample["turns"]],
+    }
+    replay = client.post("/v2t/v1/dictations/transcript", json={"case_id": sample["case_id"], "transcript": transcript})
+    assert replay.status_code == 200
+    draft = {key: replay.json()[key] for key in ("draft", "transcript")}
+    candidates = client.post(f"{PREFIX}/drafts", json=draft).json()["candidates"]
+    assert candidates["pain_vas"]["value"] == 6
+    assert candidates["working_diagnosis"]["evidence"][0]["segment_id"] == "s16"
+    assert candidates["completed_investigations"]["value"].startswith("MRI")
+    review = {**draft, "review": {"verified_by": "dr_mock"}, "accepted": []}
+    sections = client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]
+    reasons = {section["reason"] for section in sections}
+    reason, = reasons
+    assert "Chẩn đoán ban đầu" in reason and "Điểm đau" in reason
+    for accepted, missing, already_reviewed in (
+        ("pain_vas", "Chẩn đoán ban đầu", "Điểm đau"),
+        ("working_diagnosis", "Điểm đau", "Chẩn đoán ban đầu"),
+    ):
+        review["accepted"] = [accepted]
+        sections = client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]
+        assert not any(section["items"] for section in sections)
+        assert all(missing in section["reason"] and already_reviewed not in section["reason"] for section in sections)
+    review["accepted"] = ["working_diagnosis", "pain_vas"]
+    sections = {s["section"]: s for s in client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]}
+    assert not sections["medication"]["items"] and "Dị ứng" in sections["medication"]["reason"]
+    assert not sections["investigations"]["items"] and "MRI" in sections["investigations"]["reason"]
+    assert sections["follow_up"]["items"]
+    review["accepted"] = list(candidates)
+    review["values"] = {"care_level": "Bác sĩ ghi cho ca mô phỏng", "plan_author": "dr_mock",
+                        "observed_outcome": "Chưa đánh giá lại tại thời điểm kết thúc lượt khám"}
+    response = client.post(f"{PREFIX}/suggestions", json=review)
+    assert response.status_code == 200, response.text
+    run = response.json()
+    assert len(run["sections"]) == 8
+    assert all(section["status"] == "drafted" for section in run["sections"])
+    items = [item for section in run["sections"] for item in section["items"]]
+    assert len(items) == 9
+    assert all(item["demo"] and {"working_diagnosis", "pain_present"} <= set(item["field_ids"]) for item in items)
+    sections = {s["section"]: s for s in run["sections"]}
+    medication, = sections["medication"]["items"]
+    assert "ibuprofen 200 mg" in medication["text"] and "Chỉ bắt đầu sau khi bác sĩ" in medication["text"]
+    assert {"allergy_status", "home_medication_status", "medical_history"} <= set(medication["field_ids"])
+    assert "https://www.nhs.uk/medicines/ibuprofen-for-adults/" in medication["citation"]["excerpt"]
+    investigation, = sections["investigations"]["items"]
+    assert "creatinin huyết thanh" in investigation["text"] and "completed_investigations" in investigation["field_ids"]
+    assert any("7 ngày" in item["text"] for item in sections["follow_up"]["items"])
+    assert "bí tiểu" in sections["patient_instructions"]["items"][0]["text"]
+    plan = {"revision": run["revision"], "run_id": run["run_id"],
+            "decisions": [{"suggestion_id": item["id"], "action": "accept"} for item in items]}
+    response = client.post(f"{PREFIX}/exports", json={**review, "plan": plan})
+    assert response.status_code == 200, response.text
+    outpatient = response.json()["form"]["outpatient"]
+    assert {item["target"] for item in items} <= outpatient["fields"].keys()
+    assert len(outpatient["plan_review"]) == 9
+    assert outpatient["fields"]["observed_outcome"][0]["source_type"] == "clinician_entry"
+    assert "performed_treatment" not in outpatient["fields"] and "confirmed_appointment" not in outpatient["fields"]
+    review["accepted"].remove("allergy_status")
+    review["values"]["allergy_status"] = "Có"
+    sections = {s["section"]: s for s in client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]}
+    assert not sections["medication"]["items"] and sections["follow_up"]["items"]
+
+    reviewed = reviewed_record(ReviewedVisit.model_validate(review))
+    assert not any(section["items"] for section in TreatmentService().suggest(reviewed)["sections"])
+    reviewed["record"]["case_id"] = "MOCK_UNRELATED_CASE"
+    assert all(item["target"] == "follow_up" for section in TreatmentService(demo=True).suggest(reviewed)["sections"]
+               for item in section["items"])
 
 
 def test_supplemental_llm_preserves_the_complete_statement():
