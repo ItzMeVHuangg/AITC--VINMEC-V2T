@@ -82,6 +82,7 @@ def test_rag_clone_retrieves_before_generation_and_exports_the_same_run(monkeypa
     assert run["trace"]["target_outcomes"] == {
         "treatment_goals": "omitted", "plan_methods": "omitted", "follow_up": "accepted",
         "special_care": "rejected", "health_education": "omitted",
+        "treatment_direction": "no_source", "planned_procedures": "no_source", "planned_investigations": "no_source",
     }
     plan = {key: run[key] for key in ("run_id", "revision")}
     plan["decisions"] = [{"suggestion_id": accepted["id"], "action": "accept"} for accepted in (item, diagnosis)]
@@ -96,6 +97,12 @@ def test_rag_clone_retrieves_before_generation_and_exports_the_same_run(monkeypa
     original_run = client.post(f"{PREFIX}/suggestions", json=original_review).json()
     assert any(i["citation"]["document_id"] == "vm21-demo" for s in original_run["sections"] for i in s["items"])
     assert len(calls) == 1
+    numbered_review = {**review, "draft": review["draft"] | {"case_id": samples["case_001"]["case_id"]}}
+    numbered_run = client.post(f"{PREFIX}/suggestions", json=numbered_review).json()
+    assert numbered_run["trace"]["metrics"]["accepted_count"] == 1
+    numbered_plan = {key: numbered_run[key] for key in ("run_id", "revision")}
+    numbered_plan["decisions"] = []
+    assert client.post(f"{PREFIX}/exports", json={**numbered_review, "plan": numbered_plan}).status_code == 200
 
 
 def test_rag_grouped_finds_english_source_from_vietnamese_diagnosis(monkeypatch):
@@ -112,16 +119,32 @@ def test_rag_grouped_finds_english_source_from_vietnamese_diagnosis(monkeypatch)
 
 
 def test_rag_supported_targets_and_no_source_are_reported(monkeypatch):
+    study_passages = [
+        Passage(chunk_id="mock:medication", document_id="mock", version="1", title="Đau rễ L5 › Thuốc",
+                category="treatment_indications", text="Tài liệu mô phỏng nêu điều kiện cân nhắc thuốc giảm đau cho đau rễ L5."),
+        Passage(chunk_id="mock:procedure", document_id="mock", version="1", title="Đau rễ L5 › Can thiệp",
+                category="surgical_indications", text="Tài liệu mô phỏng nêu điều kiện hội chẩn ngoại khoa cho đau rễ L5."),
+        Passage(chunk_id="mock:investigation", document_id="mock", version="1", title="Đau rễ L5 › Xét nghiệm",
+                category="diagnostic_criteria", text="Tài liệu mô phỏng nêu điều kiện đánh giá xét nghiệm cho đau rễ L5."),
+    ]
+    original_candidates = PassageStore.candidates
+    monkeypatch.setattr(PassageStore, "candidates", lambda self, query, **kwargs:
+                        [*original_candidates(self, query, **kwargs), *study_passages])
     goals = {
         "treatment_goals": ("treatment_goals", "nice-ng59:functional-goals"),
         "plan_methods": ("non_pharmacological", "nhs-sciatica:activity"),
         "follow_up": ("follow_up", "nhs-sciatica:follow-up"),
         "special_care": ("follow_up", "nhs-sciatica:urgent-changes"),
         "health_education": ("patient_instructions", "nhs-sciatica:urgent-changes"),
+        "treatment_direction": ("medication", "mock:medication"),
+        "planned_procedures": ("procedure_indication", "mock:procedure"),
+        "planned_investigations": ("investigations", "mock:investigation"),
     }
 
     def complete(_self, _system, payload, _schema):
         data = json.loads(payload)
+        assert "mock:medication" not in data["sources_by_section"]["non_pharmacological"]
+        assert "mock:investigation" not in data["sources_by_section"]["follow_up"]
         items = []
         for target, (section, chunk_id) in goals.items():
             assert chunk_id in data["sources_by_section"][section]
@@ -137,8 +160,8 @@ def test_rag_supported_targets_and_no_source_are_reported(monkeypatch):
     rag = TreatmentRag(PassageStore(), chat)
     trace = {}
     rag.sections(fields, trace)
-    assert trace["metrics"]["accepted_count"] == trace["metrics"]["target_count"] == 5
-    assert trace["metrics"]["source_target_count"] == 5
+    assert trace["metrics"]["accepted_count"] == trace["metrics"]["target_count"] == 8
+    assert trace["metrics"]["source_target_count"] == 8
     assert set(trace["target_outcomes"].values()) == {"accepted"}
     monkeypatch.setattr(PassageStore, "candidates", lambda *_args, **_kwargs: [])
     trace = {}
@@ -148,7 +171,7 @@ def test_rag_supported_targets_and_no_source_are_reported(monkeypatch):
     assert "llm_input" not in trace
     assert [item["target"] for section in sections for item in section["items"]] == ["plan_diagnosis"]
     trace = {}
-    sections = rag.sections({"plan_diagnosis": fields["working_diagnosis"]}, trace)
+    sections = rag.sections({"plan_diagnosis": fields["working_diagnosis"]}, trace, case_id="MOCK_V2T_008")
     assert set(trace["target_outcomes"].values()) == {"missing_data"}
     assert sections[0]["status"] == "recorded" and not sections[0]["items"]
 

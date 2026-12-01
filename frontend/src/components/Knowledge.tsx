@@ -5,12 +5,15 @@ import type { KnowledgeEvaluation, KnowledgeImportResult, RagTrace } from "../ty
 
 const groups: Record<string, string> = {
   treatment_goals: "Mục tiêu", non_pharmacological: "Phương pháp chăm sóc",
+  medication: "Thuốc", procedure_indication: "Can thiệp", investigations: "Xét nghiệm và thăm dò",
   follow_up: "Theo dõi", patient_instructions: "Hướng dẫn người bệnh",
 };
 const targets: Record<string, string> = {
   treatment_goals: "Mục tiêu", plan_methods: "Phương pháp chăm sóc",
   follow_up: "Lời dặn và theo dõi", special_care: "Theo dõi đặc biệt", health_education: "Hướng dẫn người bệnh",
   plan_diagnosis: "Chẩn đoán đã xác nhận",
+  treatment_direction: "Hướng điều trị bằng thuốc", planned_procedures: "Kế hoạch can thiệp",
+  planned_investigations: "Kế hoạch xét nghiệm, thăm dò chính",
 };
 const categories = {
   other: "Tổng hợp",

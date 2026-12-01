@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
 from typing import TYPE_CHECKING
@@ -21,25 +22,54 @@ if TYPE_CHECKING:
     from src.v2t.extract.llm import ChatClient
 
 RAG_CASE = "MOCK_V2T_L4L5_RAG"
-CORPUS = Path(__file__).resolve().parents[2] / "eval" / "knowledge" / "l4l5_rag.json"
+RAG_SAMPLE_CASES = {f"MOCK_V2T_{number:03}" for number in range(1, 21)}
+EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"
+CORPUS = EVAL_DIR / "knowledge" / "l4l5_rag.json"
 SEARCH_FIELDS = ("working_diagnosis", "chief_complaint", "pain_location")
-CONTEXT_FIELDS = (*SEARCH_FIELDS, "pain_vas", "illness_course", "specialty_exam", "completed_investigations")
+SEARCH_FINDINGS = {
+    "radiating_pain": "đau lan đau rễ thần kinh",
+    "weakness": "yếu cơ thiếu hụt thần kinh",
+    "progressive_neuro_deficit": "yếu tiến triển thiếu hụt thần kinh",
+    "saddle_anaesthesia": "tê vùng yên ngựa chùm đuôi ngựa",
+    "bowel_bladder_symptoms": "rối loạn tiểu tiện chùm đuôi ngựa",
+    "hand_clumsiness": "vụng bàn tay bệnh lý tủy cổ",
+    "upper_motor_neuron_signs": "dấu bó tháp chèn ép tủy",
+    "head_injury": "chấn thương đầu chấn thương sọ não",
+    "thunderclap_headache": "đau đầu sét đánh xuất huyết dưới nhện",
+    "seizure": "cơn co giật điện não đồ",
+    "thoracic_pain": "đau cột sống ngực",
+    "significant_trauma": "chấn thương gãy xương",
+}
+CONTEXT_FIELDS = (*SEARCH_FIELDS, "pain_vas", "illness_course", "specialty_exam", "completed_investigations",
+                  "medical_history", "allergy_status", "allergens", "home_medication_status", "home_medications",
+                  "analgesics", "anticoagulant_use", "renal_impairment", "egfr", "pregnancy", "breastfeeding",
+                  "history_of_cancer", "immunosuppression", "osteoporosis", "previous_surgery", "prior_treatment",
+                  "current_medications", "mri_report_text", "hepatic_impairment", *SEARCH_FINDINGS)
 STOP_WORDS = frozenset("chẩn đoán ban đầu ghi nhận bệnh người có do và bên xuống không với khi".split())
 TARGETS = {
     "treatment_goals": ("treatment_goals",),
     "non_pharmacological": ("plan_methods",),
+    "medication": ("treatment_direction",),
+    "procedure_indication": ("planned_procedures",),
+    "investigations": ("planned_investigations",),
     "follow_up": ("follow_up", "special_care"),
     "patient_instructions": ("health_education",),
 }
 GROUP_TERMS = {
     "treatment_goals": "mục tiêu giảm đau cải thiện chức năng phục hồi vận động",
     "non_pharmacological": "vận động tập luyện giáo dục tự chăm sóc phục hồi vật lý trị liệu bảo tồn",
+    "medication": "thuốc chống chỉ định nội khoa dược giảm đau kháng sinh tương tác",
+    "procedure_indication": "can thiệp phẫu thuật giải ép giải phóng chuyển chuyên khoa chỉ định",
+    "investigations": "cận lâm sàng thăm dò xét nghiệm chụp hình ảnh cấy máu điện cơ điện não",
     "follow_up": "theo dõi tái khám đánh giá lại tiến triển tái phát",
     "patient_instructions": "tự chăm sóc giáo dục lời dặn dấu hiệu cảnh báo cấp cứu sinh hoạt",
 }
 GROUP_CATEGORIES = {
     "treatment_goals": {"treatment_indications", "rehabilitation_follow_up"},
     "non_pharmacological": {"treatment_indications", "rehabilitation_follow_up"},
+    "medication": {"treatment_indications"},
+    "procedure_indication": {"surgical_indications"},
+    "investigations": {"imaging_findings", "diagnostic_criteria"},
     "follow_up": {"rehabilitation_follow_up"},
     "patient_instructions": {"rehabilitation_follow_up", "treatment_indications"},
 }
@@ -52,7 +82,11 @@ SYSTEM = (
     "Mục tiêu mô tả kết quả về chức năng hoặc sinh hoạt, không lặp lại biện pháp chăm sóc. "
     "Ô follow_up nêu điều kiện cần đánh giá lại còn special_care nêu nội dung cần theo dõi, "
     "chỉ điền cả hai nếu có căn cứ cho hai nội dung khác nhau. "
-    "Bỏ qua ô thiếu căn cứ. Không đề xuất thuốc, liều, thủ thuật hoặc lịch hẹn cụ thể. "
+    "Bỏ qua ô thiếu căn cứ. Nhóm thuốc nêu lựa chọn để bác sĩ cân nhắc kèm điều kiện theo nguồn và dữ kiện đã duyệt, "
+    "không tự đặt liều, lịch dùng hoặc suy diễn không có dị ứng, tương tác, thai kỳ hay chống chỉ định. "
+    "Nhóm can thiệp nêu chỉ định hoặc điều kiện hội chẩn, không mô tả kỹ thuật thực hiện. "
+    "Nhóm xét nghiệm nêu mục đích và điều kiện, không biến xét nghiệm đã thực hiện thành xét nghiệm cần làm lại. "
+    "Chỉ nêu thuốc, can thiệp, xét nghiệm trong đúng nhóm. Không tạo đơn, y lệnh hay lịch hẹn cụ thể. "
     "Khi nêu dấu hiệu cần trợ giúp, không sao chép số điện thoại hoặc tên dịch vụ của nước ngoài. "
     "Chỉ trích nguồn trong danh sách của đúng nhóm. Trích nguyên văn một câu hoặc cụm liền mạch "
     "hỗ trợ trực tiếp mọi ý trong đề xuất vào source_quote, giữ nguyên ngôn ngữ đoạn nguồn. "
@@ -62,19 +96,28 @@ SYSTEM = (
     "Viết text và rationale ngắn gọn bằng tiếng Việt."
 )
 
-LUMBAR_ALIASES = "sciatica radicular radiculopathy lumbar back herniated thần kinh tọa"
+LUMBAR_ALIASES = "sciatica radicular radiculopathy lumbar back herniated thần kinh tọa thắt lưng thoát vị đĩa đệm"
 LUMBAR_TOPIC = re.compile(
     r"\b(l4\s*[-–/]\s*l5|l5\s*[-–/]\s*s1|đau rễ l[45]|đau thần kinh tọa|đau lưng lan|"
     r"sciatica|lumbar radiculopathy)\b", re.IGNORECASE,
 )
-LUMBAR_SOURCE = re.compile(r"\b(lumbar|sciatica|low back|thần kinh tọa|thắt lưng)\b", re.IGNORECASE)
-OUT_OF_SCOPE_CATEGORIES = {"surgical_indications", "postoperative_care", "imaging_findings", "diagnostic_criteria"}
+LUMBAR_SOURCE = re.compile(r"\b(lumbar|sciatica|low back|thần kinh tọa|thắt lưng|l[45][–/-][ls][15])\b", re.IGNORECASE)
+CERVICAL_TOPIC = re.compile(r"\b(cervical radiculopathy|cervical myelopathy|đau rễ cổ|tủy cổ|rễ thần kinh cổ)\b", re.I)
+CERVICAL_ALIASES = "cervical radiculopathy myelopathy cột sống cổ tủy cổ rễ thần kinh cổ"
+SPECIALIZED_GROUPS = {"medication", "procedure_indication", "investigations"}
+SPECIALIZED_CATEGORIES = {"surgical_indications", "postoperative_care", "imaging_findings", "diagnostic_criteria"}
 MEDICATION_HEADING = re.compile(r"\bpharmacolog\w*|\bmedication\w*\b|\bthuốc\b", re.IGNORECASE)
 NON_MEDICATION_HEADING = re.compile(r"\b(non[- ]?pharmacolog\w*|không (dùng )?thuốc)\b", re.IGNORECASE)
 INTENT_PHRASES = {
     "treatment_goals": ("mục tiêu", "trở lại sinh hoạt", "return to work", "return to normal activities",
                         "carry on with your normal activities", "improve function", "functional goals"),
     "non_pharmacological": ("tự chăm sóc", "tập luyện", "stay active", "exercise", "self-management"),
+    "medication": ("dùng thuốc", "thuốc giảm đau", "điều trị nội khoa", "kháng sinh", "nsaid", "chống chỉ định",
+                   "medication", "pharmacological", "antibiotic", "thuốc chống động kinh"),
+    "procedure_indication": ("phẫu thuật", "thủ thuật", "giải ép", "hội chẩn ngoại khoa", "tiêm ngoài màng cứng",
+                             "surgery", "decompression", "can thiệp", "ngoại khoa"),
+    "investigations": ("xét nghiệm", "cận lâm sàng", "cộng hưởng từ", "cắt lớp vi tính", "mri", "ct scan", "chụp ct",
+                       "x-quang", "điện não đồ", "điện cơ", "cấy máu", "chẩn đoán hình ảnh"),
     "follow_up": ("khám lại", "đánh giá khẩn", "triệu chứng trở nặng", "follow-up", "reassessment", "see a gp",
                   "get worse", "not improved", "when to seek", "when to get help"),
     "patient_instructions": ("giáo dục", "dấu hiệu", "self-management", "self-care", "seek help", "emergency",
@@ -88,9 +131,36 @@ def terms(value: str) -> set[str]:
 
 def search_terms(query: str, *, baseline: bool) -> set[str]:
     keywords = terms(query)
-    if not baseline and LUMBAR_TOPIC.search(unicodedata.normalize("NFC", query)):
+    query = unicodedata.normalize("NFC", query)
+    if not baseline and LUMBAR_TOPIC.search(query):
         keywords.update(terms(LUMBAR_ALIASES))
+    if not baseline and CERVICAL_TOPIC.search(query):
+        keywords.update(terms(CERVICAL_ALIASES))
     return keywords
+
+
+@lru_cache(maxsize=21)
+def sample_search_context(case_id: str) -> tuple[str, tuple[str, ...]]:
+    if case_id != RAG_CASE and case_id not in RAG_SAMPLE_CASES:
+        return "", ()
+    number = 1 if case_id == RAG_CASE else int(case_id[-3:])
+    fixture = EVAL_DIR / "scripts" / f"case_{number:03}.json"
+    manifest = EVAL_DIR / "knowledge" / "treatment_sources_vi.json"
+    topic = json.loads(fixture.read_text(encoding="utf-8"))["topic"]
+    sources = json.loads(manifest.read_text(encoding="utf-8"))
+    return topic, tuple(row["url"] for row in sources if number in row["cases"])
+
+
+def build_search_query(facts: Mapping, *, topic: str = "") -> str:
+    values = [str(fact["value"]) for fact in facts.values()
+              if fact["field"] in SEARCH_FIELDS and fact["value"]]
+    if not any(fact["field"] == "working_diagnosis" and fact["value"] for fact in facts.values()):
+        values.extend(SEARCH_FINDINGS[fact["field"]] for fact in facts.values()
+                      if fact["field"] in SEARCH_FINDINGS and fact["status"] == "positive")
+        if topic and any(fact["field"] not in {"allergy_status", "home_medication_status", "pregnancy", "breastfeeding"}
+                         and fact["value"] is not None for fact in facts.values()):
+            values.append(topic)
+    return " ".join(values)
 
 
 def canonical_quote(value: str) -> str:
@@ -124,7 +194,7 @@ class PassageStore:
             headers["Authorization"] = f"Bearer {self.key}"
         return f"{self.url}/rest/v1", headers
 
-    def candidates(self, query: str, *, baseline: bool = False) -> list[Passage]:
+    def candidates(self, query: str, *, baseline: bool = False, preferred_urls: tuple[str, ...] = ()) -> list[Passage]:
         query_terms = search_terms(query, baseline=baseline)
         if not query_terms:
             return []
@@ -138,6 +208,9 @@ class PassageStore:
             "order": "chunk_id",
             "limit": str(size),
         }
+        if preferred_urls and not baseline:
+            urls = ",".join(f'"{url}"' for url in preferred_urls)
+            params["or"] = f"(text_tsv.{params.pop('text_tsv')},source_url.in.({urls}))"
         rows = []
         with httpx.Client(timeout=15, headers=headers) as client:
             while True:
@@ -150,35 +223,41 @@ class PassageStore:
                 params["chunk_id"] = "gt." + page[-1]["chunk_id"]
         return rows
 
-    def group_sources(self, query: str, *, baseline: bool) -> tuple[int, dict[str, list[tuple[int, Passage]]]]:
-        rows = self.candidates(query, baseline=baseline)
+    def group_sources(self, query: str, *, baseline: bool,
+                      preferred_urls: tuple[str, ...] = ()) -> tuple[int, dict[str, list[tuple[int, Passage]]]]:
+        rows = self.candidates(query, baseline=baseline, preferred_urls=preferred_urls)
         direct_terms = terms(query)
         alias_terms = search_terms(query, baseline=baseline) - direct_terms
         ranked = []
         for row in rows:
             text = row.title + " " + row.text
             row_terms = terms(text)
-            alias_score = min(2, len(alias_terms & row_terms)) if LUMBAR_SOURCE.search(text) else 0
-            ranked.append((len(direct_terms & row_terms) + alias_score, row))
+            same_topic = (LUMBAR_TOPIC.search(query) and LUMBAR_SOURCE.search(text)
+                          or CERVICAL_TOPIC.search(query) and CERVICAL_TOPIC.search(text))
+            alias_score = min(2, len(alias_terms & row_terms)) if same_topic else 0
+            preferred = not baseline and row.source_url in preferred_urls
+            ranked.append((len(direct_terms & row_terms) + alias_score + 8 * preferred, row))
         ranked.sort(key=lambda pair: (-pair[0], pair[1].chunk_id))
         matched = [(score, row) for score, row in ranked if score > 0]
-        if baseline:
-            return len(rows), dict.fromkeys(TARGETS, matched[:6])
         groups = {}
         for section, intent in GROUP_TERMS.items():
+            if baseline and section not in SPECIALIZED_GROUPS:
+                groups[section] = matched[:6]
+                continue
             intent_terms = terms(intent)
             scored = []
             for topic_score, row in matched:
                 heading = row.title.rsplit(" › ", 1)[-1]
-                if row.category in OUT_OF_SCOPE_CATEGORIES or (
-                    MEDICATION_HEADING.search(heading) and not NON_MEDICATION_HEADING.search(heading)
-                ):
+                medication_heading = bool(MEDICATION_HEADING.search(heading) and not NON_MEDICATION_HEADING.search(heading))
+                if section not in SPECIALIZED_GROUPS and (row.category in SPECIALIZED_CATEGORIES or medication_heading):
                     continue
                 heading_matches = len(intent_terms & terms(row.title))
                 body_matches = len(intent_terms & terms(row.text))
                 category_match = row.category in GROUP_CATEGORIES[section]
                 source_text = canonical_quote(row.title + " " + row.text).casefold()
                 phrase_matches = sum(phrase in source_text for phrase in INTENT_PHRASES[section])
+                if section in SPECIALIZED_GROUPS and not (phrase_matches or section == "medication" and medication_heading):
+                    continue
                 if section == "follow_up" and not (
                     phrase_matches or FOLLOW_UP_PHRASE.search(source_text)
                 ):
@@ -228,7 +307,7 @@ class TreatmentRag:
         self.store = store
         self.chat = chat
 
-    def sections(self, fields: Mapping, trace: dict, *, baseline: bool = False) -> list[dict]:
+    def sections(self, fields: Mapping, trace: dict, *, baseline: bool = False, case_id: str = "") -> list[dict]:
         trace.update(strategy="baseline" if baseline else "grouped", method="full_text",
                      store="supabase" if self.store.url else "local", model=self.chat.model if self.chat else None)
         sections = [
@@ -264,14 +343,15 @@ class TreatmentRag:
             for name in CONTEXT_FIELDS for row in fields.get(name, [])
             if row["status"] not in ("unknown", "not_assessed")
         }
-        query = " ".join(str(fact["value"]) for fact in facts.values() if fact["field"] in SEARCH_FIELDS)
+        topic, preferred_urls = sample_search_context(case_id)
+        query = build_search_query(facts, topic=topic)
         if not query:
             outcomes.update(dict.fromkeys(outcomes, "missing_data"))
-            return self.unavailable(sections, "Xác nhận chẩn đoán ban đầu hoặc lý do khám để tìm tài liệu.",
+            return self.unavailable(sections, "Xác nhận chẩn đoán, lý do khám hoặc dấu hiệu liên quan để tìm tài liệu.",
                                     status="insufficient_data")
         try:
             started = perf_counter()
-            candidate_count, groups = self.store.group_sources(query, baseline=baseline)
+            candidate_count, groups = self.store.group_sources(query, baseline=baseline, preferred_urls=preferred_urls)
         except (OSError, ValueError, KeyError, httpx.HTTPError):
             trace["error"] = "retrieval_failed"
             return self.unavailable(sections, "Không kết nối được kho tài liệu cho ca RAG.")

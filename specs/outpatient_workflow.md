@@ -20,23 +20,31 @@ If the full sample is missing a matching reviewed diagnosis or pain finding, the
 
 Set `V2T_TREATMENT_KB_PATH` to the local JSON file and restart the app. Each registry row has `document_id`, `chunk_id`, `version`, `title`, `excerpt`, `status`, `section`, `target`, `requirements`, `text` and `rationale`. A requirement has `field` and `equals`. All requirements must match verified values. Supported destinations are defined by `PLAN_TARGETS` in [the catalog](../src/v2t/contract/outpatient_catalog.py). Only `approved` and `published` entries are eligible. `V2T_TREATMENT_ENABLED=false` disables suggestions. Withdrawn sources and new versions take effect after a restart.
 
-### Synthetic RAG clone
+### Synthetic RAG
 
 **Khám và lập kế hoạch chăm sóc L4-L5 (RAG)** replays the original L4-L5 transcript under
-`MOCK_V2T_L4L5_RAG`. Confirm the initial diagnosis or chief complaint, plus any other relevant record fields,
-then select **Tiến hành đề xuất**. VM21 searches for source passages by keyword and sends the matched passages
+`MOCK_V2T_L4L5_RAG`. Numbered samples `MOCK_V2T_001` through `MOCK_V2T_020` also use RAG when a chat model is
+configured. Confirm the initial diagnosis or chief complaint, plus any other relevant record fields,
+then select **Tiến hành đề xuất**. VM21 searches for source passages by keyword.
+Confirmed positive findings can supply search terms when a working diagnosis is still unavailable.
+For recognized synthetic samples, the retriever also prioritizes the URLs mapped to that sample. When the draft
+has relevant confirmed facts but lacks a working diagnosis, the sample topic can help form the search query.
+The query terms do not become new findings in the record. VM21 sends selected passages
 with selected confirmed facts to the configured OpenAI chat model. The model returns structured drafts for goals,
-care methods, follow-up (two fields) and patient instructions. Each returned item links to a retrieved passage and known facts.
+care methods, medication considerations, procedural indications, investigations, follow-up (two fields) and patient instructions.
+Each returned item links to a retrieved passage and known facts. The care plan includes a dedicated `planned_procedures`
+field, and review and export keep these suggestions separate from procedures already performed.
 The working diagnosis can also be carried verbatim from the confirmed record as a separate reviewable item.
-It retains record provenance, is excluded from the five model-target metrics and is skipped when a plan diagnosis
-has already been confirmed. Medication, procedures and investigations display an out-of-scope status in this clone.
+It retains record provenance, is excluded from the eight model-target metrics and is skipped when a plan diagnosis
+has already been confirmed.
 The original sample keeps the deterministic plan path.
 
 The grouped retriever reads all matching pages from Supabase and ranks the candidates by the needs of each
 suggestion section before keeping up to three sources per section. It expands relevant lumbar phrases from the
-reviewed record into Vietnamese and English terms. Scoring considers topic overlap, headings, categories and
-section-specific phrases. Follow-up candidates require explicit follow-up or escalation wording. The grouped strategy
-excludes out-of-scope categories and medication headings and collapses identical excerpts from the same source.
+reviewed record into Vietnamese and English terms, including cervical radiculopathy and myelopathy. Scoring considers
+topic overlap, headings, categories and section-specific phrases. The three new groups require a signal for the relevant
+type of evidence. Follow-up candidates require explicit follow-up or escalation wording. Other grouped suggestions
+exclude procedure, imaging and diagnostic categories and medication headings. The shortlist deduplicates excerpts.
 The model considers each eligible target and can use only passages selected for its section. The API checks that
 each quoted excerpt exists in the passage the model received. Each target reports whether it has an accepted item,
 lacks confirmed search data, lacks a retrieved source, was omitted by the model, failed validation or could not run.
@@ -51,11 +59,12 @@ the plan displays a connection error. The clone requires `V2T_SYNTHETIC_ONLY=tru
 `OPENAI_API_KEY`. Existing `OPENAI_LLM_MODEL` and `OPENAI_BASE_URL` settings select the model and API endpoint.
 
 The **Kho tài liệu** page at `/knowledge` runs a comparison on a fixed L4-L5 extraction. The baseline shares
-the historical shortlist across sections. The grouped run ranks before limiting. Both use the same confirmed
+the historical shortlist for the original model sections. The three new sections use evidence filtering in both runs.
+The grouped run ranks before limiting. Both use the same confirmed
 fields, model and validators. The page shows source coverage by category, distinct documents, valid suggestions,
 latency, target outcomes and model output. Compare the same reviewed facts and keep both JSON outputs.
 Record the number of targets with selected passages and the number with technically valid suggestions. Have a reviewer
-check which passages directly support the suggested content. A no-source test should leave the five model targets empty.
+check which passages directly support the suggested content. A no-source test should leave the eight model targets empty.
 
 The same page imports public HTTPS URLs into `kb_staging_documents` and `kb_staging_chunks`. It extracts HTML,
 plain text or text PDFs, splits and deduplicates passages, embeds them with `text-embedding-3-small` at 1,024 dimensions,
@@ -86,8 +95,12 @@ each provider before ingesting its full text, including the [NHS website terms](
 NICE distinguishes [UK and international licences](https://www.nice.org.uk/reusing-our-content/what-content-is-available-for-reuse-).
 The direct importer received HTTP 403 from NICE NG59 and NHS inform Sciatica during the URL trial, so use them as
 reading references unless the provider supplies an accessible copy VM21 has permission to process.
-The following links are candidates for source review and test-case design. Text import and clinical approval have yet
-to be verified for this set. The current RAG clone remains scoped to the synthetic L4–L5 visit.
+The following links are candidates for source review and test-case design. Vietnamese import candidates and their
+intended test cases are listed in [the source manifest](../eval/knowledge/treatment_sources_vi.json).
+The December 1 batch loaded 28 documents and 460 passages into the configured staging tables. One 108 Military
+Central Hospital URL failed TLS certificate verification and was skipped.
+Retrieval on all 20 numbered fixtures selected at least one mapped document for one of the three new sections.
+Retrieval selected mapped sources in all three sections on 15 fixtures. This count measures source selection.
 
 | Cases | Evidence to look for | Candidate sources |
 | --- | --- | --- |

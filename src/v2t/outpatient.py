@@ -19,7 +19,7 @@ from src.v2t.contract.catalog import ValueStatus, field_specs
 from src.v2t.contract.draft import Evidence, FormDraft, Transcript, ungrounded_fields
 from src.v2t.contract.outpatient_catalog import MEDICATION_COLUMNS, PLAN_TARGETS, SLOTS, VERSION
 from src.v2t.contract.result import Review, apply_review
-from src.v2t.treatment_rag import RAG_CASE
+from src.v2t.treatment_rag import RAG_CASE, RAG_SAMPLE_CASES
 from src.v2t.validate.checks import validate_fields
 
 if TYPE_CHECKING:
@@ -514,7 +514,7 @@ class TreatmentService:
         fields = reviewed["record"]["fields"]
         trace: dict = {}
         if self.enabled and self.rag is not None:
-            sections = self.rag.sections(fields, trace)
+            sections = self.rag.sections(fields, trace, case_id=reviewed["record"]["case_id"])
         else:
             reason = "Tính năng gợi ý đang tắt." if not self.enabled else "Ca RAG chỉ chạy ở chế độ mô phỏng."
             sections = [{"section": section, "targets": targets, "status": "blocked", "reason": reason, "items": []}
@@ -539,13 +539,16 @@ class TreatmentService:
         runs = {}
         for name in ("baseline", "grouped"):
             trace: dict = {}
-            sections = self.rag.sections(fields, trace, baseline=name == "baseline")
+            sections = self.rag.sections(fields, trace, baseline=name == "baseline", case_id=reviewed["record"]["case_id"])
             runs[name] = {"trace": trace, "sections": sections}
         return runs
 
+    def uses_rag(self, case_id: str) -> bool:
+        return case_id == RAG_CASE or (case_id in RAG_SAMPLE_CASES and self.rag is not None and self.rag.chat is not None)
+
     def suggest(self, reviewed: Mapping) -> dict:
         case_id = reviewed["record"]["case_id"]
-        if case_id == RAG_CASE:
+        if self.uses_rag(case_id):
             return self.suggest_rag(reviewed)
         fields = reviewed["record"]["fields"]
         refs = [r for r in self.references if r.status in ("approved", "published") and
@@ -606,7 +609,7 @@ class TreatmentService:
         form["outpatient"]["plan_review"] = []
         if visit.plan is None:
             return form
-        if reviewed["record"]["case_id"] == RAG_CASE:
+        if self.uses_rag(reviewed["record"]["case_id"]):
             with self.rag_lock:
                 run = self.rag_runs.get(visit.plan.run_id)
         else:

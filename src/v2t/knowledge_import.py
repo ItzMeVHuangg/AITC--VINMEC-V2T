@@ -34,13 +34,13 @@ CATEGORIES = {
 }
 HEADING_CATEGORIES = {
     "postoperative_care": r"post.?operative|after surgery|sau mổ|hậu phẫu",
-    "surgical_indications": r"surgery|surgical|phẫu thuật",
+    "surgical_indications": r"surgery|surgical|phẫu thuật|can thiệp|ngoại khoa|thủ thuật|giải ép",
     "rehabilitation_follow_up": r"follow[ -]?up|reassess|return to work|recovery|see a gp|when to (seek|get)|"
     r"rehabilitation|theo dõi|khám lại|tái khám|phục hồi|mục tiêu",
-    "imaging_findings": r"imaging|radiolog|mri|hình ảnh",
-    "diagnostic_criteria": r"diagnosis|diagnostic|chẩn đoán",
+    "imaging_findings": r"imaging|radiolog|mri|hình ảnh|cộng hưởng từ|cắt lớp vi tính",
+    "diagnostic_criteria": r"diagnosis|diagnostic|chẩn đoán|xét nghiệm|cận lâm sàng|điện não đồ",
     "clinical_symptoms": r"symptoms|triệu chứng",
-    "treatment_indications": r"treatment|exercise|self[ -]management|self[ -]care|điều trị|tập luyện",
+    "treatment_indications": r"treatment|exercise|self[ -]management|self[ -]care|điều trị|tập luyện|thuốc|nội khoa",
 }
 
 

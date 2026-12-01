@@ -4,6 +4,8 @@ Dated, newest first. One entry per working day; closed tasks are summarized here
 
 ## 2026-12-01
 
+- Updated the displayed application version to v1.0.4.
+- Enabled medication, procedure and investigation drafts in synthetic RAG, added a separate procedure plan field, and connected the 20 numbered samples to RAG. Added a Vietnamese source manifest by case and improved import category detection.
 - Updated the displayed application version to v1.0.2.
 - Improved L4–L5 RAG retrieval with bilingual terms, section-specific evidence and a functional-goals fixture. Carried confirmed diagnoses with record provenance and added five-target diagnostics to the visit and comparison.
 - Preserved section headings and inferred passage categories in HTML knowledge imports. Documented parser-verified starter URLs and mapped additional sources to the 20 synthetic cases.
