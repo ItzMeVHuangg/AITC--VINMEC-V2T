@@ -1,10 +1,91 @@
+import json
+
+import httpx
 from fastapi.testclient import TestClient
 
 from src.v2t.api.app import create_app
 from src.v2t.container import Settings, build_service
+from src.v2t.extract.llm import OpenAICompatibleChat
 from src.v2t.outpatient import DEMO, Reference, ReviewedVisit, SpokenExtractor, TreatmentService, reviewed_record
+from src.v2t.treatment_rag import PassageStore
 
 PREFIX = "/v2t/v2/outpatient"
+
+
+def test_supabase_retrieval_reads_and_ranks_passages_without_approval_filter(monkeypatch):
+    def get(client, url, *, params):
+        assert url == "https://example.test/rest/v1/kb_staging_chunks"
+        assert params["text_tsv"] == "fts(simple).chân | đau"
+        assert "review_state" not in params
+        assert client.headers["apikey"] == "test-key"
+        row = {"document_id": "test", "version": "1", "section": "Mục mẫu", "source_url": None}
+        pages = {
+            None: [row | {"chunk_id": "first", "text": "Đau."}],
+            "gt.first": [row | {"chunk_id": "second", "text": "Đau chân. Theo dõi phục hồi.",
+                                 "category": "rehabilitation_follow_up", "document_id": "another"}],
+            "gt.second": [],
+        }
+        return httpx.Response(200, request=httpx.Request("GET", url), json=pages[params.get("chunk_id")])
+
+    monkeypatch.setattr(httpx.Client, "get", get)
+    store = PassageStore("https://example.test", "test-key")
+    count, grouped = store.group_sources("Đau chân", baseline=False)
+    assert count == 2
+    assert [item.chunk_id for _, item in grouped["follow_up"]] == ["second"]
+    count, baseline = store.group_sources("Đau chân", baseline=True)
+    assert count == 1
+    assert [item.chunk_id for _, item in baseline["follow_up"]] == ["first"]
+
+
+def test_rag_clone_retrieves_before_generation_and_exports_the_same_run(monkeypatch):
+    calls = []
+
+    def complete_json(self, _system, user, _schema):
+        payload = json.loads(user)
+        calls.append(payload)
+        assert "nhs-sciatica:follow-up" in payload["passages"]
+        assert "fixture:contact-details" not in payload["passages"]
+        assert "working_diagnosis" in payload["fields"]
+        assert "medical_history" not in payload["fields"]
+        item = {"section": "follow_up", "target": "follow_up", "text": "Gợi ý theo dõi từ mô hình.",
+                "rationale": "Dựa vào chẩn đoán đã xác nhận.", "field_ids": ["working_diagnosis"],
+                "chunk_id": "nhs-sciatica:follow-up",
+                "source_quote": "NHS khuyên liên hệ cơ sở chăm sóc ban đầu"}
+        return json.dumps({"items": [
+            item | {"target": "special_care", "chunk_id": "invented"},
+            item | {"target": "special_care", "field_ids": ["medical_history"]},
+            item | {"target": "special_care", "source_quote": "Câu trích do mô hình tự tạo ra"},
+            item,
+        ]})
+
+    monkeypatch.setattr(OpenAICompatibleChat, "complete_json", complete_json)
+    settings = Settings(provider="openai", extractor_mode="rules", openai_api_key="test-key")
+    client = TestClient(create_app(build_service(settings), settings))
+    samples = {row["id"]: row for row in client.get("/v2t/v1/samples").json()}
+    clone = samples["demo_l4l5_rag"]
+    original = samples["demo_l4l5_plan"]
+    assert clone["turns"] == original["turns"]
+    transcript = {"dictation_id": "rag-test", "asr_model": "synthetic",
+                  "segments": [{k: v for k, v in t.items() if k != "speaker"} for t in clone["turns"]]}
+    replay = client.post("/v2t/v1/dictations/transcript", json={"case_id": clone["case_id"], "transcript": transcript})
+    review = {key: replay.json()[key] for key in ("draft", "transcript")}
+    review.update(review={"verified_by": "dr_mock"}, accepted=["working_diagnosis", "pain_vas"])
+    run = client.post(f"{PREFIX}/suggestions", json=review).json()
+    item, = [i for s in run["sections"] for i in s["items"]]
+    assert item["citation"]["chunk_id"] == "nhs-sciatica:follow-up"
+    assert run["trace"]["metrics"]["accepted_count"] == 1
+    assert len(run["trace"]["metrics"]["rejected"]) == 3
+    plan = {key: run[key] for key in ("run_id", "revision")}
+    plan["decisions"] = [{"suggestion_id": item["id"], "action": "accept"}]
+    exported = client.post(f"{PREFIX}/exports", json={**review, "plan": plan})
+    assert exported.status_code == 200
+    assert exported.json()["form"]["outpatient"]["fields"]["follow_up"][0]["value"] == item["text"]
+    changed = {**review, "accepted": ["working_diagnosis"]}
+    assert client.post(f"{PREFIX}/exports", json={**changed, "plan": plan}).status_code == 422
+    original_review = {**review, "draft": review["draft"] | {"case_id": original["case_id"]}}
+    original_run = client.post(f"{PREFIX}/suggestions", json=original_review).json()
+    assert any(i["citation"]["document_id"] == "vm21-demo" for s in original_run["sections"] for i in s["items"])
+    assert len(calls) == 1
 
 
 def test_reviewed_visit_to_plan_and_export(tmp_path):

@@ -95,6 +95,8 @@ class OpenAICompatibleChat:
         }
         if self.temperature is not None:
             body["temperature"] = self.temperature
+        if self.model == "gpt-6.1-terra":
+            body["reasoning_effort"] = "low"
         headers = {"Authorization": f"Bearer {self.api_key}"}
         with httpx.Client(transport=self.transport, timeout=self.timeout_s) as client:
             r = client.post(f"{self.base_url}/chat/completions", json=body, headers=headers)

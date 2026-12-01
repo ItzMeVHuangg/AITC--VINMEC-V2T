@@ -6,9 +6,11 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import OrderedDict
 from collections.abc import Mapping
 from datetime import date, datetime
 from pathlib import Path
+from threading import Lock
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
@@ -17,10 +19,12 @@ from src.v2t.contract.catalog import ValueStatus, field_specs
 from src.v2t.contract.draft import Evidence, FormDraft, Transcript, ungrounded_fields
 from src.v2t.contract.outpatient_catalog import MEDICATION_COLUMNS, PLAN_TARGETS, SLOTS, VERSION
 from src.v2t.contract.result import Review, apply_review
+from src.v2t.treatment_rag import RAG_CASE
 from src.v2t.validate.checks import validate_fields
 
 if TYPE_CHECKING:
     from src.v2t.extract.llm import ChatClient
+    from src.v2t.treatment_rag import TreatmentRag
 
 Value = str | FiniteFloat | list[str] | list[dict[str, str]]
 MAX_TEXT = 4000
@@ -497,17 +501,55 @@ def matching_field_ids(fields: Mapping, requirement: Requirement) -> list[str]:
 
 class TreatmentService:
     def __init__(self, references: tuple[Reference, ...] = (), *, demo: bool = False, enabled: bool = True,
-                 available: bool = True):
+                 available: bool = True, rag: TreatmentRag | None = None):
         self.references = references
         self.demo = demo
         self.enabled = enabled
         self.available = available
+        self.rag = rag
+        self.rag_runs: OrderedDict[str, dict] = OrderedDict()
+        self.rag_lock = Lock()
+
+    def suggest_rag(self, reviewed: Mapping) -> dict:
+        fields = reviewed["record"]["fields"]
+        trace: dict = {}
+        if self.enabled and self.rag is not None:
+            sections = self.rag.sections(fields, trace)
+        else:
+            reason = "Tính năng gợi ý đang tắt." if not self.enabled else "Ca RAG chỉ chạy ở chế độ mô phỏng."
+            sections = [{"section": section, "targets": targets, "status": "blocked", "reason": reason, "items": []}
+                        for section, targets in PLAN_TARGETS.items()]
+        for section in sections:
+            for item in section["items"]:
+                item["id"] = fingerprint(item)
+        revision = reviewed["revision"]
+        run_id = fingerprint([revision, sections])
+        run = {"revision": revision, "run_id": run_id, "sections": sections}
+        with self.rag_lock:
+            self.rag_runs[run_id] = run
+            self.rag_runs.move_to_end(run_id)
+            if len(self.rag_runs) > 128:
+                self.rag_runs.popitem(last=False)
+        return run | {"trace": trace}
+
+    def compare_rag(self, reviewed: Mapping) -> dict:
+        if not self.enabled or self.rag is None:
+            raise ValueError("RAG chỉ khả dụng trong chế độ mô phỏng.")
+        fields = reviewed["record"]["fields"]
+        runs = {}
+        for name in ("baseline", "grouped"):
+            trace: dict = {}
+            sections = self.rag.sections(fields, trace, baseline=name == "baseline")
+            runs[name] = {"trace": trace, "sections": sections}
+        return runs
 
     def suggest(self, reviewed: Mapping) -> dict:
+        case_id = reviewed["record"]["case_id"]
+        if case_id == RAG_CASE:
+            return self.suggest_rag(reviewed)
         fields = reviewed["record"]["fields"]
         refs = [r for r in self.references if r.status in ("approved", "published") and
                 r.document_id != DEMO.document_id]
-        case_id = reviewed["record"]["case_id"]
         demo = self.demo and case_id.startswith("MOCK_")
         full_demo = demo and case_id == DEMO_PLAN_CASE
         if demo:
@@ -564,8 +606,13 @@ class TreatmentService:
         form["outpatient"]["plan_review"] = []
         if visit.plan is None:
             return form
-        run = self.suggest(reviewed)
-        if visit.plan.revision != run["revision"] or visit.plan.run_id != run["run_id"]:
+        if reviewed["record"]["case_id"] == RAG_CASE:
+            with self.rag_lock:
+                run = self.rag_runs.get(visit.plan.run_id)
+        else:
+            run = self.suggest(reviewed)
+        if (run is None or run["revision"] != reviewed["revision"] or
+                visit.plan.revision != run["revision"] or visit.plan.run_id != run["run_id"]):
             raise ValueError("Hồ sơ hoặc nguồn gợi ý đã đổi. Hãy tạo và duyệt lại gợi ý.")
         proposals = {item["id"]: item for section in run["sections"] for item in section["items"]}
         seen_decisions = set()

@@ -4,6 +4,7 @@ import { CHECKLIST_GROUPS } from "../lib/format";
 import type { CellValue, Evidence, MedicationRow, OutpatientSlot, Suggestion } from "../types";
 import { BlankEntry, FieldEntry, ReviewActions } from "./FieldEntry";
 import { SheetHeader } from "./FormSheet";
+import { RagTraceDetails } from "./Knowledge";
 
 const sectionNames: Record<string, string> = {
   working_diagnosis: "Chẩn đoán làm việc",
@@ -251,6 +252,9 @@ function Plan() {
   ) ? firstReason : null;
   return <section className="plan-review" aria-label="Gợi ý điều trị">
     <h2>Gợi ý từ hồ sơ đã duyệt</h2>
+    {ctl.plan?.trace?.strategy && !ctl.stalePlan && <RagTraceDetails trace={ctl.plan.trace}
+      extraction={{ draft: ctl.result?.draft, transcript: ctl.result?.transcript,
+        candidates: ctl.outpatientDraft?.candidates }} />}
     {ctl.stalePlan && <p role="status">Hồ sơ đã đổi. Nhấn “Tiến hành đề xuất” để cập nhật gợi ý.</p>}
     {sharedReason && !ctl.stalePlan && <p role="status">{sharedReason}</p>}
     {!sharedReason && sections.map((section) => <div key={section.section} className="plan-section">

@@ -14,6 +14,9 @@ Open tasks have a detail file in `tasks/detail/`; closed tasks are summarized in
 | T-021 | Restore the sectioned sheet with bulk confirmation and an on-demand plan below | 01 | [x] one form with the clinician's requested review flow |
 | T-022 | Unify review icons and simplify the visit header and navigation | 01 | [x] icon actions and simplified visit display |
 | T-023 | Keep review actions aligned with each value | 01 | [x] responsive value and action layout |
+| T-024 | Add a RAG clone of the L4-L5 sample with local and Supabase retrieval sources | 01 | [x] synthetic workflow implemented |
+| T-025 | Trace and compare baseline and grouped lexical retrieval on the same outpatient fixture | 01 | [x] comparison and source quote validation |
+| T-026 | Add URL ingestion and Supabase vector writes to VM21 | 01 | [x] knowledge import page and adapter |
 | T-003 | Record the scenarios (≥ 3 voices, C1 + C2) into `data/audio/` | 01 | [ ] needs speakers |
 | T-004 | faster-whisper adapter + Whisper vs PhoWhisper benchmark (WER/CER/MTER/RTF) | 01 | [~] code done, not measured (needs T-003 + GPU) |
 | T-007 | Local LLM extractor via Ollama + prompt + grounding validators | 01 | [~] code + fake-client tests done, not measured with Ollama |

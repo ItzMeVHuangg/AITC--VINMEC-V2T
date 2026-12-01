@@ -61,6 +61,27 @@
 .plan-section h3 { font-size: 1rem; margin-block: 4px; }
 .plan-item { background: var(--paper); padding: 10px; margin-block: 8px; border-radius: 6px; }
 .plan-item blockquote { margin-inline: 0; padding-inline-start: 10px; border-inline-start: 3px solid var(--print-soft); }
+.knowledge-link { color: var(--print); text-underline-offset: 3px; white-space: nowrap; }
+.knowledge-page { max-width: 1080px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); }
+.knowledge-header h1 { margin-block: 8px 18px; }
+.knowledge-panel { padding: clamp(16px, 3vw, 26px); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 10px; margin-block: 16px; }
+.knowledge-panel h2 { margin-block: 0 8px; color: var(--print); font-size: 1.25rem; }
+.knowledge-form { display: grid; gap: 12px; justify-items: start; }
+.knowledge-form label { display: grid; gap: 4px; width: min(100%, 620px); }
+.knowledge-form textarea, .knowledge-form select, .knowledge-form input { padding: 8px; border: 1px solid var(--line);
+  border-radius: var(--r-control); background: var(--paper); width: 100%; }
+.knowledge-results { padding-inline-start: 20px; overflow-wrap: anywhere; }
+.knowledge-comparison { margin-top: 16px; }
+.knowledge-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.knowledge-columns article, .rag-trace { min-width: 0; padding: 12px; background: var(--print-wash);
+  border: 1px solid var(--print-soft); border-radius: 6px; margin-block: 8px; }
+.knowledge-columns h3 { margin-block: 0 8px; }
+.rag-trace details, .knowledge-columns details { margin-block: 8px; }
+.rag-trace summary, .knowledge-page summary { cursor: pointer; font-weight: 600; }
+.trace-id { overflow-wrap: anywhere; font-size: 0.85rem; color: var(--muted); }
+.trace-json { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--paper);
+  max-height: 460px; overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 5px; }
 
 * {
   box-sizing: border-box;
@@ -178,13 +199,18 @@ button:disabled {
   margin-right: auto;
 }
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.brand-name {
+  white-space: nowrap;
+}
+.brand-version {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
 }
 .bar-fields {
   display: flex;
@@ -1390,7 +1416,7 @@ kbd {
   .dock-progress {
     display: none;
   }
-  .brand span {
+  .brand-name {
     display: none;
   }
 }

@@ -2,6 +2,15 @@
 
 Dated, newest first. One entry per working day; closed tasks are summarized here and their detail files removed.
 
+## 2026-12-01
+
+- Updated the product name, A12 icon and displayed application version.
+
+- T-025 added ranked retrieval by suggestion section, a source and model trace, and a side-by-side lexical evaluation.
+- T-026 added a knowledge page for URL extraction and OpenAI embedding import into Supabase staging.
+
+- T-024 added a synthetic L4-L5 RAG clone with passage retrieval, structured OpenAI proposals and export of the reviewed run.
+
 ## 2026-11-27
 
 - Prefilled the clinician name with Nguyễn Văn An.

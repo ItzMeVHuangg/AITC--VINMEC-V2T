@@ -1,6 +1,7 @@
 import type {
   DictationResult, ExportResponse, FieldSpec, FormDraft, Health, OutpatientCatalog, OutpatientDraft,
   ReviewDecision, ReviewedVisit, Sample, Segment, SuggestionDecision, SuggestionRun, Transcript,
+  KnowledgeEvaluation, KnowledgeImportResult,
 } from "./types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -19,8 +20,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-const postJson = <T>(path: string, body: unknown) =>
-  call<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const postJson = <T>(path: string, body: unknown, headers?: Record<string, string>) =>
+  call<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 
 export const api = {
   health: () => call<Health>("/health/ready"),
@@ -29,6 +30,10 @@ export const api = {
   outpatientCatalog: () => call<OutpatientCatalog>("/v2t/v2/outpatient/catalog"),
   outpatientDraft: ({ draft, transcript }: DictationResult) => postJson<OutpatientDraft>("/v2t/v2/outpatient/drafts", { draft, transcript }),
   suggestions: (visit: ReviewedVisit) => postJson<SuggestionRun>("/v2t/v2/outpatient/suggestions", visit),
+  evaluateKnowledge: () => postJson<KnowledgeEvaluation>("/v2t/v2/knowledge/evaluate", {}),
+  importKnowledge: (url: string, category: string, token: string) =>
+    postJson<KnowledgeImportResult>("/v2t/v2/knowledge/import", { url, category },
+      token ? { "X-Knowledge-Import-Token": token } : undefined),
   exportOutpatient: (visit: ReviewedVisit, plan?: { revision: string; run_id: string; decisions: SuggestionDecision[] }) =>
     postJson<ExportResponse>("/v2t/v2/outpatient/exports", { ...visit, plan }),
 

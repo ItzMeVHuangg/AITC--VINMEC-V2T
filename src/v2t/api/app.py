@@ -11,14 +11,18 @@ import json
 import os
 import tempfile
 from datetime import datetime
+from http.client import HTTPException as SourceHTTPError
 from pathlib import Path
+from secrets import compare_digest
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import PlainTextResponse
+import httpx
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from src.v2t.container import Settings, build_treatment_service, service_from_env
+from src.v2t.container import Settings, build_knowledge_import, build_service, build_treatment_service, service_from_env
 from src.v2t.contract.catalog import field_specs, load_catalog
 from src.v2t.contract.draft import FormDraft, Transcript, to_export, ungrounded_fields
 from src.v2t.contract.outpatient_catalog import catalog as outpatient_catalog
@@ -26,6 +30,7 @@ from src.v2t.contract.result import DictationResult, Review, ReviewStats, apply_
 from src.v2t.extract.llm import error_detail
 from src.v2t.outpatient import OutpatientExport, ReviewedVisit, reviewed_record, summary
 from src.v2t.pipeline import DictationService
+from src.v2t.treatment_rag import RAG_CASE
 
 SYNTHETIC_PREFIX = "MOCK_"  # synthetic case ids (invariant 5)
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # also the OpenAI audio upload limit
@@ -79,6 +84,11 @@ class OutpatientDraftRequest(BaseModel):
     transcript: Transcript
 
 
+class KnowledgeURL(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
+    category: str = "other"
+
+
 def _sessions_csv() -> Path:
     return Path(os.environ.get("DATA_DIR", "data")) / "review_sessions.csv"
 
@@ -96,9 +106,10 @@ def log_session(row: dict) -> None:
 
 
 def create_app(service: DictationService, settings: Settings, web_dir: Path | None = None) -> FastAPI:
-    app = FastAPI(title="VoiceForm", version="0.3.0",
+    app = FastAPI(title="Clinical AI Assistant", version="0.3.0",
                   description="Outpatient visit speech → grounded draft of the neurosurgery form → clinician review.")
     treatment = build_treatment_service(settings)
+    knowledge = build_knowledge_import(settings)
 
     def guard(case_id: str) -> None:
         if settings.synthetic_only and not case_id.startswith(SYNTHETIC_PREFIX):
@@ -241,6 +252,44 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
             raise HTTPException(422, "Hồ sơ hoặc quyết định duyệt đã đổi hoặc không hợp lệ.") from exc
         return ExportResponse(form=form, stats=reviewed["stats"])
 
+    @app.post("/v2t/v2/knowledge/evaluate")
+    def evaluate_knowledge():
+        if not settings.synthetic_only or not treatment.enabled or treatment.rag is None:
+            raise HTTPException(403, "Đánh giá RAG chỉ khả dụng trong chế độ mô phỏng.")
+        fixture = json.loads((SAMPLES_DIR / "demo_l4l5_rag.json").read_text(encoding="utf-8"))
+        bench_service = build_service(Settings(extractor_mode="rules", lexicon_path=settings.lexicon_path))
+        result = bench_service.run_transcript(Transcript.model_validate(fixture["transcript"]), RAG_CASE)
+        candidates = summary(result.draft, result.transcript)["candidates"]
+        visit = ReviewedVisit(
+            draft=result.draft, transcript=result.transcript, accepted=list(candidates),
+            review={"verified_by": "synthetic-evaluation"},
+        )
+        replay = {"draft": result.draft, "transcript": result.transcript,
+                  "candidates": candidates, "extractor": "rules"}
+        return {"case_id": RAG_CASE, "extraction": replay, "runs": treatment.compare_rag(reviewed_record(visit))}
+
+    @app.post("/v2t/v2/knowledge/import")
+    def import_knowledge(body: KnowledgeURL, request: Request):
+        loopback = {"localhost", "127.0.0.1", "::1"}
+        origin = request.headers.get("origin")
+        local_request = (request.client and request.client.host in loopback and request.url.hostname in loopback
+                         and (not origin or urlsplit(origin).hostname in loopback))
+        token = request.headers.get("X-Knowledge-Import-Token", "")
+        authorized = settings.knowledge_import_token and compare_digest(
+            token.encode(), settings.knowledge_import_token.encode(),
+        )
+        if not (local_request or authorized):
+            raise HTTPException(403, "Nạp tài liệu từ xa cần mã truy cập kho tài liệu.")
+        try:
+            return knowledge.run(body.url, body.category)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except httpx.HTTPStatusError as exc:
+            service_name = "OpenAI" if exc.request.url.path.endswith("/embeddings") else "Supabase"
+            raise HTTPException(502, f"{service_name} trả HTTP {exc.response.status_code} khi nạp tài liệu.") from exc
+        except (OSError, SourceHTTPError, httpx.RequestError) as exc:
+            raise HTTPException(502, "Không kết nối được nguồn tài liệu, OpenAI hoặc Supabase.") from exc
+
     @app.middleware("http")
     async def cache_policy(request, call_next):
         response = await call_next(request)
@@ -253,6 +302,10 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
 
     web = web_dir or WEB_DIR
     if (web / "index.html").is_file():
+        @app.get("/knowledge", include_in_schema=False)
+        def knowledge_page():
+            return FileResponse(web / "index.html")
+
         app.mount("/", StaticFiles(directory=web, html=True), name="web")  # after the API routes, so they win
     else:
         @app.get("/", include_in_schema=False)
