@@ -10,7 +10,7 @@ export function TopBar() {
       <div className="brand">
         <img className="brand-mark" src="/favicon.svg" alt="A12" />
         <span className="brand-name">Clinical AI Assistant</span>
-        <small className="brand-version">v1.0.1</small>
+        <small className="brand-version">v1.0.2</small>
       </div>
       <div className="bar-fields">
         <label className="bar-field">

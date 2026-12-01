@@ -26,14 +26,20 @@ Set `V2T_TREATMENT_KB_PATH` to the local JSON file and restart the app. Each reg
 `MOCK_V2T_L4L5_RAG`. Confirm the initial diagnosis or chief complaint, plus any other relevant record fields,
 then select **Tiến hành đề xuất**. VM21 searches for source passages by keyword and sends the matched passages
 with selected confirmed facts to the configured OpenAI chat model. The model returns structured drafts for goals,
-care methods, follow-up and patient instructions. Each returned item links to a retrieved passage and known facts.
+care methods, follow-up (two fields) and patient instructions. Each returned item links to a retrieved passage and known facts.
+The working diagnosis can also be carried verbatim from the confirmed record as a separate reviewable item.
+It retains record provenance, is excluded from the five model-target metrics and is skipped when a plan diagnosis
+has already been confirmed. Medication, procedures and investigations display an out-of-scope status in this clone.
 The original sample keeps the deterministic plan path.
 
 The grouped retriever reads all matching pages from Supabase and ranks the candidates by the needs of each
-suggestion section before keeping up to two sources per section. Scoring considers overlap with the reviewed
-record, section headings, content categories and section-specific terms. Follow-up candidates must be classified as
-rehabilitation/follow-up or be uncategorized with explicit follow-up wording. The model can use only the passages
-selected for its section. The API checks that each quoted excerpt exists in the passage the model received.
+suggestion section before keeping up to three sources per section. It expands relevant lumbar phrases from the
+reviewed record into Vietnamese and English terms. Scoring considers topic overlap, headings, categories and
+section-specific phrases. Follow-up candidates require explicit follow-up or escalation wording. The grouped strategy
+excludes out-of-scope categories and medication headings and collapses identical excerpts from the same source.
+The model considers each eligible target and can use only passages selected for its section. The API checks that
+each quoted excerpt exists in the passage the model received. Each target reports whether it has an accepted item,
+lacks confirmed search data, lacks a retrieved source, was omitted by the model, failed validation or could not run.
 The synthetic trace contains the extraction, confirmed facts, search terms, shortlist, exact model input and
 output, and rejected item reasons. It is returned to the browser and is not written to application logs.
 
@@ -47,16 +53,56 @@ the plan displays a connection error. The clone requires `V2T_SYNTHETIC_ONLY=tru
 The **Kho tài liệu** page at `/knowledge` runs a comparison on a fixed L4-L5 extraction. The baseline shares
 the historical shortlist across sections. The grouped run ranks before limiting. Both use the same confirmed
 fields, model and validators. The page shows source coverage by category, distinct documents, valid suggestions,
-latency and model output. Use the JSON download to keep a run for evaluation. These metrics describe retrieval
-coverage and technical validity, while reading each suggestion against its source assesses content quality.
+latency, target outcomes and model output. Compare the same reviewed facts and keep both JSON outputs.
+Record the number of targets with selected passages and the number with technically valid suggestions. Have a reviewer
+check which passages directly support the suggested content. A no-source test should leave the five model targets empty.
 
 The same page imports public HTTPS URLs into `kb_staging_documents` and `kb_staging_chunks`. It extracts HTML,
 plain text or text PDFs, splits and deduplicates passages, embeds them with `text-embedding-3-small` at 1,024 dimensions,
-and writes the source and embedding model with each passage. Repeating an identical import reuses the existing
-version. Each updated version is kept separately. Text search can see the new passages after import. Embedding-based
+and writes the source and embedding model with each passage. HTML sections retain their heading path and receive
+a section-specific category when a heading matches. The selected category applies to headings without a match and
+to PDF or plain text. Repeating an identical import reuses the existing version. An updated source or changed heading
+metadata creates a new version. Text search can see the new passages after import. Embedding-based
 retrieval stays outside the measured baseline. VM21 does not compare OpenAI vectors with existing hashing vectors.
 For remote import set `V2T_KNOWLEDGE_IMPORT_TOKEN` on the backend and enter it on the knowledge page. Local loopback
 usage can import from the same browser without a token.
+
+### Candidate sources by synthetic case
+
+Start with one or two of the L4–L5 sources below in a test project. Import one URL per line and group each batch by
+its fallback category. Using **Run comparison** before and after import exposes the selected document and version.
+These URLs were fetched and parsed through the VM21 importer on 2026-12-01 without writes or embeddings.
+
+| Source URL | Main subjects | Fallback category | Extracted passages |
+| --- | --- | --- | ---: |
+| [NIAMS · Back pain: diagnosis, treatment and steps to take](https://www.niams.nih.gov/health-topics/back-pain/diagnosis-treatment-and-steps-to-take) | Management, physical function and education for lumbar cases 001, 011, 019 and the L4–L5 clone | `treatment_indications` | 15 |
+| [NIAMS · Living with back pain](https://www.niams.nih.gov/community-outreach-initiative/understanding-muscle-health/living-with-back-pain) | Education and function for lumbar cases 001, 011, 019 and the L4–L5 clone | `treatment_indications` | 11 |
+| [VA/DoD · Low back pain patient summary (PDF)](https://www.healthquality.va.gov/guidelines/Pain/lbp/VADoDLBPCPGPatientSummaryFinal508.pdf) | Self-management and discussion of care options for lumbar cases | `treatment_indications` | 5 |
+| [VA/DoD · Low back pain clinician summary (PDF)](https://www.healthquality.va.gov/guidelines/Pain/lbp/VADoDLBPCPGProviderSummaryFinal508.pdf) | Reassessment, red flags and imaging context for lumbar cases and cases 002, 017, 020 | `diagnostic_criteria` | 22 |
+| [NHS · Sciatica](https://www.nhs.uk/conditions/sciatica/) | Self-management, review triggers and patient instructions for lumbar cases | `rehabilitation_follow_up` | 16 |
+
+NIAMS publishes [text reuse terms](https://www.niams.nih.gov/disclaimer). Confirm reuse terms and attribution for
+each provider before ingesting its full text, including the [NHS website terms](https://www.nhs.uk/our-policies/terms-and-conditions/).
+NICE distinguishes [UK and international licences](https://www.nice.org.uk/reusing-our-content/what-content-is-available-for-reuse-).
+The direct importer received HTTP 403 from NICE NG59 and NHS inform Sciatica during the URL trial, so use them as
+reading references unless the provider supplies an accessible copy VM21 has permission to process.
+The following links are candidates for source review and test-case design. Text import and clinical approval have yet
+to be verified for this set. The current RAG clone remains scoped to the synthetic L4–L5 visit.
+
+| Cases | Evidence to look for | Candidate sources |
+| --- | --- | --- |
+| L4–L5, 001, 011, 019 | Functional goals, self-management, review triggers | [NICE NG59](https://www.nice.org.uk/guidance/ng59/chapter/recommendations), [NHS sciatica](https://www.nhs.uk/conditions/sciatica/), [NHS inform sciatica](https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/sciatica/) |
+| 002, 017 | Cauda equina and neurological referral | [NICE NG127](https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-adults-aged-over-16) |
+| 003, 012 | Degenerative cervical myelopathy | [AO Spine and CSRS guideline](https://pmc.ncbi.nlm.nih.gov/articles/PMC5684840/) |
+| 004, 015 | Stenosis, prior lumbar surgery and new symptoms | [NHS inform spinal stenosis](https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/spinal-stenosis/), [ACR low back pain, variant 5](https://acsearch.acr.org/docs/69483/Narrative/), [NHS lumbar decompression recovery](https://www.nhs.uk/tests-and-treatments/lumbar-decompression-surgery/) |
+| 005, 013 | Head injury assessment, including anticoagulant or antiplatelet use | [NICE NG232](https://www.nice.org.uk/guidance/ng232/chapter/Recommendations) |
+| 006, 014 | Vertebral infection and discitis | [IDSA vertebral osteomyelitis](https://www.idsociety.org/practice-guideline/vertebral-osteomyelitis/), [ACR suspected spine infection](https://acsearch.acr.org/docs/3148734/Narrative/) |
+| 007 | Back pain in pregnancy and escalation | [NHS back pain in pregnancy](https://www.nhs.uk/pregnancy/common-symptoms/back-pain/) |
+| 008 | Thunderclap headache and diagnostic evaluation | [NICE NG228](https://www.nice.org.uk/guidance/ng228/chapter/Recommendations) |
+| 009, 016 | Cervical radiculopathy assessment and referral | [NICE NG127](https://www.nice.org.uk/guidance/ng127/chapter/Recommendations-for-adults-aged-over-16), [ACR cervical pain or radiculopathy](https://acsearch.acr.org/docs/69426/Narrative/) |
+| 010 | First suspected seizure and assessment | [NICE NG217](https://www.nice.org.uk/guidance/ng217/chapter/diagnosis-and-assessment-of-epilepsy), [NINDS epilepsy and seizures](https://www.ninds.nih.gov/health-information/disorders/epilepsy-and-seizures) |
+| 018 | Suspected spinal metastases and cord compression | [NICE NG234](https://www.nice.org.uk/guidance/ng234/chapter/Recommendations) |
+| 020 | Spine trauma and imaging context | [NICE NG41](https://www.nice.org.uk/guidance/ng41/chapter/recommendations), [ACR low back pain, variant 6](https://acsearch.acr.org/docs/69483/Narrative/) |
 
 Export uses the exact generated run shown for review. Runs live in the app process (last 128 runs); after a
 restart, eviction, or request on a different worker, regenerate the draft before exporting.

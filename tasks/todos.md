@@ -17,6 +17,9 @@ Open tasks have a detail file in `tasks/detail/`; closed tasks are summarized in
 | T-024 | Add a RAG clone of the L4-L5 sample with local and Supabase retrieval sources | 01 | [x] synthetic workflow implemented |
 | T-025 | Trace and compare baseline and grouped lexical retrieval on the same outpatient fixture | 01 | [x] comparison and source quote validation |
 | T-026 | Add URL ingestion and Supabase vector writes to VM21 | 01 | [x] knowledge import page and adapter |
+| T-027 | Improve L4–L5 retrieval and confirmed-diagnosis handoff | 01 | [x] bilingual ranking, goal fixture and regression coverage |
+| T-028 | Preserve HTML section metadata and map source URLs to fixtures | 01 | [x] section-aware imports and starter URLs verified by the parser |
+| T-029 | Explain RAG coverage and omissions per target | 01 | [x] visit and comparison statuses |
 | T-003 | Record the scenarios (≥ 3 voices, C1 + C2) into `data/audio/` | 01 | [ ] needs speakers |
 | T-004 | faster-whisper adapter + Whisper vs PhoWhisper benchmark (WER/CER/MTER/RTF) | 01 | [~] code done, not measured (needs T-003 + GPU) |
 | T-007 | Local LLM extractor via Ollama + prompt + grounding validators | 01 | [~] code + fake-client tests done, not measured with Ollama |

@@ -9,6 +9,7 @@ import json
 import re
 import socket
 import ssl
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from io import BytesIO
 from math import isfinite
@@ -26,10 +27,27 @@ MAX_BYTES = 4 * 1024 * 1024
 MAX_TEXT = 144_000
 SKIP_TAGS = {"script", "style", "nav", "footer", "aside", "noscript", "svg"}
 BLOCK_TAGS = {"p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "div", "tr", "br", "article", "main"}
+HEADING_TAGS = {f"h{level}" for level in range(1, 7)}
 CATEGORIES = {
     "other", "disease_overview", "clinical_symptoms", "diagnostic_criteria", "imaging_findings",
     "treatment_indications", "rehabilitation_follow_up", "surgical_indications", "postoperative_care",
 }
+HEADING_CATEGORIES = {
+    "postoperative_care": r"post.?operative|after surgery|sau mổ|hậu phẫu",
+    "surgical_indications": r"surgery|surgical|phẫu thuật",
+    "rehabilitation_follow_up": r"follow[ -]?up|reassess|return to work|recovery|see a gp|when to (seek|get)|"
+    r"rehabilitation|theo dõi|khám lại|tái khám|phục hồi|mục tiêu",
+    "imaging_findings": r"imaging|radiolog|mri|hình ảnh",
+    "diagnostic_criteria": r"diagnosis|diagnostic|chẩn đoán",
+    "clinical_symptoms": r"symptoms|triệu chứng",
+    "treatment_indications": r"treatment|exercise|self[ -]management|self[ -]care|điều trị|tập luyện",
+}
+
+
+@dataclass(frozen=True)
+class DocumentChunk:
+    heading: str
+    text: str
 
 
 class PublicHttpsConnection(http.client.HTTPSConnection):
@@ -96,12 +114,26 @@ class PageText(HTMLParser):
         self.in_title = False
         self.title = []
         self.text = []
+        self.heading = []
+        self.heading_tag = None
+        self.parents: list[tuple[int, str]] = []
+        self.sections: list[tuple[str, str]] = []
+
+    def finish_section(self):
+        text = "".join(self.text)
+        if text.strip():
+            self.sections.append((" › ".join(label for _, label in self.parents), text))
+        self.text.clear()
 
     def handle_starttag(self, tag, attrs):
         if tag in SKIP_TAGS:
             self.skipped.append(tag)
         elif tag == "title" and not self.skipped:
             self.in_title = True
+        elif tag in HEADING_TAGS and not self.skipped:
+            self.finish_section()
+            self.heading_tag = tag
+            self.heading.clear()
         elif tag in BLOCK_TAGS and not self.skipped:
             self.text.append("\n")
 
@@ -111,6 +143,13 @@ class PageText(HTMLParser):
                 self.skipped.pop()
         elif tag == "title":
             self.in_title = False
+        elif tag == self.heading_tag:
+            level = int(tag[1])
+            label = " ".join("".join(self.heading).split())
+            self.parents = [(depth, parent) for depth, parent in self.parents if depth < level]
+            if label:
+                self.parents.append((level, label))
+            self.heading_tag = None
         elif tag in BLOCK_TAGS and not self.skipped:
             self.text.append("\n")
 
@@ -118,10 +157,10 @@ class PageText(HTMLParser):
         if self.in_title:
             self.title.append(data)
         elif not self.skipped:
-            self.text.append(data)
+            (self.heading if self.heading_tag else self.text).append(data)
 
 
-def extract_document(url: str, kind: str, content: bytes) -> tuple[str, list[str]]:
+def extract_document(url: str, kind: str, content: bytes) -> tuple[str, list[DocumentChunk]]:
     title = urlsplit(url).hostname or url
     if kind == "application/pdf":
         try:
@@ -132,18 +171,27 @@ def extract_document(url: str, kind: str, content: bytes) -> tuple[str, list[str
             text = "\n".join(page.extract_text() or "" for page in pdf.pages)
         except PdfReadError as exc:
             raise ValueError("Không đọc được tệp PDF.") from exc
+        sections = [("", text)]
     else:
         text = content.decode("utf-8-sig", errors="replace")
+        sections = [("", text)]
         if kind != "text/plain":
             parser = PageText()
             parser.feed(text)
+            parser.close()
+            parser.finish_section()
             title = "".join(parser.title).strip() or title
-            text = "".join(parser.text)
-    words = re.findall(r"\S+", text)
-    if sum(map(len, words)) + len(words) > MAX_TEXT:
+            sections = parser.sections
+    if sum(len(text) + len(heading) for heading, text in sections) > MAX_TEXT:
         raise ValueError("Văn bản sau trích xuất vượt giới hạn 144.000 ký tự.")
-    if not words:
+    chunks = [DocumentChunk(heading, chunk) for heading, text in sections for chunk in split_passages(text)]
+    if not chunks:
         raise ValueError("Không trích được văn bản từ nguồn này.")
+    return title[:300], list(dict.fromkeys(chunks))
+
+
+def split_passages(text: str) -> list[str]:
+    words = re.findall(r"\S+", text)
     chunks: list[str] = []
     current: list[str] = []
     size = 0
@@ -160,9 +208,15 @@ def extract_document(url: str, kind: str, content: bytes) -> tuple[str, list[str
         size += len(word) + 1
     if current:
         chunks.append(" ".join(current))
-    if not chunks:
-        raise ValueError("Không trích được đoạn văn bản dùng được.")
-    return title[:300], list(dict.fromkeys(chunks))
+    return chunks
+
+
+def passage_category(heading: str, fallback: str) -> str:
+    for label in reversed(heading.split(" › ")):
+        for category, pattern in HEADING_CATEGORIES.items():
+            if re.search(pattern, label, re.IGNORECASE):
+                return category
+    return fallback
 
 
 def digest(value: str) -> str:
@@ -201,9 +255,15 @@ class KnowledgeImport:
             raise ValueError("Cần cấu hình OpenAI và Supabase trước khi nạp.")
         base_url, headers = self.store.connection()
         final_url, kind, content = fetch_public(url)
-        title, chunks = extract_document(final_url, kind, content)
+        title, passages = extract_document(final_url, kind, content)
+        chunks = [passage.text for passage in passages]
+        metadata = [(" › ".join(dict.fromkeys(filter(None, (title, passage.heading))))[:300],
+                     passage_category(passage.heading, category)) for passage in passages]
         source_id = "vm21-url-" + digest(final_url)[:20]
-        version = digest("\n".join([title, category, EMBEDDING_MODEL, *chunks]))[:20]
+        version_parts = [title, category, EMBEDDING_MODEL, *chunks]
+        if any(section != title or label != category for section, label in metadata):
+            version_parts.append(json.dumps(metadata, ensure_ascii=False))
+        version = digest("\n".join(version_parts))[:20]
         document_id = f"{source_id}.{version}"
         document = {"document_id": document_id, "source_id": source_id, "title": title, "version": version,
                     "source_url": final_url, "license_status": "unknown",
@@ -222,10 +282,10 @@ class KnowledgeImport:
                 response.raise_for_status()
                 rows = [
                     {"chunk_id": f"{document_id}:{i}", "document_id": document_id, "source_id": source_id,
-                     "version": version, "source_url": final_url, "section": title, "section_index": i,
-                     "category": category, "text": text, "content_hash": digest(text), "license_status": "unknown",
+                     "version": version, "source_url": final_url, "section": section, "section_index": i,
+                     "category": label, "text": text, "content_hash": digest(text), "license_status": "unknown",
                      "embedding": json.dumps(vector, separators=(",", ":")), "embedding_model": EMBEDDING_MODEL}
-                    for i, (text, vector) in enumerate(zip(chunks, vectors, strict=True))
+                    for i, (text, vector, (section, label)) in enumerate(zip(chunks, vectors, metadata, strict=True))
                 ]
                 response = client.post(f"{base_url}/kb_staging_chunks", json=rows,
                                        headers={"Prefer": "resolution=merge-duplicates,return=minimal"})

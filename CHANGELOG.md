@@ -4,6 +4,10 @@ Dated, newest first. One entry per working day; closed tasks are summarized here
 
 ## 2026-12-01
 
+- Updated the displayed application version to v1.0.2.
+- Improved L4–L5 RAG retrieval with bilingual terms, section-specific evidence and a functional-goals fixture. Carried confirmed diagnoses with record provenance and added five-target diagnostics to the visit and comparison.
+- Preserved section headings and inferred passage categories in HTML knowledge imports. Documented parser-verified starter URLs and mapped additional sources to the 20 synthetic cases.
+
 - Updated the product name, A12 icon and displayed application version.
 
 - T-025 added ranked retrieval by suggestion section, a source and model trace, and a side-by-side lexical evaluation.

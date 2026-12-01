@@ -7,7 +7,7 @@ from src.v2t.api.app import create_app
 from src.v2t.container import Settings, build_service
 from src.v2t.extract.llm import OpenAICompatibleChat
 from src.v2t.outpatient import DEMO, Reference, ReviewedVisit, SpokenExtractor, TreatmentService, reviewed_record
-from src.v2t.treatment_rag import PassageStore
+from src.v2t.treatment_rag import Passage, PassageStore, TreatmentRag
 
 PREFIX = "/v2t/v2/outpatient"
 
@@ -71,21 +71,86 @@ def test_rag_clone_retrieves_before_generation_and_exports_the_same_run(monkeypa
     review = {key: replay.json()[key] for key in ("draft", "transcript")}
     review.update(review={"verified_by": "dr_mock"}, accepted=["working_diagnosis", "pain_vas"])
     run = client.post(f"{PREFIX}/suggestions", json=review).json()
-    item, = [i for s in run["sections"] for i in s["items"]]
+    items = {item["target"]: item for section in run["sections"] for item in section["items"]}
+    item = items["follow_up"]
+    diagnosis = items["plan_diagnosis"]
     assert item["citation"]["chunk_id"] == "nhs-sciatica:follow-up"
+    assert diagnosis["citation"]["document_id"] == "reviewed-record"
+    assert diagnosis["text"] == "Đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
     assert run["trace"]["metrics"]["accepted_count"] == 1
     assert len(run["trace"]["metrics"]["rejected"]) == 3
+    assert run["trace"]["target_outcomes"] == {
+        "treatment_goals": "omitted", "plan_methods": "omitted", "follow_up": "accepted",
+        "special_care": "rejected", "health_education": "omitted",
+    }
     plan = {key: run[key] for key in ("run_id", "revision")}
-    plan["decisions"] = [{"suggestion_id": item["id"], "action": "accept"}]
+    plan["decisions"] = [{"suggestion_id": accepted["id"], "action": "accept"} for accepted in (item, diagnosis)]
     exported = client.post(f"{PREFIX}/exports", json={**review, "plan": plan})
     assert exported.status_code == 200
-    assert exported.json()["form"]["outpatient"]["fields"]["follow_up"][0]["value"] == item["text"]
+    exported_fields = exported.json()["form"]["outpatient"]["fields"]
+    assert exported_fields["follow_up"][0]["value"] == item["text"]
+    assert exported_fields["plan_diagnosis"][0]["value"] == diagnosis["text"]
     changed = {**review, "accepted": ["working_diagnosis"]}
     assert client.post(f"{PREFIX}/exports", json={**changed, "plan": plan}).status_code == 422
     original_review = {**review, "draft": review["draft"] | {"case_id": original["case_id"]}}
     original_run = client.post(f"{PREFIX}/suggestions", json=original_review).json()
     assert any(i["citation"]["document_id"] == "vm21-demo" for s in original_run["sections"] for i in s["items"])
     assert len(calls) == 1
+
+
+def test_rag_grouped_finds_english_source_from_vietnamese_diagnosis(monkeypatch):
+    scope = {"version": "1", "document_id": "english", "category": "treatment_indications"}
+    follow_up = Passage(**scope, chunk_id="follow-up", title="Sciatica · When to seek help",
+                        text="For sciatica, see a GP if your symptoms get worse or affect daily activities.")
+    cervical = Passage(**scope, chunk_id="cervical", title="Cervical radiculopathy",
+                       text="Reassessment following cervical radiculopathy.")
+    monkeypatch.setattr(PassageStore, "candidates", lambda *_args, **_kwargs: [follow_up, cervical])
+    store = PassageStore()
+    query = "Đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
+    assert [row.chunk_id for _, row in store.group_sources(query, baseline=False)[1]["follow_up"]] == ["follow-up"]
+    assert not store.group_sources(query, baseline=True)[1]["follow_up"]
+
+
+def test_rag_supported_targets_and_no_source_are_reported(monkeypatch):
+    goals = {
+        "treatment_goals": ("treatment_goals", "nice-ng59:functional-goals"),
+        "plan_methods": ("non_pharmacological", "nhs-sciatica:activity"),
+        "follow_up": ("follow_up", "nhs-sciatica:follow-up"),
+        "special_care": ("follow_up", "nhs-sciatica:urgent-changes"),
+        "health_education": ("patient_instructions", "nhs-sciatica:urgent-changes"),
+    }
+
+    def complete(_self, _system, payload, _schema):
+        data = json.loads(payload)
+        items = []
+        for target, (section, chunk_id) in goals.items():
+            assert chunk_id in data["sources_by_section"][section]
+            items.append({"section": section, "target": target, "chunk_id": chunk_id,
+                          "text": f"Nội dung mô phỏng {target}", "rationale": "Dữ kiện đã duyệt",
+                          "field_ids": ["working_diagnosis"], "source_quote": data["passages"][chunk_id]})
+        return json.dumps({"items": items})
+
+    monkeypatch.setattr(OpenAICompatibleChat, "complete_json", complete)
+    chat = OpenAICompatibleChat("https://api.example.test/v1", "test-model", "test-key", allow_cloud=True)
+    fields = {"working_diagnosis": [{"id": "working_diagnosis", "value": "Đau rễ L5 trái do thoát vị đĩa đệm L4-L5",
+                                    "status": "present"}]}
+    rag = TreatmentRag(PassageStore(), chat)
+    trace = {}
+    rag.sections(fields, trace)
+    assert trace["metrics"]["accepted_count"] == trace["metrics"]["target_count"] == 5
+    assert trace["metrics"]["source_target_count"] == 5
+    assert set(trace["target_outcomes"].values()) == {"accepted"}
+    monkeypatch.setattr(PassageStore, "candidates", lambda *_args, **_kwargs: [])
+    trace = {}
+    sections = rag.sections(fields, trace)
+    assert trace["metrics"]["source_target_count"] == 0
+    assert set(trace["target_outcomes"].values()) == {"no_source"}
+    assert "llm_input" not in trace
+    assert [item["target"] for section in sections for item in section["items"]] == ["plan_diagnosis"]
+    trace = {}
+    sections = rag.sections({"plan_diagnosis": fields["working_diagnosis"]}, trace)
+    assert set(trace["target_outcomes"].values()) == {"missing_data"}
+    assert sections[0]["status"] == "recorded" and not sections[0]["items"]
 
 
 def test_reviewed_visit_to_plan_and_export(tmp_path):

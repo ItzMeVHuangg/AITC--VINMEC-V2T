@@ -17,7 +17,8 @@ def test_import_requires_remote_token_and_stores_vectors_once(monkeypatch):
     api = TestClient(create_app(build_service(settings), settings))
     body = {"url": "https://public.example.test/a", "category": "rehabilitation_follow_up"}
     monkeypatch.setattr(knowledge_import, "fetch_public", lambda url: (
-        url, "text/html", b"<title>Reference</title><nav><svg><title>Logo</title></svg> Menu</nav><p>Document text.</p>",
+        url, "text/html", b"<title>Reference</title><nav><svg><title>Logo</title></svg> Menu</nav>"
+        b"<h2>Follow-up</h2><p>Document text.</p>",
     ))
     assert api.post("/v2t/v2/knowledge/import", json=body).status_code == 403
 
@@ -58,10 +59,25 @@ def test_import_requires_remote_token_and_stores_vectors_once(monkeypatch):
     chunk_url, (chunk,) = created[1]
     assert doc_url.endswith("/kb_staging_documents") and chunk_url.endswith("/kb_staging_chunks")
     assert chunk["document_id"] == doc["document_id"]
+    assert chunk["section"] == "Reference › Follow-up"
     assert chunk["category"] == "rehabilitation_follow_up" and len(json.loads(chunk["embedding"])) == 1024
     repeated = api.post("/v2t/v2/knowledge/import", json=body, headers=headers)
     assert repeated.status_code == 200 and repeated.json()["reused"]
     assert len(created) == 2 and len(vector_calls) == 1
+
+
+def test_html_import_keeps_each_passage_under_its_own_heading():
+    title, chunks = knowledge_import.extract_document(
+        "https://public.example.test/guide", "text/html",
+        b"<title>Reference</title><h1>Sciatica</h1><h2>Exercise</h2><p>Activity text.</p>"
+        b"<h2>When to seek help</h2><p>Follow-up text.</p><h2>Other</h2><p>General text.</p>",
+    )
+    assert title == "Reference"
+    assert [chunk.text for chunk in chunks] == ["Activity text.", "Follow-up text.", "General text."]
+    assert [knowledge_import.passage_category(chunk.heading, "other") for chunk in chunks] == [
+        "treatment_indications", "rehabilitation_follow_up", "other",
+    ]
+    assert chunks[1].heading == "Sciatica › When to seek help"
 
 
 def test_import_excludes_non_public_addresses():

@@ -10,6 +10,7 @@ const groups: Record<string, string> = {
 const targets: Record<string, string> = {
   treatment_goals: "Mục tiêu", plan_methods: "Phương pháp chăm sóc",
   follow_up: "Lời dặn và theo dõi", special_care: "Theo dõi đặc biệt", health_education: "Hướng dẫn người bệnh",
+  plan_diagnosis: "Chẩn đoán đã xác nhận",
 };
 const categories = {
   other: "Tổng hợp",
@@ -29,6 +30,28 @@ const reasons: Record<string, string> = {
   unverified_source_quote: "Câu trích không khớp đoạn nguồn",
   invalid_text: "Nội dung không hợp lệ",
 };
+
+const targetMessages = {
+  accepted: "Có gợi ý qua kiểm tra kỹ thuật",
+  missing_data: "Thiếu dữ kiện đã duyệt để tìm nguồn",
+  no_source: "Chưa truy xuất được đoạn nguồn phù hợp",
+  omitted: "Mô hình bỏ qua ô này",
+  rejected: "Gợi ý bị loại khi kiểm tra",
+  unavailable: "Chưa chạy được bước tạo gợi ý",
+};
+
+export function RagTargetStatuses({ trace, names }: { trace: RagTrace; names: readonly string[] }) {
+  const rows = names.flatMap((name) => {
+    const outcome = trace.target_outcomes?.[name];
+    if (!outcome || outcome === "accepted") return [];
+    const rejection = outcome === "rejected" ? trace.metrics?.rejected.find(({ target }) => target === name) : undefined;
+    return [{ name, message: targetMessages[outcome], reason: rejection && reasons[rejection.reason] }];
+  });
+  if (!rows.length) return null;
+  return <ul>{rows.map(({ name, message, reason }) => <li key={name}>
+    <b>{targets[name] ?? name}</b> · {message}{reason ? ` · ${reason}` : ""}
+  </li>)}</ul>;
+}
 
 function JsonView({ value }: { value: unknown }) {
   return <pre className="trace-json">{JSON.stringify(value, null, 2)}</pre>;
@@ -137,7 +160,7 @@ export function KnowledgePage() {
         <label>URL tài liệu · mỗi dòng một URL
           <textarea required rows={4} value={urls} onChange={(e) => setUrls(e.target.value)} spellCheck={false} />
         </label>
-        <label>Nhóm nội dung
+        <label>Nhóm mặc định khi đoạn không có tiêu đề phù hợp
           <select value={category} onChange={(e) => setCategory(e.target.value as keyof typeof categories)}>
             {Object.entries(categories).map(([value, name]) => <option value={value} key={value}>{name}</option>)}
           </select>
@@ -176,12 +199,16 @@ export function KnowledgePage() {
             const metrics = run.trace?.metrics;
             return <article key={name}>
               <h3>{name === "baseline" ? "Cách cũ · chung nguồn" : "Cách mới · theo nhóm"}</h3>
-              {metrics && <p>{metrics.accepted_count}/{metrics.target_count} ô có gợi ý · {metrics.document_count} tài liệu</p>}
+              {metrics && <p>{metrics.accepted_count}/{metrics.target_count} ô có gợi ý · {metrics.document_count} tài liệu
+                {metrics.source_target_count !== undefined && <> · {metrics.source_target_count}/{metrics.target_count} ô có đoạn được chọn</>}
+              </p>}
               {metrics && <ul>
                 {Object.entries(metrics.category_hits).map(([group, count]) => <li key={group}>
                   {groups[group]} · {count} đoạn đúng nhóm
                 </li>)}
               </ul>}
+              {run.trace?.target_outcomes && <RagTargetStatuses trace={run.trace}
+                names={Object.keys(run.trace.target_outcomes)} />}
               {run.sections.flatMap((section) => section.items).map((item) => <details key={item.target}>
                 <summary>{targets[item.target] ?? item.target}</summary>
                 <p>{item.text}</p>

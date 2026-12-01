@@ -4,7 +4,7 @@ import { CHECKLIST_GROUPS } from "../lib/format";
 import type { CellValue, Evidence, MedicationRow, OutpatientSlot, Suggestion } from "../types";
 import { BlankEntry, FieldEntry, ReviewActions } from "./FieldEntry";
 import { SheetHeader } from "./FormSheet";
-import { RagTraceDetails } from "./Knowledge";
+import { RagTargetStatuses, RagTraceDetails } from "./Knowledge";
 
 const sectionNames: Record<string, string> = {
   working_diagnosis: "Chẩn đoán làm việc",
@@ -246,13 +246,14 @@ function CellInput({ slot, value, setValue, id }: {
 function Plan() {
   const ctl = useVisit();
   const sections = ctl.plan?.sections ?? [];
+  const trace = ctl.plan?.trace;
   const firstReason = sections[0]?.reason;
   const sharedReason = firstReason && sections.every((section) =>
     section.status === "insufficient_data" && section.reason === firstReason && !section.items.length,
   ) ? firstReason : null;
   return <section className="plan-review" aria-label="Gợi ý điều trị">
     <h2>Gợi ý từ hồ sơ đã duyệt</h2>
-    {ctl.plan?.trace?.strategy && !ctl.stalePlan && <RagTraceDetails trace={ctl.plan.trace}
+    {trace?.strategy && !ctl.stalePlan && <RagTraceDetails trace={trace}
       extraction={{ draft: ctl.result?.draft, transcript: ctl.result?.transcript,
         candidates: ctl.outpatientDraft?.candidates }} />}
     {ctl.stalePlan && <p role="status">Hồ sơ đã đổi. Nhấn “Tiến hành đề xuất” để cập nhật gợi ý.</p>}
@@ -260,6 +261,7 @@ function Plan() {
     {!sharedReason && sections.map((section) => <div key={section.section} className="plan-section">
       <h3>{sectionNames[section.section]}</h3>
       {section.reason && <p>{section.reason}</p>}
+      {trace && !section.reason && !ctl.stalePlan && <RagTargetStatuses trace={trace} names={section.targets} />}
       {section.items.map((item) => <PlanItem key={item.id} item={item} />)}
     </div>)}
   </section>;
@@ -282,7 +284,9 @@ function PlanItem({ item }: { item: Suggestion }) {
     <p>{item.text}</p>
     <details><summary>Căn cứ</summary>
       <p>{item.rationale}</p><p>Hồ sơ: {sourceLabels.join(", ")}</p>
-      <p>{item.citation.title} · {item.citation.version}</p><blockquote>{item.citation.excerpt}</blockquote>
+      <p>{item.citation.source_url?.startsWith("https://")
+        ? <a href={item.citation.source_url} target="_blank" rel="noreferrer">{item.citation.title}</a>
+        : item.citation.title} · {item.citation.version}</p><blockquote>{item.citation.excerpt}</blockquote>
     </details>
     {decision && <p>{decision.action === "reject" ? "Đã bỏ" : decision.text ?? "Đã xác nhận"}</p>}
     {edit ? <form onSubmit={(e) => {
