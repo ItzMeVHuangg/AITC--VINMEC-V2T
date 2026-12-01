@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-VERSION = "2026-11-27"
+VERSION = "2026-12-01"
 
 
 class Slot(NamedTuple):
@@ -118,6 +118,7 @@ FORMS = {
         ("Kế hoạch", (
             Slot("plan_diagnosis", "Chẩn đoán"),
             Slot("plan_methods", "Phương pháp điều trị và kế hoạch chăm sóc chính"),
+            Slot("planned_procedures", "Kế hoạch can thiệp"),
             Slot("planned_investigations", "Kế hoạch xét nghiệm, thăm dò chính"),
             Slot("special_care", "Yêu cầu đặc biệt về chăm sóc và theo dõi"),
             Slot("care_level", "Phân cấp chăm sóc", manual=True),
@@ -139,7 +140,7 @@ PLAN_TARGETS = {
     "treatment_goals": ("treatment_goals",),
     "non_pharmacological": ("plan_methods", "treatment_direction"),
     "medication": ("plan_methods", "treatment_direction"),
-    "procedure_indication": ("plan_methods", "treatment_direction"),
+    "procedure_indication": ("plan_methods", "treatment_direction", "planned_procedures"),
     "investigations": ("planned_investigations",),
     "follow_up": ("special_care", "follow_up"),
     "patient_instructions": ("health_education", "follow_up"),

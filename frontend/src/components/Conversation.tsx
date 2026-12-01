@@ -48,11 +48,14 @@ function TurnRow({ turn, quotes, captured }: { turn: Turn; quotes: string[]; cap
         </p>
         {captured.length > 0 && (
           <div className="captured" aria-label="Đã ghi vào phiếu">
-            {captured.map((c) => (
-              <button
+            {captured.map((c) => {
+              const target = ctl.mode === "done" ? ctl.outpatientReviewTarget(c.key) : null;
+              const action = target ? (target in ctl.cellValues ? "edit" : ctl.cellReviews.get(target))
+                : ctl.decisions.get(c.key)?.action;
+              return <button
                 key={c.key}
                 type="button"
-                className={`cap ${ctl.selected === c.key ? "on" : ""} ${ctl.decisions.get(c.key)?.action ?? ""}`}
+                className={`cap ${ctl.selected === (target ? `outpatient:${target}` : c.key) ? "on" : ""} ${action ?? ""}`}
                 title={c.label}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -60,8 +63,8 @@ function TurnRow({ turn, quotes, captured }: { turn: Turn; quotes: string[]; cap
                 }}
               >
                 {c.label.split(" (")[0]}
-              </button>
-            ))}
+              </button>;
+            })}
           </div>
         )}
       </div>
@@ -73,7 +76,9 @@ export function Conversation() {
   const ctl = useVisit();
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true); // follow new turns while the doctor is at the bottom
-  const sel = ctl.selected ? ctl.fields.get(ctl.selected) : undefined;
+  const selected = ctl.selected;
+  const evidence = ctl.evidenceFor(selected);
+  const firstSource = evidence[0]?.segment_id;
   const spoken = ctl.turns.filter((t) => !t.pending).length;
   const byTurn = useMemo(() => entriesByTurn(ctl.fields), [ctl.fields]);
 
@@ -83,10 +88,9 @@ export function Conversation() {
   }, [ctl.turns, byTurn]);
 
   useLayoutEffect(() => {
-    if (!sel) return;
-    const first = sel.f.evidence[0]?.segment_id;
-    scroller.current?.querySelector(`[data-id="${first}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
+    if (!firstSource) return;
+    scroller.current?.querySelector(`[data-id="${CSS.escape(firstSource)}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [firstSource]);
 
   const idle = ctl.turns.length === 0 && ctl.mode === "idle";
   return (
@@ -111,7 +115,7 @@ export function Conversation() {
               <TurnRow
                 key={t.id}
                 turn={t}
-                quotes={sel ? sel.f.evidence.filter((e) => e.segment_id === t.id).map((e) => e.quote) : []}
+                quotes={evidence.filter((e) => e.segment_id === t.id).map((e) => e.quote)}
                 captured={(byTurn.get(t.id) ?? []).map((key) => ({ key, label: ctl.catalog[ctl.fields.get(key)!.f.name]?.label_vi ?? key }))}
               />
             ))}

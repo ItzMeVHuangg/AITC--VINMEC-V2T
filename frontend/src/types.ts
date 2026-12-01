@@ -164,7 +164,8 @@ export interface Suggestion {
   target: string;
   text: string;
   rationale: string;
-  citation: { title: string; excerpt: string; document_id: string; chunk_id: string; version: string; status: string };
+  citation: { title: string; excerpt: string; document_id: string; chunk_id: string; version: string; status: string;
+    source_url?: string | null };
   field_ids: string[];
   demo: boolean;
 }
@@ -173,6 +174,54 @@ export interface SuggestionRun {
   revision: string;
   run_id: string;
   sections: { section: string; targets: string[]; status: string; reason: string | null; items: Suggestion[] }[];
+  trace?: RagTrace;
+}
+
+export type RagTargetOutcome = "accepted" | "missing_data" | "no_source" | "omitted" | "rejected" | "unavailable";
+
+export interface RagTrace {
+  strategy?: "baseline" | "grouped";
+  method?: "full_text";
+  store?: "supabase" | "local";
+  model?: string | null;
+  error?: string;
+  target_outcomes?: Record<string, RagTargetOutcome>;
+  retrieval?: {
+    terms: string[];
+    candidate_count: number;
+    ms: number;
+    groups: Record<string, { chunk_id: string; score: number }[]>;
+    passages: Record<string, { title: string; category: string; document_id: string; version: string }>;
+  };
+  llm_input?: { passages: Record<string, string>; fields: Record<string, unknown> };
+  llm_output?: string;
+  llm_ms?: number;
+  metrics?: {
+    document_count: number;
+    target_count: number;
+    source_target_count?: number;
+    accepted_count: number;
+    model_item_count: number;
+    rejected: { target: string; reason: string }[];
+    category_hits: Record<string, number>;
+  };
+}
+
+export interface KnowledgeEvaluation {
+  case_id: string;
+  extraction: unknown;
+  runs: Record<"baseline" | "grouped", Pick<SuggestionRun, "sections" | "trace">>;
+}
+
+export interface KnowledgeImportResult {
+  url: string;
+  title: string;
+  document_id: string;
+  chunks: number;
+  embedding_model: string;
+  dimensions: number;
+  reused: boolean;
+  preview: string;
 }
 
 export interface SuggestionDecision {

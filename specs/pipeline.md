@@ -116,17 +116,13 @@ a `segment_id` + timestamps → used as `evidence` and to replay the exact segme
   name the entries written from it (`entriesByTurn`); a chip turns green / struck through with the review decision and
   clicking it scrolls the sheet to that entry and focuses it.
 - Right: the **whole printed outpatient form** (53 fields in 7 sections, single column, blank lines and Có / Không /
-  Chưa khám boxes) shown from the start, so filling never shifts the layout. A sticky section index above the sheet
-  (short names, count of written fields that flashes when it grows) jumps to a section. New or changed entries are
+  Chưa khám boxes) shown from the start, so filling never shifts the layout. New or changed entries are
   written in blue "draft ink" (typed in, boxes ticked, a fading highlighter wash); the sheet follows the newest entry on
   wide screens unless the doctor scrolled in the last 8 s. "Chỉ hiện mục đã ghi" hides empty fields.
 - Clicking an entry highlights its source quote in the conversation and replays the audio segment when there is one.
-  Each entry: accept (turns black with a check) / edit (doctor's value, "BS sửa") / reject (struck through);
-  **no "accept all"** (invariant 1); undecided entries stay `unverified`. If later speech changes an entry already
-  decided, the decision is dropped and the entry is flagged for review again.
-- After the visit the console becomes a review guide: "Còn N trên M mục chưa duyệt" + "Duyệt mục tiếp theo"
-  (`nextUndecided`, form order, wraps). Keyboard on a focused entry: **A** accept → next, **X** reject → next, **S** edit,
-  **N** next (hint hidden on touch screens).
+  The live sheet is read-only. After the visit, [outpatient review](outpatient_workflow.md) uses the same printed layout without the section index.
+  Each entry supports accept, edit and reject. A clinician can also explicitly accept all pending drafts. Undecided entries stay unverified.
+- Keyboard on a focused entry supports A to accept, X to reject, S to edit, and N to move to the next item.
 - Bottom bar: one status line (`role="status"`: listening / writing "Vừa ghi: …" / done), "Đã duyệt x/y mục" with a
   meter (hidden below 560 px), export (enabled once the visit has ended). The header clock compares the visit with the
   8.5-min EForm baseline. Below 900 px the case-id / doctor fields wrap onto their own row. Review counts and timing only

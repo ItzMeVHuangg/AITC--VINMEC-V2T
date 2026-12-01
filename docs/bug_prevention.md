@@ -13,6 +13,9 @@
 
 | ID | Date | Description | Cause | Prevention |
 |---|---|---|---|---|
+| B-010 | 2026-12-01 | RAG rendered the same empty message for unsupported fields and absent suggestions | The response grouped every plan field without an outcome for each RAG target | Emit target outcomes, show unsupported sections explicitly and test returned, omitted, rejected and no-source targets |
+| B-009 | 2026-11-27 | The same recorded finding could need review in the live sheet and again in an outpatient tab | Two surfaces used separate review controls for overlapping drafts | Mount one review workspace after the visit and synchronize decisions only when evidence and values match |
+| B-008 | 2026-11-27 | The L4–L5 demo showed eight identical empty sections | A generic response obscured which reviewed values were missing | Match missing fields against the same requirements as proposals and render a shared message once |
 | B-007 | 2026-11-27 | Second medication cut off at a semicolon in the text endpoint | text input splits sentences into segments | use a labeled line per medication and aggregate grounded rows across segments |
 | B-001 | 2026-11-19 | Finding value cut at the next trigger ("tê bì hai chân" → empty value) | value ran to the next trigger instead of the end of the clause | value = end of clause; cue scope handled separately |
 | B-002 | 2026-11-19 | "50 year old" detected as symptom duration | duration regex did not exclude "old" | lookahead `(?![ -]old)` + test |

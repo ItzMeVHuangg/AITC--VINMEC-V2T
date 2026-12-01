@@ -35,30 +35,17 @@
   --r-control: 6px;
 }
 
-.outpatient {
-  margin: 20px auto;
-  padding: clamp(12px, 3vw, 24px);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  scroll-margin-top: 64px;
-}
-.visit-summary > summary { color: var(--print); font-weight: 700; cursor: pointer; }
-.summary-items { margin-block: 10px; padding-inline-start: 24px; }
-.summary-items > li { margin-block: 7px; }
+.treatment-sheet { max-width: 860px; margin: 20px auto 0; }
 .outpatient-sources { list-style: none; padding: 0; margin: 3px 0; }
 .source-quote {
   text-align: left; color: var(--muted); background: none; border: 0;
   text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; font-size: 0.85rem;
 }
-.outpatient-nav, .review-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.outpatient-nav { margin-block: 16px; }
-.outpatient-nav [aria-pressed="true"] { color: white; background: var(--print); }
-.outpatient-group { min-width: 0; border: 1px solid var(--print-soft); border-radius: 8px; margin-block: 12px; padding: 12px; }
-.outpatient-group legend { color: var(--print); font-weight: 650; padding-inline: 4px; }
-.outpatient-cell { padding-block: 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.outpatient-cell:last-child { border-bottom: 0; }
-.outpatient-cell > label { display: block; font-weight: 600; margin-bottom: 4px; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.review-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; min-width: 0; }
+.review-line-content { min-width: 0; overflow-wrap: anywhere; }
+.review-line .acts { flex-wrap: nowrap; }
+.outpatient-cell { overflow-wrap: anywhere; }
 .outpatient-cell p, .plan-item p, .plan-section p { margin-block: 6px; }
 .outpatient-cell small, .cell-note, .plan-item small { color: var(--muted); }
 .cell-draft { color: var(--ink); }
@@ -74,6 +61,27 @@
 .plan-section h3 { font-size: 1rem; margin-block: 4px; }
 .plan-item { background: var(--paper); padding: 10px; margin-block: 8px; border-radius: 6px; }
 .plan-item blockquote { margin-inline: 0; padding-inline-start: 10px; border-inline-start: 3px solid var(--print-soft); }
+.knowledge-link { color: var(--print); text-underline-offset: 3px; white-space: nowrap; }
+.knowledge-page { max-width: 1080px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); }
+.knowledge-header h1 { margin-block: 8px 18px; }
+.knowledge-panel { padding: clamp(16px, 3vw, 26px); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 10px; margin-block: 16px; }
+.knowledge-panel h2 { margin-block: 0 8px; color: var(--print); font-size: 1.25rem; }
+.knowledge-form { display: grid; gap: 12px; justify-items: start; }
+.knowledge-form label { display: grid; gap: 4px; width: min(100%, 620px); }
+.knowledge-form textarea, .knowledge-form select, .knowledge-form input { padding: 8px; border: 1px solid var(--line);
+  border-radius: var(--r-control); background: var(--paper); width: 100%; }
+.knowledge-results { padding-inline-start: 20px; overflow-wrap: anywhere; }
+.knowledge-comparison { margin-top: 16px; }
+.knowledge-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.knowledge-columns article, .rag-trace { min-width: 0; padding: 12px; background: var(--print-wash);
+  border: 1px solid var(--print-soft); border-radius: 6px; margin-block: 8px; }
+.knowledge-columns h3 { margin-block: 0 8px; }
+.rag-trace details, .knowledge-columns details { margin-block: 8px; }
+.rag-trace summary, .knowledge-page summary { cursor: pointer; font-weight: 600; }
+.trace-id { overflow-wrap: anywhere; font-size: 0.85rem; color: var(--muted); }
+.trace-json { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--paper);
+  max-height: 460px; overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 5px; }
 
 * {
   box-sizing: border-box;
@@ -191,13 +199,18 @@ button:disabled {
   margin-right: auto;
 }
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.brand-name {
+  white-space: nowrap;
+}
+.brand-version {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
 }
 .bar-fields {
   display: flex;
@@ -1403,7 +1416,7 @@ kbd {
   .dock-progress {
     display: none;
   }
-  .brand span {
+  .brand-name {
     display: none;
   }
 }

@@ -14,7 +14,7 @@ export function ExportCard() {
 
   if (!exported) return null;
   const { response, elapsed } = exported;
-  const s = response.stats;
+  const s = ctl.reviewProgress;
   const json = JSON.stringify(response.form, null, 2);
   const faster = elapsed < BASELINE_S;
 
@@ -34,7 +34,7 @@ export function ExportCard() {
         Thời gian ca <b className={faster ? "good" : "bad"}>{fmtClock(elapsed)}</b>, {faster ? "nhanh hơn" : "chậm hơn"} nhập EForm{" "}
         {fmtClock(Math.abs(BASELINE_S - elapsed))}.
       </p>
-      {s && (
+      {s.total > 0 && (
         <ul className="tallies">
           <li>
             <b>{s.accepted}</b>
@@ -50,7 +50,7 @@ export function ExportCard() {
           </li>
           <li className={s.undecided ? "undecided" : ""}>
             <b>{s.undecided}</b>
-            <span>chưa duyệt, gửi ở trạng thái chưa xác nhận</span>
+            <span>chưa duyệt</span>
           </li>
         </ul>
       )}

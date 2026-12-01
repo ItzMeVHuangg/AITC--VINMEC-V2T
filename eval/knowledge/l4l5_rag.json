@@ -1,0 +1,45 @@
+[
+  {
+    "chunk_id": "nice-ng59:functional-goals",
+    "document_id": "nice-ng59",
+    "version": "2020-12-11",
+    "title": "NICE NG59 §1.2.15 · Mục tiêu chức năng (tóm lược mô phỏng)",
+    "category": "rehabilitation_follow_up",
+    "source_url": "https://www.nice.org.uk/guidance/ng59/chapter/recommendations#return-to-work-programmes",
+    "text": "Với đau lưng có hoặc không kèm đau thần kinh tọa, mục tiêu chăm sóc về chức năng là hỗ trợ người bệnh trở lại công việc hoặc các hoạt động sinh hoạt thường ngày."
+  },
+  {
+    "chunk_id": "nhs-sciatica:activity",
+    "document_id": "nhs-sciatica",
+    "version": "2024-12-03",
+    "title": "NHS Sciatica · Vận động",
+    "category": "treatment_indications",
+    "source_url": "https://www.nhs.uk/conditions/sciatica/#how-you-can-ease-sciatica-pain-yourself",
+    "text": "Với đau thần kinh tọa, đau có thể lan từ thắt lưng xuống chân. Phần tự chăm sóc mô tả việc tiếp tục sinh hoạt trong khả năng, bắt đầu vận động nhẹ và tránh ngồi hoặc nằm kéo dài."
+  },
+  {
+    "chunk_id": "nhs-sciatica:follow-up",
+    "document_id": "nhs-sciatica",
+    "version": "2024-12-03",
+    "title": "NHS Sciatica · Khi cần khám lại",
+    "category": "rehabilitation_follow_up",
+    "source_url": "https://www.nhs.uk/conditions/sciatica/",
+    "text": "Với đau thần kinh tọa hoặc đau lan xuống chân, NHS khuyên liên hệ cơ sở chăm sóc ban đầu nếu triệu chứng trở nặng, cản trở sinh hoạt hoặc không cải thiện sau vài tuần tự chăm sóc."
+  },
+  {
+    "chunk_id": "nhs-sciatica:urgent-changes",
+    "document_id": "nhs-sciatica",
+    "version": "2024-12-03",
+    "title": "NHS Sciatica · Dấu hiệu cần đánh giá khẩn",
+    "category": "rehabilitation_follow_up",
+    "source_url": "https://www.nhs.uk/conditions/sciatica/",
+    "text": "Với người đang có đau thần kinh tọa, các dấu hiệu cần cấp cứu gồm đau thần kinh tọa hai bên, yếu hoặc tê cả hai chân mức nặng hoặc tiến triển, tê quanh sinh dục hoặc hậu môn, hoặc rối loạn mới về tiểu tiện hay đại tiện như bí tiểu hoặc mất kiểm soát."
+  },
+  {
+    "chunk_id": "fixture:contact-details",
+    "document_id": "vm21-workflow-fixture",
+    "version": "1",
+    "title": "Thông tin liên hệ hành chính (mô phỏng)",
+    "text": "Mẫu hành chính gồm tên, địa chỉ, số điện thoại và thông tin bảo hiểm."
+  }
+]

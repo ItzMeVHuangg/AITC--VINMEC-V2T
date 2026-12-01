@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
-import type { Decision, FieldDraft } from "../types";
+import { describe, expect, it, vi } from "vitest";
+import { api } from "../api";
+import type { Decision, FieldDraft, OutpatientSlot } from "../types";
 import { carryDecisions, diffFields, entriesByTurn, keyFields, nextUndecided, reviewPayload } from "./fields";
 import { fmtClock, valueText } from "./format";
 import { parseConversation } from "./paste";
+import { VisitController } from "./visit";
 
 const f = (name: string, status: FieldDraft["status"], value: FieldDraft["value"] = null): FieldDraft => ({
   name,
@@ -68,20 +70,16 @@ describe("reviewPayload", () => {
 });
 
 describe("nextUndecided / entriesByTurn (review navigation)", () => {
-  const fields = keyFields([f("chief_complaint", "present", "a"), f("pain_vas", "present", 6), f("fever", "negative")]);
-
   it("walks undecided entries in form order and wraps around", () => {
-    const decisions = new Map<string, Decision>([["pain_vas#1", { action: "accept" }]]);
-    expect(nextUndecided(fields, decisions, null)).toBe("chief_complaint#1");
-    expect(nextUndecided(fields, decisions, "chief_complaint#1")).toBe("fever#1");
-    expect(nextUndecided(fields, decisions, "fever#1")).toBe("chief_complaint#1");
+    const queue = [{ key: "chief_complaint#1" }, { key: "outpatient:pain_vas", action: "accept" as const }, { key: "fever#1" }];
+    expect(nextUndecided(queue, null)).toBe("chief_complaint#1");
+    expect(nextUndecided(queue, "chief_complaint#1")).toBe("fever#1");
+    expect(nextUndecided(queue, "fever#1")).toBe("chief_complaint#1");
   });
 
-  it("counts an open editor as undecided and returns null when all are decided", () => {
-    const all = new Map<string, Decision>([...fields.keys()].map((k) => [k, { action: "accept" } as Decision]));
-    expect(nextUndecided(fields, all, null)).toBeNull();
-    all.set("fever#1", { action: "edit", editing: true });
-    expect(nextUndecided(fields, all, null)).toBe("fever#1");
+  it("returns null once all entries have decisions", () => {
+    expect(nextUndecided([{ key: "fever#1", action: "accept" }], null)).toBeNull();
+    expect(nextUndecided([{ key: "fever#1" }], null)).toBe("fever#1");
   });
 
   it("maps each quoted turn to the entries written from it", () => {
@@ -91,6 +89,69 @@ describe("nextUndecided / entriesByTurn (review navigation)", () => {
     ]);
     expect(Object.fromEntries(entriesByTurn(two))).toEqual({ t2: ["numbness#1", "fever#1"], t1: ["fever#1"] });
   });
+});
+
+it("reviews shared fields once, keeps separate MRI findings, and sends equivalent decisions to both contracts", async () => {
+  const ctl = new VisitController();
+  ctl.mode = "done";
+  ctl.verifiedBy = "Bác sĩ kiểm thử";
+  const slot = (name: string): OutpatientSlot => ({ name, label: name, kind: "text", options: [], when: null, manual: false });
+  ctl.outpatientCatalog = { version: "test", medication_columns: {}, forms: [
+    { id: "examination", label: "Exam", groups: [{ label: "Exam", fields: [slot("working_diagnosis"),
+      slot("allergy_status"), slot("completed_investigations")] }] },
+    { id: "assessment", label: "Assessment", groups: [{ label: "Assessment", fields: [slot("pain_vas"), slot("allergy_status")] }] },
+  ] };
+  const fields = [f("pain_vas", "present", 6), f("mri_report_text", "present", "thoát vị L4-L5"),
+    f("mri_report_text", "present", "hẹp ống sống L3-L4"), f("working_diagnosis", "present", "Diễn giải cũ"),
+    f("allergies", "present", "Không")];
+  const spec = (name: string, group: string) => ({ name, group, kind: "text" as const, label_vi: name,
+    min_value: null, max_value: null, multiple: false });
+  ctl.catalog = {
+    pain_vas: spec("pain_vas", "symptoms"), working_diagnosis: spec("working_diagnosis", "assessment"),
+    mri_report_text: spec("mri_report_text", "paraclinical"), allergies: spec("allergies", "history"),
+  };
+  ctl.fields = keyFields(fields);
+  ctl.result = { case_id: "MOCK_TEST", dictation_id: "d", asr_model: "test", warnings: [],
+    transcript: { dictation_id: "d", asr_model: "test", segments: [] },
+    draft: { case_id: "MOCK_TEST", dictation_id: "d", fields } };
+  const candidate = (name: string, value: string | number) => [name, { name, value, evidence: fields[0].evidence }] as const;
+  ctl.outpatientDraft = { summary: [], spoken: [], candidates: Object.fromEntries([
+    candidate("pain_vas", 6), candidate("working_diagnosis", "Chẩn đoán đã đọc"), candidate("allergy_status", "Không"),
+    candidate("completed_investigations", "MRI có thoát vị L4-L5"),
+  ]) };
+
+  expect(ctl.reviewForms[1].groups[0].fields.map(({ name }) => name)).toEqual(["pain_vas"]);
+  expect(ctl.reviewQueue.map(({ key }) => key)).toEqual([
+    "outpatient:pain_vas", "outpatient:allergy_status", "mri_report_text#2",
+    "outpatient:completed_investigations", "outpatient:working_diagnosis",
+  ]);
+  ctl.reveal("mri_report_text#1");
+  expect(ctl.selected).toBe("outpatient:completed_investigations");
+  ctl.reviewCell("completed_investigations", "accept");
+  ctl.reviewCell("pain_vas", "accept");
+  ctl.reviewCell("working_diagnosis", "accept");
+  ctl.reviewCell("allergy_status", "accept");
+  expect(ctl.reviewProgress).toMatchObject({ total: 5, accepted: 4, undecided: 1 });
+  const suggestions = vi.spyOn(api, "suggestions").mockResolvedValue({ revision: "r", run_id: "r", sections: [] });
+  try {
+    await ctl.generatePlan();
+    const payload = suggestions.mock.calls[0][0];
+    expect(payload.accepted).toEqual(["completed_investigations", "pain_vas", "working_diagnosis", "allergy_status"]);
+    expect(payload.review.decisions).toEqual([
+      { index: 0, action: "accept" }, { index: 1, action: "accept" }, { index: 4, action: "accept" },
+    ]);
+  } finally {
+    suggestions.mockRestore();
+  }
+  ctl.reviewCell("allergy_status", "reject");
+  ctl.reviewCell("pain_vas", "clear", 5);
+  ctl.reviewCell("completed_investigations", "clear");
+  ctl.acceptAllDrafts();
+  expect(ctl.cellReviews.get("allergy_status")).toBe("reject");
+  expect(ctl.cellValues.pain_vas).toBe(5);
+  expect(ctl.cellReviews.get("completed_investigations")).toBe("accept");
+  expect(ctl.decisions.get("mri_report_text#2")).toEqual({ action: "accept" });
+  expect(ctl.reviewProgress.undecided).toBe(0);
 });
 
 describe("parseConversation", () => {

@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useVisit } from "../App";
-import type { CellValue, Evidence, MedicationRow, OutpatientSlot, Status, Suggestion } from "../types";
-import { FieldEntry } from "./FieldEntry";
+import { CHECKLIST_GROUPS } from "../lib/format";
+import type { CellValue, Evidence, MedicationRow, OutpatientSlot, Suggestion } from "../types";
+import { BlankEntry, FieldEntry, ReviewActions } from "./FieldEntry";
+import { SheetHeader } from "./FormSheet";
+import { RagTargetStatuses, RagTraceDetails } from "./Knowledge";
 
 const sectionNames: Record<string, string> = {
   working_diagnosis: "Chẩn đoán làm việc",
@@ -13,10 +16,6 @@ const sectionNames: Record<string, string> = {
   follow_up: "Theo dõi",
   patient_instructions: "Lời dặn và giáo dục sức khỏe",
 };
-const statusLabels: Record<Status, string> = {
-  positive: "Có", negative: "Không", present: "", not_assessed: "Chưa đánh giá", unknown: "Chưa có dữ liệu",
-};
-
 function display(value: CellValue | null) {
   if (!Array.isArray(value)) return value ?? "";
   return value.map((entry) => typeof entry === "string" ? entry : Object.values(entry).join(" · ")).join("; ");
@@ -37,64 +36,96 @@ function Sources({ evidence }: { evidence: Evidence[] }) {
 
 export function Outpatient() {
   const ctl = useVisit();
-  const [active, setActive] = useState("examination");
-  if (!ctl.outpatientCatalog || !ctl.result || ctl.live) return null;
-  const forms = ctl.outpatientCatalog.forms;
-  const selected = forms.find((form) => form.id === active) ?? forms[0];
+  const [onlyFilled, setOnlyFilled] = useState(false);
+  const sheet = useRef<HTMLElement>(null);
+  const planPanel = useRef<HTMLDivElement>(null);
   const candidates = ctl.outpatientDraft?.candidates ?? {};
-  const shown = (name: string) => {
-    if (ctl.cellReviews.get(name) === "reject") return undefined;
-    if (name in ctl.cellValues) return ctl.cellValues[name];
-    if (candidates[name]) return candidates[name].value;
-    const field = ctl.fields.get(name + "#1")?.f;
-    const decision = ctl.decisions.get(name + "#1");
-    if (decision?.action === "reject") return undefined;
-    const status = decision?.action === "edit" && !decision.editing ? decision.status : field?.status;
-    if (status === "positive" || status === "negative") return statusLabels[status];
-    if (name === "pain_present") {
-      const vas = ctl.cellValues.pain_vas ?? candidates.pain_vas?.value ?? ctl.fields.get("pain_vas#1")?.f.value;
-      if (typeof vas === "number" && vas > 0) return "Có";
-    }
-    return (decision?.action === "edit" && !decision.editing ? decision.value : field?.value) ?? undefined;
-  };
+  const proposals = ctl.reviewedProposals;
+  const loading = ctl.inflight || (ctl.outpatientBusy && !ctl.outpatientDraft);
+  const revealSeq = ctl.revealSeq;
+  const reviewKey = ctl.selected;
+  const plan = ctl.plan;
 
-  return <section className="outpatient form" id="outpatient" aria-label="Hồ sơ ngoại trú">
-    <details open className="visit-summary">
-      <summary>Tóm tắt hội thoại</summary>
-      {ctl.outpatientDraft?.summary.length ? <ul className="summary-items">
-        {ctl.outpatientDraft.summary.map((item, index) => <li key={item.name + index}>
-          <b>{item.label}</b> <span>{display(item.value) || statusLabels[item.status]}</span>
-          <Sources evidence={item.evidence} />
-        </li>)}
-      </ul> : <p>{ctl.outpatientBusy ? "Đang tổng hợp…" : "Chưa có dữ kiện để tóm tắt."}</p>}
-      {!ctl.outpatientDraft && !ctl.outpatientBusy &&
-        <button type="button" className="btn btn-quiet" onClick={() => void ctl.loadOutpatient()}>Tải lại bản tóm tắt</button>}
-    </details>
+  useLayoutEffect(() => {
+    if (!reviewKey || !revealSeq || loading) return;
+    const key = CSS.escape(reviewKey);
+    const target = sheet.current?.querySelector<HTMLElement>(`[data-key="${key}"], [data-review-key="${key}"]`);
+    target?.scrollIntoView({ block: "center" });
+    target?.focus({ preventScroll: true });
+  }, [loading, revealSeq, reviewKey]);
 
-    <nav aria-label="Biểu mẫu ngoại trú" className="outpatient-nav">
-      {forms.map((form) => <button key={form.id} type="button" className="section-chip" aria-pressed={active === form.id}
-        onClick={() => setActive(form.id)}>{form.label}</button>)}
-    </nav>
-    {ctl.outpatientError && <p role="alert">{ctl.outpatientError}</p>}
-    {selected.id === "care_plan" && <Plan />}
-    {selected.groups.map((group) => <fieldset key={selected.id + group.label} className="outpatient-group">
-      <legend>{group.label}</legend>
-      {group.fields.filter((slot) => (!slot.when || (shown(slot.when[0]) === slot.when[1] &&
-          (slot.when[0] !== "analgesic_used" || shown("pain_present") === "Có"))) &&
-          (slot.name !== "home_medications" || shown("home_medication_status") !== "Không")).map((slot) => (
-        <Cell key={slot.name} slot={slot} candidate={candidates[slot.name]} />
-      ))}
-      {group.label.startsWith("Sàng lọc") && <p className="cell-note">
-        Người trên 6 tuổi cần bác sĩ xác nhận kết quả theo quy tắc của cơ sở.
-      </p>}
-    </fieldset>)}
-  </section>;
+  useLayoutEffect(() => {
+    if (plan) planPanel.current?.scrollIntoView({ block: "start" });
+  }, [plan]);
+
+  if (loading) return <p role="status">Đang hoàn tất hồ sơ…</p>;
+  if (!ctl.result) return <p>Chưa có dữ kiện để duyệt.</p>;
+
+  const groups = ctl.reviewSections.map((group) => {
+    const fields = group.fields.flatMap(({ name, slot }) => {
+      const spec = ctl.catalog[name];
+      const original = [...ctl.fields].filter(([, entry]) => entry.f.name === name && entry.f.status !== "unknown");
+      const entries = original.filter(([key]) => !ctl.outpatientReviewTarget(key));
+      if (!slot && (!spec || (original.length && !entries.length))) return [];
+      const items = proposals.filter((item) => item.target === name);
+      const filled = (!slot || ctl.isRelevant(slot)) && Boolean(entries.length || ctl.hasOutpatientDraft(name) || items.length);
+      return [{ name, slot, spec, entries, items, filled }];
+    });
+    return { ...group, fields, filled: fields.filter((field) => field.filled).length };
+  }).filter((group) => group.fields.length && (!onlyFilled || group.filled));
+  const draftCount = ctl.reviewProgress.undecided;
+  const locked = ctl.outpatientBusy || ctl.reviewEditing;
+
+  return <>
+    <article className={`sheet ${onlyFilled ? "only-filled" : ""}`} id="outpatient" aria-labelledby="outpatient-title" ref={sheet}>
+      <SheetHeader caseId={ctl.caseId} />
+      <div className="sheet-tools">
+        <label className="only-filled-toggle"><input type="checkbox" checked={onlyFilled}
+          onChange={(e) => setOnlyFilled(e.target.checked)} /> Chỉ hiện mục đã ghi</label>
+        <div className="review-actions">
+          <button type="button" className="btn btn-quiet" disabled={locked || !draftCount}
+            onClick={() => ctl.acceptAllDrafts()}>Xác nhận tất cả</button>
+          <button type="button" className="btn btn-primary" disabled={locked || !ctl.hasApprovedRecord}
+            onClick={() => void ctl.generatePlan()}>Tiến hành đề xuất</button>
+        </div>
+        <p className="legend">Xác nhận tất cả áp dụng cho các mục đã ghi còn chờ duyệt.</p>
+      </div>
+      {ctl.outpatientError && <p role="alert">{ctl.outpatientError}</p>}
+      {!ctl.outpatientDraft && <button type="button" className="btn btn-quiet" onClick={() => void ctl.loadOutpatient()}>
+        Tải lại bản nháp
+      </button>}
+      {groups.map((group) => <section key={group.id} id={`grp-${group.id}`}
+        className={`group ${CHECKLIST_GROUPS.has(group.id) ? "checklist" : ""}`} aria-label={group.label}>
+        <div className="group-head"><h2>{group.label}</h2><span className="tally">{group.filled}/{group.fields.length}</span></div>
+        <div className="slots">
+          {group.fields.map(({ name, slot, spec, entries, items, filled }) => slot
+            ? <Cell key={name} slot={slot} candidate={candidates[name]} items={items} filled={filled} />
+            : <div className={`slot ${spec.kind} ${filled ? "" : "empty"}`} key={name}>
+              <span className="lbl">{spec.label_vi}</span>
+              <div className="entries">
+                {entries.length ? entries.map(([key, entry]) => <div key={key}>
+                  <FieldEntry entryKey={key} entry={entry} spec={spec} />
+                  <Sources evidence={entry.f.evidence} />
+                </div>) : <BlankEntry spec={spec} />}
+              </div>
+            </div>)}
+        </div>
+        {group.label.startsWith("Sàng lọc") && <p className="cell-note">
+          Người trên 6 tuổi cần bác sĩ xác nhận kết quả theo quy tắc của cơ sở.
+        </p>}
+      </section>)}
+    </article>
+    {plan && <div className="treatment-sheet" ref={planPanel}><Plan /></div>}
+  </>;
 }
 
-function Cell({ slot, candidate }: { slot: OutpatientSlot; candidate?: { value: CellValue; evidence: Evidence[] } }) {
+function Cell({ slot, candidate, items, filled }: {
+  slot: OutpatientSlot; candidate?: { value: CellValue; evidence: Evidence[] }; items: Suggestion[]; filled: boolean;
+}) {
   const ctl = useVisit();
-  const [edit, setEdit] = useState(false);
   const [value, setValue] = useState<CellValue>("");
+  const edit = ctl.editingCell === slot.name;
+  const relevant = ctl.isRelevant(slot);
   const previous = ctl.cellValues[slot.name];
   const decision = ctl.cellReviews.get(slot.name);
   const key = slot.name + "#1";
@@ -102,51 +133,75 @@ function Cell({ slot, candidate }: { slot: OutpatientSlot; candidate?: { value: 
   const legacySpec = ctl.catalog[slot.name];
   const priorValue = ctl.decisions.get(key)?.value ?? legacy?.f.value;
   const current = previous ?? candidate?.value;
-  const items = ctl.stalePlan ? [] : (ctl.plan?.sections.flatMap((s) => s.items) ?? []).filter(
-    (item) => item.target === slot.name && ["accept", "edit"].includes(ctl.planDecisions.get(item.id)?.action ?? ""),
-  );
   const id = "outpatient-" + slot.name;
+  const reviewKey = `outpatient:${slot.name}`;
+  const useLegacy = Boolean(legacy && legacy.f.status !== "unknown" && legacySpec && !ctl.hasOutpatientDraft(slot.name));
   const begin = () => {
+    if (ctl.reviewEditing) return;
     const fallback = slot.kind === "medications" ? [{ name: "" }] : slot.kind === "multi" ? [] : "";
     const status = ctl.decisions.get(key)?.status ?? legacy?.f.status;
     const fromLegacy = slot.kind === "choice" && (status === "positive" || status === "negative") ?
-      statusLabels[status] : priorValue;
+      (status === "positive" ? "Có" : "Không") : priorValue;
     setValue(current ?? fromLegacy ?? fallback);
-    setEdit(true);
+    ctl.setCellEditing(slot.name);
   };
   const save = () => {
     const prepared = slot.kind === "number" && value !== "" ? Number(value) : value;
     if (typeof prepared === "number" && !Number.isFinite(prepared)) return;
     const empty = prepared === "" || (Array.isArray(prepared) && !prepared.length);
     ctl.reviewCell(slot.name, empty ? "reject" : "clear", empty ? undefined : prepared);
-    setEdit(false);
+    ctl.setCellEditing(null);
   };
-  return <div className="outpatient-cell">
-    <label htmlFor={id}>{slot.label}</label>
-    {edit ? <form onSubmit={(e) => { e.preventDefault(); save(); }}>
+  return <div className={`slot outpatient-cell ${filled ? "" : "empty"}`} tabIndex={candidate && relevant ? 0 : undefined} data-review-key={reviewKey}
+    onKeyDown={candidate && relevant && !ctl.reviewEditing ? (e) => {
+      if (e.target !== e.currentTarget || e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "a" || key === "x") {
+        if (previous !== undefined) return;
+        ctl.reviewCell(slot.name, key === "a" ? "accept" : "reject");
+        ctl.revealNext(reviewKey);
+      } else if (key === "s") begin();
+      else if (key === "n") ctl.revealNext(reviewKey);
+      else return;
+      e.preventDefault();
+    } : undefined}>
+    <span className="lbl">{slot.label}</span>
+    <div className="entries">
+    {!relevant ? <p className="cell-note">Chưa áp dụng</p> : edit ? <form onSubmit={(e) => { e.preventDefault(); save(); }}>
       <CellInput id={id} slot={slot} value={value} setValue={setValue} />
       <div className="review-actions">
         <button className="btn btn-quiet" type="submit">Lưu mục</button>
-        <button className="btn btn-quiet" type="button" onClick={() => setEdit(false)}>Hủy</button>
+        <button className="btn btn-quiet" type="button" onClick={() => ctl.setCellEditing(null)}>Hủy</button>
       </div>
     </form> : <>
-      {legacy && legacySpec && previous === undefined && !candidate && !decision &&
-        <FieldEntry entryKey={key} entry={legacy} spec={legacySpec} />}
-      {decision !== "reject" && current !== undefined && <p className={decision === "accept" || previous !== undefined ? "cell-verified" : "cell-draft"}>
-        {display(current)} <small>{previous !== undefined ? "Bác sĩ nhập" : decision === "accept" ? "Đã xác nhận" : "Nháp từ hội thoại"}</small>
-      </p>}
-      {decision === "reject" && <small>Đã bỏ</small>}
+      {useLegacy && <>
+        <FieldEntry entryKey={key} entry={legacy!} spec={legacySpec!} />
+        <Sources evidence={legacy!.f.evidence} />
+      </>}
+      {!useLegacy && candidate && previous === undefined ? <div className="review-line">
+        <div className="review-line-content">
+          {decision !== "reject" && current !== undefined && <p className={decision === "accept" ? "cell-verified" : "cell-draft"}>
+            {display(current)} <small>{decision === "accept" ? "Đã xác nhận" : "Nháp từ hội thoại"}</small>
+          </p>}
+          {decision === "reject" && <small>Đã bỏ</small>}
+        </div>
+        <ReviewActions selected={decision} disabled={ctl.reviewEditing}
+          onAction={(action) => action === "edit" ? begin() : ctl.reviewCell(slot.name, decision === action ? "clear" : action)} />
+      </div> : <>
+        {decision !== "reject" && current !== undefined && <p className={decision === "accept" || previous !== undefined ? "cell-verified" : "cell-draft"}>
+          {display(current)} <small>{previous !== undefined ? "Bác sĩ nhập" : decision === "accept" ? "Đã xác nhận" : "Nháp từ hội thoại"}</small>
+        </p>}
+        {decision === "reject" && <small>Đã bỏ</small>}
+      </>}
       {candidate && <Sources evidence={candidate.evidence} />}
       {items.map((item) => <p key={item.id} className="cell-verified">{ctl.planDecisions.get(item.id)?.text ?? item.text} <small>Gợi ý đã duyệt</small></p>)}
       <div className="review-actions">
-        {candidate && !decision && previous === undefined && <>
-          <button type="button" className="btn btn-quiet" onClick={() => ctl.reviewCell(slot.name, "accept")}>Xác nhận</button>
-          <button type="button" className="btn btn-quiet" onClick={() => ctl.reviewCell(slot.name, "reject")}>Bỏ</button>
-        </>}
-        <button id={id} type="button" className="btn btn-quiet" onClick={begin}>{current !== undefined || legacy ? "Sửa" : "Nhập"}</button>
-        {(decision || previous !== undefined) && <button type="button" className="btn btn-quiet" onClick={() => ctl.reviewCell(slot.name, "clear")}>Hoàn tác</button>}
+        {!useLegacy && (!candidate || previous !== undefined) && <button id={id} type="button" className="btn btn-quiet"
+          disabled={ctl.reviewEditing} onClick={begin}>{current !== undefined ? "Sửa" : "Nhập"}</button>}
+        {previous !== undefined && <button type="button" className="btn btn-quiet" onClick={() => ctl.reviewCell(slot.name, "clear")}>Hoàn tác</button>}
       </div>
     </>}
+    </div>
   </div>;
 }
 
@@ -190,15 +245,23 @@ function CellInput({ slot, value, setValue, id }: {
 
 function Plan() {
   const ctl = useVisit();
+  const sections = ctl.plan?.sections ?? [];
+  const trace = ctl.plan?.trace;
+  const firstReason = sections[0]?.reason;
+  const sharedReason = firstReason && sections.every((section) =>
+    section.status === "insufficient_data" && section.reason === firstReason && !section.items.length,
+  ) ? firstReason : null;
   return <section className="plan-review" aria-label="Gợi ý điều trị">
     <h2>Gợi ý từ hồ sơ đã duyệt</h2>
-    <button type="button" className="btn btn-primary" disabled={ctl.outpatientBusy} onClick={() => void ctl.generatePlan()}>
-      {ctl.plan ? "Tạo lại gợi ý" : "Tạo gợi ý"}
-    </button>
-    {ctl.stalePlan && <p role="status">Hồ sơ đã đổi. Tạo lại gợi ý để tiếp tục duyệt.</p>}
-    {ctl.plan?.sections.map((section) => <div key={section.section} className="plan-section">
+    {trace?.strategy && !ctl.stalePlan && <RagTraceDetails trace={trace}
+      extraction={{ draft: ctl.result?.draft, transcript: ctl.result?.transcript,
+        candidates: ctl.outpatientDraft?.candidates }} />}
+    {ctl.stalePlan && <p role="status">Hồ sơ đã đổi. Nhấn “Tiến hành đề xuất” để cập nhật gợi ý.</p>}
+    {sharedReason && !ctl.stalePlan && <p role="status">{sharedReason}</p>}
+    {!sharedReason && sections.map((section) => <div key={section.section} className="plan-section">
       <h3>{sectionNames[section.section]}</h3>
       {section.reason && <p>{section.reason}</p>}
+      {trace && !section.reason && !ctl.stalePlan && <RagTargetStatuses trace={trace} names={section.targets} />}
       {section.items.map((item) => <PlanItem key={item.id} item={item} />)}
     </div>)}
   </section>;
@@ -221,7 +284,9 @@ function PlanItem({ item }: { item: Suggestion }) {
     <p>{item.text}</p>
     <details><summary>Căn cứ</summary>
       <p>{item.rationale}</p><p>Hồ sơ: {sourceLabels.join(", ")}</p>
-      <p>{item.citation.title} · {item.citation.version}</p><blockquote>{item.citation.excerpt}</blockquote>
+      <p>{item.citation.source_url?.startsWith("https://")
+        ? <a href={item.citation.source_url} target="_blank" rel="noreferrer">{item.citation.title}</a>
+        : item.citation.title} · {item.citation.version}</p><blockquote>{item.citation.excerpt}</blockquote>
     </details>
     {decision && <p>{decision.action === "reject" ? "Đã bỏ" : decision.text ?? "Đã xác nhận"}</p>}
     {edit ? <form onSubmit={(e) => {
@@ -233,13 +298,8 @@ function PlanItem({ item }: { item: Suggestion }) {
       <textarea aria-label="Nội dung bác sĩ sửa" required maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
       <button type="submit" className="btn btn-quiet" disabled={ctl.stalePlan || ctl.outpatientBusy}>Lưu</button>
       <button type="button" className="btn btn-quiet" onClick={() => setEdit(false)}>Hủy</button>
-    </form> : <div className="review-actions">
-      <button type="button" className="btn btn-quiet" disabled={ctl.stalePlan || ctl.outpatientBusy}
-        onClick={() => ctl.decidePlan({ suggestion_id: item.id, action: "accept" })}>Xác nhận</button>
-      <button type="button" className="btn btn-quiet" disabled={ctl.stalePlan || ctl.outpatientBusy}
-        onClick={() => { setText(decision?.text ?? item.text); setEdit(true); }}>Sửa</button>
-      <button type="button" className="btn btn-quiet" disabled={ctl.stalePlan || ctl.outpatientBusy}
-        onClick={() => ctl.decidePlan({ suggestion_id: item.id, action: "reject" })}>Bỏ</button>
-    </div>}
+    </form> : <ReviewActions selected={decision?.action} disabled={ctl.stalePlan || ctl.outpatientBusy}
+      onAction={(action) => action === "edit" ? (setText(decision?.text ?? item.text), setEdit(true)) :
+        ctl.decidePlan({ suggestion_id: item.id, action })} />}
   </article>;
 }

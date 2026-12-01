@@ -154,7 +154,7 @@ def test_full_web_flow_audio_to_reviewed_export(client, fake):
     assert js.status_code == 200 and "immutable" in js.headers["cache-control"]
     health = client.get("/health/ready").json()
     assert health["cloud"] and health["asr"] and health["credentials"] and health["asr_model"] == "openai:whisper-1"
-    assert len(client.get("/v2t/v1/samples").json()) == 20
+    assert client.get("/v2t/v1/samples").json()[0]["id"] == "demo_l4l5_plan"
 
     # 2) dictation upload → ASR → normalize → LLM → validators
     r = client.post("/v2t/v1/dictations", data={"case_id": "MOCK_WEB_1"},

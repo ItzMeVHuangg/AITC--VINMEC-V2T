@@ -8,7 +8,8 @@ const STYLE_VI: Record<string, string> = { C1: "nói rõ ràng", C2: "nói lộn
 /** Bottom of the conversation column: controls while the visit runs, the review guide once it has ended. */
 export function Console() {
   const ctl = useVisit();
-  const panel = ctl.live ? <LiveControls /> : ctl.mode === "done" ? <ReviewPanel /> : null;
+  const panel = ctl.live ? <LiveControls /> : null;
+  if (!panel && ctl.mode === "done" && ctl.notices.length) return <div className="console"><Notices /></div>;
   if (!panel) return null; // idle: the StartCard shows the notices itself
   return (
     <div className="console">
@@ -149,42 +150,6 @@ function LiveControls() {
           Kết thúc khám
         </button>
       </div>
-    </div>
-  );
-}
-
-/** After the visit: what is left to review, and the fastest way through it. */
-function ReviewPanel() {
-  const ctl = useVisit();
-  const total = ctl.fields.size;
-  const left = ctl.undecided;
-  if (!total) {
-    return (
-      <div className="review">
-        <p className="review-title">Không ghi được mục nào từ buổi khám này.</p>
-        <button className="btn btn-quiet" type="button" onClick={() => ctl.newCase()}>
-          Ca mới
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div className="review">
-      <div>
-        <p className="review-title">{left ? `Còn ${left} trên ${total} mục chưa duyệt` : `Đã duyệt cả ${total} mục`}</p>
-        <p className="review-keys">
-          Phím tắt khi đang chọn một mục: <kbd>A</kbd> xác nhận, <kbd>S</kbd> sửa, <kbd>X</kbd> bỏ, <kbd>N</kbd> mục tiếp theo
-        </p>
-      </div>
-      {left > 0 ? (
-        <button className="btn btn-primary" type="button" onClick={() => ctl.revealNext()}>
-          Duyệt mục tiếp theo
-        </button>
-      ) : (
-        <button className="btn btn-quiet" type="button" onClick={() => ctl.newCase()}>
-          Ca mới
-        </button>
-      )}
     </div>
   );
 }

@@ -1,0 +1,50 @@
+{
+  "case_id": "MOCK_V2T_L4L5_RAG",
+  "style": "C1",
+  "topic": "Khám và lập kế hoạch chăm sóc L4-L5 (RAG)",
+  "script": [
+    {"segment_id": "s1", "speaker": "BS"},
+    {"segment_id": "s2", "speaker": "BN"},
+    {"segment_id": "s3", "speaker": "BS"},
+    {"segment_id": "s4", "speaker": "BN"},
+    {"segment_id": "s5", "speaker": "BS"},
+    {"segment_id": "s6", "speaker": "BS"},
+    {"segment_id": "s7", "speaker": "BS"},
+    {"segment_id": "s8", "speaker": "BS"},
+    {"segment_id": "s9", "speaker": "BS"},
+    {"segment_id": "s10", "speaker": "BS"},
+    {"segment_id": "s11", "speaker": "BS"},
+    {"segment_id": "s12", "speaker": "BS"},
+    {"segment_id": "s13", "speaker": "BS"},
+    {"segment_id": "s14", "speaker": "BS"},
+    {"segment_id": "s15", "speaker": "BS"},
+    {"segment_id": "s16", "speaker": "BS"},
+    {"segment_id": "s17", "speaker": "BS"},
+    {"segment_id": "s18", "speaker": "BS"}
+  ],
+  "transcript": {
+    "dictation_id": "DICT_MOCK_L4L5_PLAN",
+    "language": "vi",
+    "asr_model": "synthetic-script",
+    "segments": [
+      {"segment_id": "s1", "start_s": 0, "end_s": 3, "text": "Chào anh, hôm nay anh đến khám vì điều gì?"},
+      {"segment_id": "s2", "start_s": 3, "end_s": 9, "text": "Tôi 45 tuổi, đau lưng lan xuống chân trái ba tuần nay, đi bộ lâu thì đau tăng."},
+      {"segment_id": "s3", "start_s": 9, "end_s": 13, "text": "Anh có yếu chân, tê vùng yên ngựa hay thay đổi tiểu tiện không?"},
+      {"segment_id": "s4", "start_s": 13, "end_s": 18, "text": "Tôi không yếu chân, không tê vùng yên ngựa và vẫn đi tiểu bình thường."},
+      {"segment_id": "s5", "start_s": 18, "end_s": 21, "text": "VAS: 6"},
+      {"segment_id": "s6", "start_s": 21, "end_s": 24, "text": "Huyết áp: 120/78"},
+      {"segment_id": "s7", "start_s": 24, "end_s": 27, "text": "Mạch: 74"},
+      {"segment_id": "s8", "start_s": 27, "end_s": 30, "text": "Nhiệt độ: 36,7"},
+      {"segment_id": "s9", "start_s": 30, "end_s": 33, "text": "Nhịp thở: 16"},
+      {"segment_id": "s10", "start_s": 33, "end_s": 36, "text": "SpO₂ (%): 98"},
+      {"segment_id": "s11", "start_s": 36, "end_s": 39, "text": "Chiều cao: 170 cm"},
+      {"segment_id": "s12", "start_s": 39, "end_s": 42, "text": "Cân nặng: 68 kg"},
+      {"segment_id": "s13", "start_s": 42, "end_s": 45, "text": "Dị ứng: Không"},
+      {"segment_id": "s14", "start_s": 45, "end_s": 53, "text": "Khám chuyên khoa: Sức cơ hai chân 5/5, Lasègue trái dương tính khoảng 45 độ"},
+      {"segment_id": "s15", "start_s": 53, "end_s": 61, "text": "Các xét nghiệm, thăm dò chính đã thực hiện: MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái"},
+      {"segment_id": "s16", "start_s": 61, "end_s": 67, "text": "Chẩn đoán ban đầu: Đau rễ L5 trái do thoát vị đĩa đệm L4-L5"},
+      {"segment_id": "s17", "start_s": 67, "end_s": 70, "text": "Có dùng thuốc tại nhà: Không"},
+      {"segment_id": "s18", "start_s": 70, "end_s": 78, "text": "Tiền sử bản thân: Chưa ghi nhận loét dạ dày, xuất huyết tiêu hóa, bệnh thận, gan hoặc tim mạch"}
+    ]
+  }
+}

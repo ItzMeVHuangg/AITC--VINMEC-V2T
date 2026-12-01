@@ -6,6 +6,23 @@ Open tasks have a detail file in `tasks/detail/`; closed tasks are summarized in
 |---|---|---|---|
 | T-014 | Reconcile three outpatient forms with 14 reference images and map VM20 suggestions to VM21 fields | Discovery | [x] documented; clinical questions in OQ-03/09/10 |
 | T-015 | Combine three outpatient forms, summary, reviewed snapshot and treatment proposal review in VM21 | 01 | [x] prototype and synthetic verification complete |
+| T-016 | Exercise all eight plan sections from a reviewed synthetic L4–L5 encounter | 01 | [x] sample, proposal review and export covered |
+| T-017 | Explain which reviews are missing when the L4–L5 demo plan is empty | 01 | [x] field-specific instructions in the plan panel |
+| T-018 | Use sourced medication, investigations and follow-up examples in the L4–L5 demo | 01 | [x] fixture, conditions and export examples covered |
+| T-019 | Replace stacked live and review panels with one workspace after the visit | 01 | [x] single workspace and shorter sample label |
+| T-020 | Unify decisions across overlapping review entries and preserve source navigation | 01 | [x] shared review queue, progress, navigation and export mapping |
+| T-021 | Restore the sectioned sheet with bulk confirmation and an on-demand plan below | 01 | [x] one form with the clinician's requested review flow |
+| T-022 | Unify review icons and simplify the visit header and navigation | 01 | [x] icon actions and simplified visit display |
+| T-023 | Keep review actions aligned with each value | 01 | [x] responsive value and action layout |
+| T-024 | Add a RAG clone of the L4-L5 sample with local and Supabase retrieval sources | 01 | [x] synthetic workflow implemented |
+| T-025 | Trace and compare baseline and grouped lexical retrieval on the same outpatient fixture | 01 | [x] comparison and source quote validation |
+| T-026 | Add URL ingestion and Supabase vector writes to VM21 | 01 | [x] knowledge import page and adapter |
+| T-027 | Improve L4–L5 retrieval and confirmed-diagnosis handoff | 01 | [x] bilingual ranking, goal fixture and regression coverage |
+| T-028 | Preserve HTML section metadata and map source URLs to fixtures | 01 | [x] section-aware imports and starter URLs verified by the parser |
+| T-029 | Explain RAG coverage and omissions per target | 01 | [x] visit and comparison statuses |
+| T-030 | Add medication, procedure and investigation targets to synthetic RAG | 01 | [x] section-level evidence and separate procedure field |
+| T-031 | Connect numbered fixtures to synthetic RAG review and export | 01 | [x] same-run export regression check |
+| T-032 | Load Vietnamese reference documents for existing fixtures | 01 | [x] case-mapped manifest and Supabase import |
 | T-003 | Record the scenarios (≥ 3 voices, C1 + C2) into `data/audio/` | 01 | [ ] needs speakers |
 | T-004 | faster-whisper adapter + Whisper vs PhoWhisper benchmark (WER/CER/MTER/RTF) | 01 | [~] code done, not measured (needs T-003 + GPU) |
 | T-007 | Local LLM extractor via Ollama + prompt + grounding validators | 01 | [~] code + fake-client tests done, not measured with Ollama |

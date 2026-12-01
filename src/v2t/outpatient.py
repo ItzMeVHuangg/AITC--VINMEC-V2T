@@ -6,9 +6,11 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import OrderedDict
 from collections.abc import Mapping
 from datetime import date, datetime
 from pathlib import Path
+from threading import Lock
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
@@ -17,10 +19,12 @@ from src.v2t.contract.catalog import ValueStatus, field_specs
 from src.v2t.contract.draft import Evidence, FormDraft, Transcript, ungrounded_fields
 from src.v2t.contract.outpatient_catalog import MEDICATION_COLUMNS, PLAN_TARGETS, SLOTS, VERSION
 from src.v2t.contract.result import Review, apply_review
+from src.v2t.treatment_rag import RAG_CASE, RAG_SAMPLE_CASES
 from src.v2t.validate.checks import validate_fields
 
 if TYPE_CHECKING:
     from src.v2t.extract.llm import ChatClient
+    from src.v2t.treatment_rag import TreatmentRag
 
 Value = str | FiniteFloat | list[str] | list[dict[str, str]]
 MAX_TEXT = 4000
@@ -406,25 +410,165 @@ DEMO = Reference(
     rationale="Hồ sơ mô phỏng có ghi nhận đau đã duyệt. Kịch bản dùng để kiểm tra luồng duyệt từng gợi ý.",
 )
 
+DEMO_PLAN_CASE = "MOCK_V2T_L4L5_PLAN"
+DEMO_PLAN_DIAGNOSIS = "Đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
+DEMO_MRI = "MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái"
+DEMO_MEDICAL_HISTORY = "Chưa ghi nhận loét dạ dày, xuất huyết tiêu hóa, bệnh thận, gan hoặc tim mạch"
+NICE_NG59 = "https://www.nice.org.uk/guidance/ng59/chapter/recommendations"
+NHS_IBUPROFEN = "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+NHS_NSAID_MONITORING = "https://sps.nhs.uk/monitorings/nsaids-monitoring/"
+NHS_SCIATICA = "https://www.nhs.uk/conditions/sciatica/"
+DEMO_PLAN_REQUIREMENTS = (
+    Requirement(field="working_diagnosis", equals=DEMO_PLAN_DIAGNOSIS),
+    Requirement(field="pain_present", equals="Có"),
+)
+DEMO_PLAN_REVIEW_HINTS = (
+    "Trong nhóm Chẩn đoán, xác nhận trường Chẩn đoán ban đầu của ca mẫu.",
+    "Trong nhóm Triệu chứng, xác nhận trường Điểm đau (VAS 0–10).",
+)
+DEMO_SECTION_REVIEW = {
+    "medication": (
+        (Requirement(field="allergy_status", equals="Không"),
+         Requirement(field="home_medication_status", equals="Không"),
+         Requirement(field="medical_history", equals=DEMO_MEDICAL_HISTORY)),
+        "Để hiện ví dụ ibuprofen, xác nhận các mục Dị ứng, Có dùng thuốc tại nhà và Tiền sử bản thân trong phiếu khám. "
+        "Giá trị đã duyệt phải phù hợp với hồ sơ ca mẫu.",
+    ),
+    "investigations": (
+        (Requirement(field="completed_investigations", equals=DEMO_MRI),),
+        "Xác nhận kết quả MRI ở mục Các xét nghiệm, thăm dò chính đã thực hiện của ca mẫu để tạo kế hoạch thăm dò.",
+    ),
+}
+DEMO_PLAN_ROWS = (
+    ("working_diagnosis", "plan_diagnosis", DEMO_PLAN_DIAGNOSIS,
+     "Hồ sơ ca mô phỏng", "Chẩn đoán ban đầu do bác sĩ nói trong hội thoại và đã xác nhận trên phiếu."),
+    ("treatment_goals", "treatment_goals",
+     "Trong tuần đầu, giảm VAS so với lúc khám và tăng số phút đi bộ liên tục. "
+     "Ghi điểm đau và thời gian đi bộ mỗi ngày để so sánh ở lần tái khám.",
+     "NICE NG59 §1.2.1–1.2.2", f"Duy trì hoạt động phù hợp với khả năng. {NICE_NG59}"),
+    ("non_pharmacological", "plan_methods",
+     "Bắt đầu bằng các đoạn đi bộ ngắn trong ngày và tăng dần theo khả năng chịu đau. "
+     "Tránh ngồi hoặc nằm lâu. Hẹn buổi vật lý trị liệu để chọn bài tập và chỉnh mức vận động.",
+     "NICE NG59 §1.2.1–1.2.2 · NHS Sciatica", f"Duy trì sinh hoạt và tập nhẹ theo khả năng. {NICE_NG59} {NHS_SCIATICA}"),
+    ("medication", "treatment_direction",
+     "Phương án thuốc mô phỏng: cân nhắc ibuprofen 200 mg uống khi đau, cùng hoặc sau ăn, "
+     "cách ít nhất 4 giờ, tối đa 3 lần mỗi ngày, thử tối đa 3 ngày trong ca mẫu. "
+     "Chỉ bắt đầu sau khi bác sĩ đánh giá chức năng thận, nguy cơ tiêu hóa, gan, tim mạch, "
+     "phản ứng với NSAID và tương tác thuốc. Tránh uống cùng NSAID khác. "
+     "Ngừng thuốc và đi khám khẩn nếu nôn ra máu hoặc đi ngoài phân đen.",
+     "NICE NG59 §1.2.20–1.2.21 · NHS ibuprofen",
+     f"Lợi ích của NSAID với đau thần kinh tọa còn hạn chế. Nếu dùng, chọn liều thấp trong thời gian ngắn. "
+     f"{NICE_NG59} {NHS_IBUPROFEN}"),
+    ("procedure_indication", "treatment_direction",
+     "Ưu tiên điều trị bảo tồn trong ca mẫu. Nếu đau hoặc hạn chế đi lại vẫn kéo dài dù đã điều trị bảo tồn "
+     "và hình ảnh phù hợp với triệu chứng, chuyển đánh giá chuyên khoa cột sống để cân nhắc giải ép.",
+     "NICE NG59 §1.3.8", f"Xem xét giải ép khi điều trị bảo tồn chưa cải thiện đau hoặc chức năng. {NICE_NG59}"),
+    ("investigations", "planned_investigations",
+     "Nếu cân nhắc ibuprofen và chưa có kết quả gần đây phù hợp, làm creatinin huyết thanh kèm eGFR nền. "
+     "Dùng MRI thắt lưng đã có. Chỉ cân nhắc chụp lại nếu xuất hiện dấu hiệu mới hoặc kết quả có thể đổi xử trí.",
+     "NHS SPS: theo dõi NSAID · NICE NG59 §1.1.6",
+     f"Cân nhắc creatinin/eGFR nền trước NSAID và chỉ chụp khi kết quả có thể đổi xử trí. "
+     f"{NHS_NSAID_MONITORING} {NICE_NG59}"),
+    ("follow_up", "special_care",
+     "Khi tái khám, ghi VAS, số phút đi bộ và mức tê chân. Khám lại sức gấp mu bàn chân, duỗi ngón cái, "
+     "cảm giác chân trái và hỏi lại triệu chứng tiểu tiện, đại tiện.",
+     "Kế hoạch khám lại của ca mẫu · NHS Sciatica", f"Theo dõi chức năng và dấu hiệu thần kinh mới. {NHS_SCIATICA}"),
+    ("follow_up", "follow_up",
+     "Dự kiến tái đánh giá sau 7 ngày trong ca mô phỏng. Khám sớm hơn nếu đau tăng hoặc đi lại kém hơn. "
+     "Mang nhật ký điểm đau, số phút đi bộ và các thuốc đã dùng.",
+     "Lịch theo dõi của ca mẫu · NHS Sciatica", f"Mốc 7 ngày thuộc kịch bản. Đánh giá sớm nếu xấu đi. {NHS_SCIATICA}"),
+    ("patient_instructions", "health_education",
+     "Đi cấp cứu ngay nếu mới bí tiểu, mất kiểm soát tiểu tiện hoặc đại tiện, tê vùng yên ngựa, "
+     "hoặc yếu hay tê hai chân nặng lên. Liên hệ cơ sở khám sớm nếu chân yếu mới xuất hiện hoặc đau tăng rõ.",
+     "NHS Sciatica · NICE NG127", f"Nhận biết triệu chứng thần kinh mới cần đánh giá khẩn. {NHS_SCIATICA}"),
+)
+
+DEMO_PLAN_REFERENCES = tuple(
+    Reference(
+        document_id=DEMO.document_id, chunk_id=f"l4l5-{section}-{target}", version="2",
+        title=source, excerpt=excerpt, status="agent_reviewed", section=section, target=target,
+        requirements=[*DEMO_PLAN_REQUIREMENTS, *DEMO_SECTION_REVIEW.get(section, ((), ""))[0]],
+        text=text, rationale="Chẩn đoán và dữ kiện đau đã được duyệt trong ca mô phỏng L4–L5.",
+    )
+    for section, target, text, source, excerpt in DEMO_PLAN_ROWS
+)
+
+
+def matching_field_ids(fields: Mapping, requirement: Requirement) -> list[str]:
+    return [entry["id"] for entry in fields.get(requirement.field, [])
+            if entry["status"] not in ("unknown", "not_assessed") and equal_value(entry["value"], requirement.equals)]
+
 
 class TreatmentService:
     def __init__(self, references: tuple[Reference, ...] = (), *, demo: bool = False, enabled: bool = True,
-                 available: bool = True):
+                 available: bool = True, rag: TreatmentRag | None = None):
         self.references = references
         self.demo = demo
         self.enabled = enabled
         self.available = available
+        self.rag = rag
+        self.rag_runs: OrderedDict[str, dict] = OrderedDict()
+        self.rag_lock = Lock()
+
+    def suggest_rag(self, reviewed: Mapping) -> dict:
+        fields = reviewed["record"]["fields"]
+        trace: dict = {}
+        if self.enabled and self.rag is not None:
+            sections = self.rag.sections(fields, trace, case_id=reviewed["record"]["case_id"])
+        else:
+            reason = "Tính năng gợi ý đang tắt." if not self.enabled else "Ca RAG chỉ chạy ở chế độ mô phỏng."
+            sections = [{"section": section, "targets": targets, "status": "blocked", "reason": reason, "items": []}
+                        for section, targets in PLAN_TARGETS.items()]
+        for section in sections:
+            for item in section["items"]:
+                item["id"] = fingerprint(item)
+        revision = reviewed["revision"]
+        run_id = fingerprint([revision, sections])
+        run = {"revision": revision, "run_id": run_id, "sections": sections}
+        with self.rag_lock:
+            self.rag_runs[run_id] = run
+            self.rag_runs.move_to_end(run_id)
+            if len(self.rag_runs) > 128:
+                self.rag_runs.popitem(last=False)
+        return run | {"trace": trace}
+
+    def compare_rag(self, reviewed: Mapping) -> dict:
+        if not self.enabled or self.rag is None:
+            raise ValueError("RAG chỉ khả dụng trong chế độ mô phỏng.")
+        fields = reviewed["record"]["fields"]
+        runs = {}
+        for name in ("baseline", "grouped"):
+            trace: dict = {}
+            sections = self.rag.sections(fields, trace, baseline=name == "baseline", case_id=reviewed["record"]["case_id"])
+            runs[name] = {"trace": trace, "sections": sections}
+        return runs
+
+    def uses_rag(self, case_id: str) -> bool:
+        return case_id == RAG_CASE or (case_id in RAG_SAMPLE_CASES and self.rag is not None and self.rag.chat is not None)
 
     def suggest(self, reviewed: Mapping) -> dict:
+        case_id = reviewed["record"]["case_id"]
+        if self.uses_rag(case_id):
+            return self.suggest_rag(reviewed)
         fields = reviewed["record"]["fields"]
-        refs = [r for r in self.references if r.status in ("approved", "published")]
-        demo = self.demo and reviewed["record"]["case_id"].startswith("MOCK_")
+        refs = [r for r in self.references if r.status in ("approved", "published") and
+                r.document_id != DEMO.document_id]
+        demo = self.demo and case_id.startswith("MOCK_")
+        full_demo = demo and case_id == DEMO_PLAN_CASE
         if demo:
-            refs.append(DEMO)
+            refs.extend(DEMO_PLAN_REFERENCES if full_demo else (DEMO,))
+        empty_reason = "Chưa có dữ kiện và tài liệu phù hợp."
+        if full_demo:
+            hints = [hint for requirement, hint in zip(DEMO_PLAN_REQUIREMENTS, DEMO_PLAN_REVIEW_HINTS, strict=True)
+                     if not matching_field_ids(fields, requirement)]
+            if hints:
+                empty_reason = " ".join([*hints, "Sau đó chọn Tiến hành đề xuất."])
+            else:
+                empty_reason = "Nội dung mô phỏng của nhóm này đã có trong hồ sơ."
         sections = []
         for section, targets in PLAN_TARGETS.items():
             items = []
-            if not self.enabled or not self.available or section == "medication":
+            if not self.enabled or not self.available or (section == "medication" and not full_demo):
                 reason = ("Tính năng gợi ý đang tắt." if not self.enabled else
                           "Kho tài liệu chưa khả dụng." if not self.available else
                           "Cần danh mục thuốc và kiểm tra an toàn đã được duyệt.")
@@ -435,11 +579,7 @@ class TreatmentService:
             for ref in sorted(refs, key=lambda r: (r.document_id, r.chunk_id, r.version)):
                 if ref.section != section:
                     continue
-                matches = [
-                    [f["id"] for f in fields.get(req.field, []) if f["status"] not in ("unknown", "not_assessed")
-                     and equal_value(f["value"], req.equals)]
-                    for req in ref.requirements
-                ]
+                matches = [matching_field_ids(fields, req) for req in ref.requirements]
                 key = (ref.target, normalized(ref.text))
                 if not all(matches) or key in seen or any(equal_value(f["value"], ref.text)
                                                           for f in fields.get(ref.target, [])):
@@ -447,12 +587,18 @@ class TreatmentService:
                 seen.add(key)
                 citation = ref.model_dump(include={"document_id", "chunk_id", "version", "title", "excerpt", "status"})
                 item = {"target": ref.target, "text": ref.text, "rationale": ref.rationale, "citation": citation,
-                        "field_ids": sorted({idx for group in matches for idx in group}), "demo": ref == DEMO}
+                        "field_ids": sorted({idx for group in matches for idx in group}),
+                        "demo": ref.document_id == DEMO.document_id}
                 items.append({"id": fingerprint(item), **item})
                 if len(items) == 4:
                     break
+            reason = empty_reason
+            if full_demo and not hints and section in DEMO_SECTION_REVIEW:
+                requirements, hint = DEMO_SECTION_REVIEW[section]
+                if not all(matching_field_ids(fields, requirement) for requirement in requirements):
+                    reason = hint
             sections.append({"section": section, "targets": targets, "status": "drafted" if items else
-                             "insufficient_data", "reason": None if items else "Chưa có dữ kiện và tài liệu phù hợp.",
+                             "insufficient_data", "reason": None if items else reason,
                              "items": items})
         revision = reviewed["revision"]
         return {"revision": revision, "run_id": fingerprint([revision, sections]), "sections": sections}
@@ -463,8 +609,13 @@ class TreatmentService:
         form["outpatient"]["plan_review"] = []
         if visit.plan is None:
             return form
-        run = self.suggest(reviewed)
-        if visit.plan.revision != run["revision"] or visit.plan.run_id != run["run_id"]:
+        if self.uses_rag(reviewed["record"]["case_id"]):
+            with self.rag_lock:
+                run = self.rag_runs.get(visit.plan.run_id)
+        else:
+            run = self.suggest(reviewed)
+        if (run is None or run["revision"] != reviewed["revision"] or
+                visit.plan.revision != run["revision"] or visit.plan.run_id != run["run_id"]):
             raise ValueError("Hồ sơ hoặc nguồn gợi ý đã đổi. Hãy tạo và duyệt lại gợi ý.")
         proposals = {item["id"]: item for section in run["sections"] for item in section["items"]}
         seen_decisions = set()

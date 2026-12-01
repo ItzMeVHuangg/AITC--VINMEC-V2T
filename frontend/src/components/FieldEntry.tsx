@@ -62,6 +62,7 @@ export function BlankEntry({ spec }: { spec: FieldSpec }) {
 
 export function FieldEntry({ entryKey, entry, spec }: { entryKey: string; entry: Entry; spec: FieldSpec }) {
   const ctl = useVisit();
+  const reviewable = ctl.mode === "done";
   const node = useRef<HTMLDivElement>(null);
   const d = ctl.decisions.get(entryKey);
   const editing = Boolean(d?.editing);
@@ -79,7 +80,7 @@ export function FieldEntry({ entryKey, entry, spec }: { entryKey: string; entry:
       data-key={entryKey}
       tabIndex={0}
       role="button"
-      aria-label={`${spec.label_vi}: ${STATUS_VI[shown.status]} ${value}. Phím A xác nhận, S sửa, X bỏ, N mục tiếp theo.`}
+      aria-label={`${spec.label_vi}: ${STATUS_VI[shown.status]} ${value}.${reviewable ? " Phím A xác nhận, S sửa, X bỏ, N mục tiếp theo." : ""}`}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest("button, input, select")) ctl.select(entryKey);
       }}
@@ -87,6 +88,7 @@ export function FieldEntry({ entryKey, entry, spec }: { entryKey: string; entry:
         if (e.target !== e.currentTarget || e.ctrlKey || e.metaKey || e.altKey) return; // not while typing in the editor
         const k = e.key.toLowerCase();
         if (k === "enter" || k === " ") ctl.select(entryKey);
+        else if (!reviewable) return;
         else if (k === "a" || k === "x") {
           const action = k === "a" ? "accept" : "reject";
           if (d?.action !== action) ctl.decide(entryKey, action);
@@ -121,37 +123,27 @@ export function FieldEntry({ entryKey, entry, spec }: { entryKey: string; entry:
         {d?.action === "edit" && !editing && <span className="tag">BS sửa</span>}
         {ctl.reopened.has(entryKey) && !d && <span className="tag updated">vừa cập nhật theo lời nói</span>}
       </div>
-      {!editing && <Actions entryKey={entryKey} />}
-      {editing && <Editor entryKey={entryKey} entry={entry} spec={spec} />}
+      {reviewable && (editing ? <Editor entryKey={entryKey} entry={entry} spec={spec} /> : <Actions entryKey={entryKey} />)}
     </div>
   );
+}
+
+export function ReviewActions({ selected, onAction, disabled = false }: {
+  selected?: Action; onAction: (action: Action) => void; disabled?: boolean;
+}) {
+  return <div className="acts" role="group" aria-label="Duyệt nội dung">
+    {(Object.keys(ICONS) as Action[]).map((action) => <button key={action} type="button"
+      className={`act ${action}`} title={ACTION_VI[action]} aria-label={ACTION_VI[action]}
+      aria-pressed={selected === action} disabled={disabled} onClick={(e) => { e.stopPropagation(); onAction(action); }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[action]} /></svg>
+    </button>)}
+  </div>;
 }
 
 function Actions({ entryKey }: { entryKey: string }) {
   const ctl = useVisit();
   const d = ctl.decisions.get(entryKey);
-  return (
-    <div className="acts">
-      {(Object.keys(ICONS) as Action[]).map((a) => (
-        <button
-          key={a}
-          type="button"
-          className={`act ${a}`}
-          title={ACTION_VI[a]}
-          aria-label={ACTION_VI[a]}
-          aria-pressed={d?.action === a}
-          onClick={(e) => {
-            e.stopPropagation();
-            ctl.decide(entryKey, a);
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={ICONS[a]} />
-          </svg>
-        </button>
-      ))}
-    </div>
-  );
+  return <ReviewActions selected={d?.action} onAction={(action) => ctl.decide(entryKey, action)} />;
 }
 
 function Editor({ entryKey, entry, spec }: { entryKey: string; entry: Entry; spec: FieldSpec }) {

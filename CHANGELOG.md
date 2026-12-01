@@ -2,7 +2,38 @@
 
 Dated, newest first. One entry per working day; closed tasks are summarized here and their detail files removed.
 
+## 2026-12-01
+
+- Updated the displayed application version to v1.0.4.
+- Enabled medication, procedure and investigation drafts in synthetic RAG, added a separate procedure plan field, and connected the 20 numbered samples to RAG. Added a Vietnamese source manifest by case and improved import category detection.
+- Updated the displayed application version to v1.0.2.
+- Improved L4–L5 RAG retrieval with bilingual terms, section-specific evidence and a functional-goals fixture. Carried confirmed diagnoses with record provenance and added five-target diagnostics to the visit and comparison.
+- Preserved section headings and inferred passage categories in HTML knowledge imports. Documented parser-verified starter URLs and mapped additional sources to the 20 synthetic cases.
+
+- Updated the product name, A12 icon and displayed application version.
+
+- T-025 added ranked retrieval by suggestion section, a source and model trace, and a side-by-side lexical evaluation.
+- T-026 added a knowledge page for URL extraction and OpenAI embedding import into Supabase staging.
+
+- T-024 added a synthetic L4-L5 RAG clone with passage retrieval, structured OpenAI proposals and export of the reviewed run.
+
 ## 2026-11-27
+
+- Prefilled the clinician name with Nguyễn Văn An.
+
+- T-023 aligned review icons with each recorded value and kept the action group together at narrow widths.
+
+- T-022 aligned review actions with the original icon controls, simplified the review screen, and replaced mock identifiers in the visible visit header.
+
+- T-021 restored the printed sectioned review sheet, added explicit bulk confirmation, and shows treatment proposals beneath the form after the clinician requests them.
+
+- T-019 consolidated post-visit review into one three-tab workspace with inline sources and blank fields hidden by default. T-020 unified progress, navigation and equivalent review decisions across the two export representations.
+
+- T-018 made the L4–L5 demo plan concrete with cited treatment options, a conditional medication example, named tests, and a follow-up and return plan. Medication and investigation proposals cite the additional reviewed inputs they require.
+
+- T-017 replaced repeated empty L4–L5 demo results with a single instruction that names the missing reviewed fields and where to find them.
+
+- T-016 added a synthetic L4–L5 visit that exercises all eight plan sections and exports per-item review decisions. The mock medication section covers reconciliation; clinical medication suggestions retain their existing safety gate.
 
 - T-015 added the three-form review panel, conversation summary, versioned outpatient exports and the reviewed-record treatment workflow based on VM20's eight sections. A local registry supplies reviewed suggestions and a synthetic reference supports demos.
 

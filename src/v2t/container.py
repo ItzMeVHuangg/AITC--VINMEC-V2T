@@ -16,10 +16,12 @@ from pathlib import Path
 
 from src.v2t.extract.composite import RulesThenLlmExtractor
 from src.v2t.extract.rules import RuleExtractor
+from src.v2t.knowledge_import import KnowledgeImport
 from src.v2t.normalize.lexicon import DEFAULT_LEXICON, load_lexicon
 from src.v2t.normalize.normalizer import RuleNormalizer
 from src.v2t.outpatient import SpokenExtractor, TreatmentService, load_references
 from src.v2t.pipeline import DictationService
+from src.v2t.treatment_rag import PassageStore, TreatmentRag
 from src.v2t.validate.checks import DEFAULT_LOW_CONFIDENCE
 
 PROVIDERS = ("openai", "local")
@@ -69,6 +71,9 @@ class Settings:
     treatment_enabled: bool = True
     treatment_demo: bool = True
     treatment_kb_path: str = ""
+    treatment_supabase_url: str = ""
+    treatment_supabase_key: str = ""
+    knowledge_import_token: str = ""
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -108,6 +113,9 @@ class Settings:
             treatment_enabled=_flag(e("V2T_TREATMENT_ENABLED"), True),
             treatment_demo=_flag(e("V2T_TREATMENT_DEMO"), True),
             treatment_kb_path=e("V2T_TREATMENT_KB_PATH", ""),
+            treatment_supabase_url=e("SUPABASE_URL", ""),
+            treatment_supabase_key=e("SUPABASE_SERVICE_KEY", ""),
+            knowledge_import_token=e("V2T_KNOWLEDGE_IMPORT_TOKEN", ""),
         )
 
     def describe(self) -> dict:
@@ -188,8 +196,25 @@ def service_from_env() -> tuple[DictationService, Settings]:
 
 def build_treatment_service(settings: Settings) -> TreatmentService:
     demo = settings.synthetic_only and settings.treatment_demo and not settings.treatment_kb_path
+    rag = None
+    if settings.synthetic_only:
+        chat = None
+        if settings.provider == "openai" and settings.openai_api_key:
+            from src.v2t.extract.llm import OpenAICompatibleChat  # noqa: PLC0415
+
+            chat = OpenAICompatibleChat(
+                settings.openai_base_url, settings.openai_llm_model, settings.openai_api_key,
+                settings.llm_timeout_s, allow_cloud=True, temperature=settings.llm_temperature,
+            )
+        rag = TreatmentRag(PassageStore(settings.treatment_supabase_url, settings.treatment_supabase_key), chat)
     try:
         refs = load_references(Path(settings.treatment_kb_path)) if settings.treatment_kb_path else ()
     except (OSError, ValueError):
-        return TreatmentService(enabled=settings.treatment_enabled, available=False)
-    return TreatmentService(refs, demo=demo, enabled=settings.treatment_enabled)
+        return TreatmentService(enabled=settings.treatment_enabled, available=False, rag=rag)
+    return TreatmentService(refs, demo=demo, enabled=settings.treatment_enabled, rag=rag)
+
+
+def build_knowledge_import(settings: Settings) -> KnowledgeImport:
+    store = PassageStore(settings.treatment_supabase_url, settings.treatment_supabase_key)
+    key = settings.openai_api_key if settings.provider == "openai" and settings.synthetic_only else ""
+    return KnowledgeImport(store, settings.openai_base_url, key)

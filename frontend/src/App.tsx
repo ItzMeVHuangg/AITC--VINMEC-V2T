@@ -4,6 +4,7 @@ import { Conversation } from "./components/Conversation";
 import { Dock } from "./components/Dock";
 import { ExportCard } from "./components/ExportCard";
 import { FormSheet } from "./components/FormSheet";
+import { KnowledgePage } from "./components/Knowledge";
 import { Outpatient } from "./components/Outpatient";
 import { TopBar } from "./components/TopBar";
 import { VisitController } from "./lib/visit";
@@ -19,6 +20,10 @@ export function useVisit(): VisitController {
 }
 
 export function App() {
+  return window.location.pathname.replace(/\/$/, "") === "/knowledge" ? <KnowledgePage /> : <VisitApp />;
+}
+
+function VisitApp() {
   const [ctl] = useState(() => new VisitController());
   const [error, setError] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement>(null);
@@ -65,10 +70,12 @@ function Shell({ error }: { error: string | null }) {
           <Conversation />
           <Console />
         </section>
-        <FormSheet>
-          <Outpatient key={ctl.result?.dictation_id} />
-          {ctl.exported && <ExportCard />}
-        </FormSheet>
+        {ctl.mode === "done" ? (
+          <section className="sheet-scroll" aria-label="Duyệt hồ sơ">
+            <Outpatient key={ctl.result?.dictation_id} />
+            {ctl.exported && <ExportCard />}
+          </section>
+        ) : <FormSheet />}
       </main>
       <Dock />
     </div>
