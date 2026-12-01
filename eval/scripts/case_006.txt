@@ -11,5 +11,19 @@ BS: Anh có tiêm chích gì không? Anh nói thật để bác sĩ biết mà �
 BN: Ờ... trước có, giờ thì... thỉnh thoảng.
 BS: Anh bị ung thư bao giờ chưa?
 BN: Không, chưa bao giờ.
+BS: Ngoài ra anh có bệnh gì khác không?
+BN: Không, em không có bệnh gì khác.
+BS: Có dị ứng thuốc không?
+BN: Em không dị ứng.
+BS: Anh đang uống thuốc gì?
+BN: Em chỉ uống thuốc hạ sốt lúc sốt cao, đỡ được vài tiếng.
+BS: 2 tuần nay anh có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?
+BN: Không, em không đi đâu.
+BS: Ngoài chuyện đó, 2 tuần nay anh có ho, khó thở, nổi ban hay tiêu chảy gì không?
+BN: Không, chỉ sốt thôi.
 BS: Anh 34 tuổi nhỉ. Khám sức cơ hai chân 5/5, không rối loạn cơ tròn.
 BS: Nghi viêm đốt sống đĩa đệm, cho làm xét nghiệm viêm và MRI có tiêm thuốc.
+BS: Điều dưỡng đo: mạch 102, huyết áp 115/70, nhiệt độ 38,2 độ, nhịp thở 20, SpO2 97%. Anh nặng bao nhiêu?
+BN: Em cao 1m68, giờ nặng có 55 cân.
+BS: Da niêm hơi nhợt, gõ đau vùng cột sống ngực. Tim nhanh đều, phổi không rales.
+BS: Anh nhập viện, cấy máu trước rồi mới dùng kháng sinh, làm xét nghiệm viêm và MRI có tiêm thuốc. Tôi mời chuyên khoa truyền nhiễm cùng khám.

@@ -1,319 +1,538 @@
 {
- "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
- "case_id": "MOCK_V2T_007",
- "style": "C1",
- "format": "conversation",
- "language_mix": "vi-en",
- "topic": "Đau thần kinh tọa ở phụ nữ mang thai",
- "script": [
-  {
-   "segment_id": "s1",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s2",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s3",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s4",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s5",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s6",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s7",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s8",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s9",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s10",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s11",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s12",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s13",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s14",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s15",
-   "speaker": "BS"
-  }
- ],
- "transcript": {
-  "dictation_id": "DICT_MOCK_007",
-  "language": "vi",
-  "asr_model": "gold",
-  "segments": [
-   {
-    "segment_id": "s1",
-    "start_s": 0.0,
-    "end_s": 1.9,
-    "text": "Chị mang thai mấy tuần rồi?"
-   },
-   {
-    "segment_id": "s2",
-    "start_s": 2.5,
-    "end_s": 3.7,
-    "text": "Dạ 20 tuần ạ."
-   },
-   {
-    "segment_id": "s3",
-    "start_s": 4.3,
-    "end_s": 5.5,
-    "text": "Chị đau thế nào?"
-   },
-   {
-    "segment_id": "s4",
-    "start_s": 6.1,
-    "end_s": 10.4,
-    "text": "Em đau ở mông, lan xuống mặt sau đùi phải, khoảng 2 tháng nay."
-   },
-   {
-    "segment_id": "s5",
-    "start_s": 11.0,
-    "end_s": 13.7,
-    "text": "Đau nhiều không, chấm điểm từ 0 đến 10?"
-   },
-   {
-    "segment_id": "s6",
-    "start_s": 14.3,
-    "end_s": 15.5,
-    "text": "Chắc 7."
-   },
-   {
-    "segment_id": "s7",
-    "start_s": 16.1,
-    "end_s": 17.9,
-    "text": "Có tê hay yếu chân không?"
-   },
-   {
-    "segment_id": "s8",
-    "start_s": 18.5,
-    "end_s": 20.5,
-    "text": "Dạ không tê, cũng không yếu."
-   },
-   {
-    "segment_id": "s9",
-    "start_s": 21.1,
-    "end_s": 23.1,
-    "text": "Trước đây chị có mổ gì chưa?"
-   },
-   {
-    "segment_id": "s10",
-    "start_s": 23.7,
-    "end_s": 25.0,
-    "text": "Em mổ đẻ năm 2022."
-   },
-   {
-    "segment_id": "s11",
-    "start_s": 25.6,
-    "end_s": 27.1,
-    "text": "Có dị ứng thuốc không?"
-   },
-   {
-    "segment_id": "s12",
-    "start_s": 27.7,
-    "end_s": 29.2,
-    "text": "Em dị ứng penicillin."
-   },
-   {
-    "segment_id": "s13",
-    "start_s": 29.8,
-    "end_s": 31.2,
-    "text": "Đã điều trị gì chưa?"
-   },
-   {
-    "segment_id": "s14",
-    "start_s": 31.8,
-    "end_s": 34.5,
-    "text": "Em tập vật lý trị liệu 4 tuần mà đỡ ít."
-   },
-   {
-    "segment_id": "s15",
-    "start_s": 35.1,
-    "end_s": 41.3,
-    "text": "Khám SLR dương tính 60 độ bên phải. Chị 31 tuổi nhé. Vì đang mang thai nên chưa chụp MRI."
-   }
-  ]
- },
- "gold": {
+  "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review. Covers the three outpatient forms and a treatment plan (T-045).",
   "case_id": "MOCK_V2T_007",
-  "dictation_id": "DICT_MOCK_007",
-  "fields": [
-   {
-    "name": "pregnancy",
-    "status": "positive",
-    "value": "20 tuần",
-    "evidence": [
-     {
+  "style": "C1",
+  "format": "conversation",
+  "language_mix": "vi-en",
+  "topic": "Đau thần kinh tọa ở phụ nữ mang thai",
+  "script": [
+    {
       "segment_id": "s1",
-      "quote": "Chị mang thai mấy tuần rồi"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s2",
-      "quote": "20 tuần"
-     }
-    ]
-   },
-   {
-    "name": "chief_complaint",
-    "status": "present",
-    "value": "đau mông lan xuống mặt sau đùi phải",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s3",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s4",
-      "quote": "đau ở mông, lan xuống mặt sau đùi phải"
-     }
-    ]
-   },
-   {
-    "name": "radiating_pain",
-    "status": "positive",
-    "value": "xuống mặt sau đùi phải",
-    "evidence": [
-     {
-      "segment_id": "s4",
-      "quote": "lan xuống mặt sau đùi phải"
-     }
-    ]
-   },
-   {
-    "name": "symptom_duration",
-    "status": "present",
-    "value": "khoảng 2 tháng",
-    "evidence": [
-     {
-      "segment_id": "s4",
-      "quote": "khoảng 2 tháng nay"
-     }
-    ]
-   },
-   {
-    "name": "pain_vas",
-    "status": "present",
-    "value": 7,
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s5",
-      "quote": "chấm điểm từ 0 đến 10"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s6",
-      "quote": "Chắc 7"
-     }
-    ]
-   },
-   {
-    "name": "numbness",
-    "status": "negative",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s7",
-      "quote": "Có tê hay yếu chân không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s8",
-      "quote": "không tê"
-     }
-    ]
-   },
-   {
-    "name": "weakness",
-    "status": "negative",
-    "evidence": [
-     {
-      "segment_id": "s7",
-      "quote": "Có tê hay yếu chân không"
-     },
-     {
-      "segment_id": "s8",
-      "quote": "cũng không yếu"
-     }
-    ]
-   },
-   {
-    "name": "previous_surgery",
-    "status": "present",
-    "value": "mổ đẻ năm 2022",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s9",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s10",
-      "quote": "Em mổ đẻ năm 2022"
-     }
-    ]
-   },
-   {
-    "name": "allergies",
-    "status": "present",
-    "value": "penicillin",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s11",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s12",
-      "quote": "dị ứng penicillin"
-     }
-    ]
-   },
-   {
-    "name": "prior_treatment",
-    "status": "present",
-    "value": "vật lý trị liệu 4 tuần, đỡ ít",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s13",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s14",
-      "quote": "tập vật lý trị liệu 4 tuần mà đỡ ít"
-     }
-    ]
-   },
-   {
-    "name": "straight_leg_raise",
-    "status": "positive",
-    "value": "dương tính 60 độ bên phải",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s15",
-      "quote": "SLR dương tính 60 độ bên phải"
-     }
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s16",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s17",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s18",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s19",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s20",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s21",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s22",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s23",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s24",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s25",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s26",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s27",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s28",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s29",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s30",
+      "speaker": "BS"
+    }
+  ],
+  "transcript": {
+    "dictation_id": "DICT_MOCK_007",
+    "language": "vi",
+    "asr_model": "gold",
+    "segments": [
+      {
+        "segment_id": "s1",
+        "start_s": 0.0,
+        "end_s": 2.1,
+        "text": "Chị mang thai mấy tuần rồi?"
+      },
+      {
+        "segment_id": "s2",
+        "start_s": 2.7,
+        "end_s": 4.2,
+        "text": "Dạ 20 tuần ạ."
+      },
+      {
+        "segment_id": "s3",
+        "start_s": 4.8,
+        "end_s": 6.3,
+        "text": "Chị đau thế nào?"
+      },
+      {
+        "segment_id": "s4",
+        "start_s": 6.9,
+        "end_s": 11.8,
+        "text": "Em đau ở mông, lan xuống mặt sau đùi phải, khoảng 2 tháng nay."
+      },
+      {
+        "segment_id": "s5",
+        "start_s": 12.4,
+        "end_s": 15.5,
+        "text": "Đau nhiều không, chấm điểm từ 0 đến 10?"
+      },
+      {
+        "segment_id": "s6",
+        "start_s": 16.1,
+        "end_s": 17.6,
+        "text": "Chắc 7."
+      },
+      {
+        "segment_id": "s7",
+        "start_s": 18.2,
+        "end_s": 20.3,
+        "text": "Có tê hay yếu chân không?"
+      },
+      {
+        "segment_id": "s8",
+        "start_s": 20.9,
+        "end_s": 23.0,
+        "text": "Dạ không tê, cũng không yếu."
+      },
+      {
+        "segment_id": "s9",
+        "start_s": 23.6,
+        "end_s": 26.0,
+        "text": "Trước đây chị có mổ gì chưa?"
+      },
+      {
+        "segment_id": "s10",
+        "start_s": 26.6,
+        "end_s": 28.4,
+        "text": "Em mổ đẻ năm 2022."
+      },
+      {
+        "segment_id": "s11",
+        "start_s": 29.0,
+        "end_s": 30.8,
+        "text": "Có dị ứng thuốc không?"
+      },
+      {
+        "segment_id": "s12",
+        "start_s": 31.4,
+        "end_s": 32.9,
+        "text": "Em dị ứng penicillin."
+      },
+      {
+        "segment_id": "s13",
+        "start_s": 33.5,
+        "end_s": 35.3,
+        "text": "Đã điều trị gì chưa?"
+      },
+      {
+        "segment_id": "s14",
+        "start_s": 35.9,
+        "end_s": 39.7,
+        "text": "Em tập vật lý trị liệu 4 tuần mà đỡ ít."
+      },
+      {
+        "segment_id": "s15",
+        "start_s": 40.3,
+        "end_s": 43.4,
+        "text": "Ngoài mổ đẻ, chị có bệnh gì khác không?"
+      },
+      {
+        "segment_id": "s16",
+        "start_s": 44.0,
+        "end_s": 45.5,
+        "text": "Dạ không, em khỏe."
+      },
+      {
+        "segment_id": "s17",
+        "start_s": 46.1,
+        "end_s": 48.2,
+        "text": "Hiện chị đang uống thuốc gì?"
+      },
+      {
+        "segment_id": "s18",
+        "start_s": 48.8,
+        "end_s": 51.6,
+        "text": "Em chỉ uống viên sắt với canxi bầu."
+      },
+      {
+        "segment_id": "s19",
+        "start_s": 52.2,
+        "end_s": 54.6,
+        "text": "Đau kiểu gì, lúc nào nặng hơn?"
+      },
+      {
+        "segment_id": "s20",
+        "start_s": 55.2,
+        "end_s": 59.7,
+        "text": "Đau nhói như điện giật, ngồi lâu hay trở mình là đau hơn."
+      },
+      {
+        "segment_id": "s21",
+        "start_s": 60.3,
+        "end_s": 68.0,
+        "text": "2 tuần nay chị có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?"
+      },
+      {
+        "segment_id": "s22",
+        "start_s": 68.6,
+        "end_s": 70.1,
+        "text": "Không ạ."
+      },
+      {
+        "segment_id": "s23",
+        "start_s": 70.7,
+        "end_s": 76.3,
+        "text": "2 tuần nay chị có sốt, ho, khó thở, nổi ban hay tiêu chảy gì không?"
+      },
+      {
+        "segment_id": "s24",
+        "start_s": 76.9,
+        "end_s": 78.4,
+        "text": "Không có ạ."
+      },
+      {
+        "segment_id": "s25",
+        "start_s": 79.0,
+        "end_s": 86.0,
+        "text": "Khám SLR dương tính 60 độ bên phải. Chị 31 tuổi nhé. Vì đang mang thai nên chưa chụp MRI."
+      },
+      {
+        "segment_id": "s26",
+        "start_s": 86.6,
+        "end_s": 93.9,
+        "text": "Điều dưỡng đo: mạch 86, huyết áp 110/70, nhiệt độ 36,8 độ, nhịp thở 18, SpO2 99%. Chị nặng bao nhiêu?"
+      },
+      {
+        "segment_id": "s27",
+        "start_s": 94.5,
+        "end_s": 96.9,
+        "text": "Em cao 1m60, giờ nặng 62 cân."
+      },
+      {
+        "segment_id": "s28",
+        "start_s": 97.5,
+        "end_s": 101.0,
+        "text": "Da niêm hồng, không phù. Tim đều, phổi không rales."
+      },
+      {
+        "segment_id": "s29",
+        "start_s": 101.6,
+        "end_s": 107.2,
+        "text": "Chẩn đoán ban đầu: đau thần kinh tọa phải ở phụ nữ mang thai 20 tuần."
+      },
+      {
+        "segment_id": "s30",
+        "start_s": 107.8,
+        "end_s": 125.3,
+        "text": "Chị tiếp tục vật lý trị liệu, tập bài tập cho bà bầu, nằm nghiêng trái. Đau thì chỉ dùng paracetamol đúng liều, không tự dùng thuốc chống viêm. Có yếu chân hay rối loạn tiểu tiện thì đến khám ngay, 2 tuần nữa tái khám cùng bác sĩ sản."
+      }
     ]
-   },
-   {
-    "name": "age_years",
-    "status": "present",
-    "value": 31,
-    "evidence": [
-     {
-      "segment_id": "s15",
-      "quote": "31 tuổi"
-     }
+  },
+  "gold": {
+    "case_id": "MOCK_V2T_007",
+    "dictation_id": "DICT_MOCK_007",
+    "fields": [
+      {
+        "name": "pregnancy",
+        "status": "positive",
+        "value": "20 tuần",
+        "evidence": [
+          {
+            "segment_id": "s1",
+            "quote": "Chị mang thai mấy tuần rồi"
+          },
+          {
+            "segment_id": "s2",
+            "quote": "20 tuần"
+          }
+        ]
+      },
+      {
+        "name": "chief_complaint",
+        "status": "present",
+        "value": "đau mông lan xuống mặt sau đùi phải",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "đau ở mông, lan xuống mặt sau đùi phải"
+          }
+        ]
+      },
+      {
+        "name": "radiating_pain",
+        "status": "positive",
+        "value": "xuống mặt sau đùi phải",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "lan xuống mặt sau đùi phải"
+          }
+        ]
+      },
+      {
+        "name": "symptom_duration",
+        "status": "present",
+        "value": "khoảng 2 tháng",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "khoảng 2 tháng nay"
+          }
+        ]
+      },
+      {
+        "name": "pain_vas",
+        "status": "present",
+        "value": 7,
+        "evidence": [
+          {
+            "segment_id": "s5",
+            "quote": "chấm điểm từ 0 đến 10"
+          },
+          {
+            "segment_id": "s6",
+            "quote": "Chắc 7"
+          }
+        ]
+      },
+      {
+        "name": "numbness",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s7",
+            "quote": "Có tê hay yếu chân không"
+          },
+          {
+            "segment_id": "s8",
+            "quote": "không tê"
+          }
+        ]
+      },
+      {
+        "name": "weakness",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s7",
+            "quote": "Có tê hay yếu chân không"
+          },
+          {
+            "segment_id": "s8",
+            "quote": "cũng không yếu"
+          }
+        ]
+      },
+      {
+        "name": "previous_surgery",
+        "status": "present",
+        "value": "mổ đẻ năm 2022",
+        "evidence": [
+          {
+            "segment_id": "s10",
+            "quote": "Em mổ đẻ năm 2022"
+          }
+        ]
+      },
+      {
+        "name": "allergies",
+        "status": "present",
+        "value": "penicillin",
+        "evidence": [
+          {
+            "segment_id": "s12",
+            "quote": "dị ứng penicillin"
+          }
+        ]
+      },
+      {
+        "name": "prior_treatment",
+        "status": "present",
+        "value": "vật lý trị liệu 4 tuần, đỡ ít",
+        "evidence": [
+          {
+            "segment_id": "s14",
+            "quote": "tập vật lý trị liệu 4 tuần mà đỡ ít"
+          }
+        ]
+      },
+      {
+        "name": "straight_leg_raise",
+        "status": "positive",
+        "value": "dương tính 60 độ bên phải",
+        "evidence": [
+          {
+            "segment_id": "s25",
+            "quote": "SLR dương tính 60 độ bên phải"
+          }
+        ]
+      },
+      {
+        "name": "age_years",
+        "status": "present",
+        "value": 31,
+        "evidence": [
+          {
+            "segment_id": "s25",
+            "quote": "31 tuổi"
+          }
+        ]
+      },
+      {
+        "name": "medical_history",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s16",
+            "quote": "em khỏe"
+          }
+        ],
+        "value": "không có bệnh khác"
+      },
+      {
+        "name": "current_medications",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s18",
+            "quote": "uống viên sắt với canxi bầu"
+          }
+        ],
+        "value": "viên sắt, canxi"
+      },
+      {
+        "name": "fever",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "có sốt, ho"
+          },
+          {
+            "segment_id": "s24",
+            "quote": "Không có ạ"
+          }
+        ]
+      },
+      {
+        "name": "weight_kg",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s27",
+            "quote": "nặng 62 cân"
+          }
+        ],
+        "value": 62
+      },
+      {
+        "name": "working_diagnosis",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s29",
+            "quote": "đau thần kinh tọa phải ở phụ nữ mang thai 20 tuần"
+          }
+        ],
+        "value": "đau thần kinh tọa phải ở phụ nữ mang thai 20 tuần"
+      },
+      {
+        "name": "clinician_notes",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s30",
+            "quote": "Chị tiếp tục vật lý trị liệu, tập bài tập cho bà bầu, nằm nghiêng trái"
+          }
+        ],
+        "value": "vật lý trị liệu, nằm nghiêng trái, chỉ dùng paracetamol; tái khám 2 tuần cùng bác sĩ sản"
+      }
     ]
-   }
-  ]
- }
+  }
 }

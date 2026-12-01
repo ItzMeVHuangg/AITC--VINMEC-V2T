@@ -9,5 +9,15 @@ BS: Bà có bệnh gì?
 BN: Tôi bị tiểu đường lâu rồi, với viêm khớp dạng thấp, uống corticoid mấy năm nay.
 BS: Có sụt cân không? Có ai nói bà bị ung thư bao giờ chưa?
 BN: Không sụt cân. Ung thư thì không.
+BS: Bà có dị ứng thuốc gì không?
+BN: Không, tôi không dị ứng.
+BS: 2 tuần nay bà có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?
+BN: Không, tôi ở nhà.
+BS: Ngoài chuyện đó, 2 tuần nay bà có ho, khó thở, nổi ban hay tiêu chảy gì không?
+BN: Không, chỉ sốt thôi.
 BS: Khám sức cơ hai chân 5/5, cảm giác bình thường, không rối loạn cơ tròn. CRP tăng cao.
 BS: Nghi viêm đĩa đệm đốt sống, cho chụp MRI có thuốc.
+BS: Điều dưỡng đo: mạch 96, huyết áp 130/80, nhiệt độ 37,9 độ, nhịp thở 20, SpO2 96%. Bà nặng bao nhiêu?
+BN: Tôi nặng 52 cân.
+BS: Da niêm hồng nhạt, gõ đau cột sống thắt lưng. Tim nhanh đều, phổi không rales.
+BS: Bà nhập viện, cấy máu hai mẫu trước khi dùng kháng sinh, kiểm soát đường huyết, không tự ngừng corticoid. Tôi mời nội cơ xương khớp hội chẩn.

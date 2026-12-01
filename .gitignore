@@ -40,3 +40,4 @@ frontend/dist/
 *.bin
 *.safetensors
 *.gguf
+/eval/scripts/originals/

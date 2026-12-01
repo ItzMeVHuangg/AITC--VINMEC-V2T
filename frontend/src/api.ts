@@ -1,7 +1,5 @@
 import type {
-  DictationResult, ExportResponse, FieldSpec, FormDraft, Health, OutpatientCatalog, OutpatientDraft,
-  ReviewDecision, ReviewedVisit, Sample, Segment, SuggestionDecision, SuggestionRun, Transcript,
-  KnowledgeEvaluation, KnowledgeImportResult,
+  DictationResult, Doctor, ExportResponse, FieldSpec, FormDraft, Health, KnowledgeEvaluation, KnowledgeImportResult, OutpatientCatalog, OutpatientDraft, Patient, ReviewDecision, ReviewedVisit, Sample, Segment, SuggestionDecision, SuggestionRun, Transcript,
 } from "./types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -28,6 +26,8 @@ export const api = {
   catalog: () => call<FieldSpec[]>("/v2t/v1/catalog"),
   samples: () => call<Sample[]>("/v2t/v1/samples").catch(() => [] as Sample[]),
   outpatientCatalog: () => call<OutpatientCatalog>("/v2t/v2/outpatient/catalog"),
+  patients: () => call<Patient[]>("/v2t/v2/patients"),
+  doctors: () => call<Doctor[]>("/v2t/v2/doctors").catch(() => [] as Doctor[]),
   outpatientDraft: ({ draft, transcript }: DictationResult) => postJson<OutpatientDraft>("/v2t/v2/outpatient/drafts", { draft, transcript }),
   suggestions: (visit: ReviewedVisit) => postJson<SuggestionRun>("/v2t/v2/outpatient/suggestions", visit),
   evaluateKnowledge: () => postJson<KnowledgeEvaluation>("/v2t/v2/knowledge/evaluate", {}),

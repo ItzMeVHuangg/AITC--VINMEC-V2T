@@ -56,7 +56,7 @@ def _t(fields: str | tuple[str, ...], *phrases: str, requires: tuple[str, ...] =
 FINDING_TRIGGERS: tuple[Trigger, ...] = tuple(
     _t("radiating_pain", "đau lan", "lan xuống", "lan ra", "lan tới", "lan dọc", "đau kiểu rễ", "radiating", "radiates")
     + _t("numbness", "tê bì", "tê", "dị cảm", "numbness", "numb", excludes=("gây tê", "thuốc tê"))
-    + _t("weakness", "yếu cơ", "yếu liệt", "yếu", "weakness", "weak", excludes=("yếu tố",))
+    + _t("weakness", "yếu cơ", "yếu liệt", "yếu", "weakness", "weak", excludes=("yếu tố", "chủ yếu", "thận yếu"))
     + _t("straight_leg_raise", "nghiệm pháp nâng chân thẳng", "nâng chân thẳng", "Lasègue", "SLR", "straight leg raise")
     + _t("bowel_bladder_symptoms", "rối loạn cơ tròn", "rối loạn đại tiểu tiện", "rối loạn tiểu tiện", "bí tiểu",
          "tiểu không tự chủ", "đại tiện không tự chủ", "són tiểu", "bowel or bladder dysfunction",

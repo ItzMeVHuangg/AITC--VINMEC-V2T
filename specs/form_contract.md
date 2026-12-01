@@ -8,7 +8,7 @@ This describes the specialty draft and v1 export. The three-form layout, reviewe
 **53 fields** in 7 groups: `symptoms` (6), `neuro_exam` (6), `history` (5), `paraclinical` (4, all `multiple`),
 `assessment` (3), `red_flags` (22), `medication_safety` (7). Edited by hand; `test_catalog_is_valid` checks unique
 snake_case names, known groups, Vietnamese labels, ranges for `number` fields and `multiple` only on `text` fields.
-Display order of groups in the UI: `frontend/src/lib/format.ts` (`GROUPS`).
+The UI does not show these groups: a recorded field is shown inside an outpatient field (`frontend/src/lib/sections.ts`, ADR 11).
 
 ## Status
 

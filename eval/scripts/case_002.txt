@@ -11,5 +11,21 @@ BS: Chị bao nhiêu tuổi?
 BN: 38.
 BS: Sốt không?
 BN: Không, không sốt.
+BS: Chị có bệnh gì từ trước không?
+BN: Dạ không, em vẫn khỏe.
+BS: Có dị ứng thuốc gì không?
+BN: Không ạ.
+BS: Mấy hôm nay chị có uống thuốc gì không?
+BN: Em có uống mấy viên giảm đau mua ở hiệu thuốc, không đỡ mấy.
+BS: Chị có đang mang thai hay cho con bú không?
+BN: Dạ không, cả hai đều không.
+BS: 2 tuần nay chị có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?
+BN: Không ạ, em ở nhà suốt.
+BS: Ngoài chuyện đó, 2 tuần nay chị có ho, khó thở, nổi ban hay tiêu chảy gì không?
+BN: Không có ạ.
 BS: Rồi, khám thấy sức cơ hai chân 3/5, giảm cảm giác vùng tầng sinh môn, phản xạ gót giảm hai bên.
 BS: Cái này nghi hội chứng chùm đuôi ngựa, phải chụp MRI cấp cứu ngay.
+BS: Điều dưỡng đo rồi: mạch 92, huyết áp 130/85, nhiệt độ 37 độ, nhịp thở 18, SpO2 98%. Chị nặng bao nhiêu cân?
+BN: Em cao 1m58, nặng 55 cân.
+BS: Da niêm hồng, không phù. Tim đều, phổi không rales. Cầu bàng quang căng.
+BS: Tôi đặt sonde tiểu cho chị, chuyển sang cấp cứu chụp MRI ngay và mời ngoại thần kinh hội chẩn mổ cấp cứu. Từ giờ chị nhịn ăn uống nhé.

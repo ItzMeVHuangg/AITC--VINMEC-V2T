@@ -4,6 +4,7 @@ import { entriesByTurn } from "../lib/fields";
 import { SPEAKER_VI, fmtClock } from "../lib/format";
 import type { Turn } from "../types";
 import { StartCard } from "./Console";
+import { PatientPicker } from "./PatientPicker";
 
 /** Marks the selected entry's quotes inside a turn (case-insensitive, verbatim). */
 function Highlighted({ text, quotes }: { text: string; quotes: string[] }) {
@@ -96,7 +97,7 @@ export function Conversation() {
   return (
     <>
       <div className="talk-head">
-        <h2 id="talk-title">Cuộc trò chuyện</h2>
+        <h2 id="talk-title">{idle && !ctl.patient ? "Chọn bệnh nhân" : "Cuộc trò chuyện"}</h2>
         {spoken > 0 && <span className="muted">{spoken} lượt nói</span>}
       </div>
       <div
@@ -108,7 +109,7 @@ export function Conversation() {
         }}
       >
         {idle ? (
-          <StartCard />
+          ctl.patient ? <StartCard /> : <PatientPicker />
         ) : (
           <ol className="turns">
             {ctl.turns.map((t) => (
@@ -116,7 +117,7 @@ export function Conversation() {
                 key={t.id}
                 turn={t}
                 quotes={evidence.filter((e) => e.segment_id === t.id).map((e) => e.quote)}
-                captured={(byTurn.get(t.id) ?? []).map((key) => ({ key, label: ctl.catalog[ctl.fields.get(key)!.f.name]?.label_vi ?? key }))}
+                captured={(byTurn.get(t.id) ?? []).map((key) => ({ key, label: ctl.fieldLabel(ctl.fields.get(key)!.f.name) }))}
               />
             ))}
           </ol>

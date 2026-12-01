@@ -90,13 +90,28 @@ _YES_NO_QUESTION = re.compile(r"(?<!\w)có(?!\w)(?!\s*,).*(?<!\w)(?:không|chưa
 _ANSWER_MARK = re.compile(r"(?<!\w)thì\s+(?:không|chưa)(?!\w)", re.IGNORECASE)
 
 
+# Conditional advice (return precautions): "nếu chân yếu đi thì vào viện ngay", "có yếu tay thì khám ngay",
+# "If your arm gets weak, come back". It names findings the patient does not have. A patient's own conditional
+# ("đi bộ lâu thì đau tăng") has no action to take, so it still counts.
+_ACTION = (r"(?:vào viện|đến viện|nhập viện|đi khám|đến khám|khám ngay|khám lại|tái khám|báo|gọi|quay lại|đưa|"
+           r"liên hệ|cấp cứu|come back|call|seek|go to|return)")
+_CONDITIONAL_ADVICE = re.compile(
+    rf"(?<!\w)thì\s+(?:\S+\s+){{0,3}}?{_ACTION}(?!\w)"
+    rf"|(?<!\w)(?:nếu|hễ|if)(?!\w).*(?<!\w){_ACTION}(?!\w)"
+    r"|(?<!\w)unless(?!\w)",
+    re.IGNORECASE,
+)
+
+
 def _question_spans(text: str) -> list[tuple[int, int]]:
-    """Sentences that are questions ("Có sốt không?") — never evidence of a finding or a value by themselves."""
+    """Questions ("Có sốt không?") and conditional advice: never evidence of a finding or a value by themselves."""
     spans = []
     for m in _SENTENCE.finditer(text):
         a, b = m.start(), m.end()
         nxt = text[b:b + 1]
-        if nxt == "?" or (_YES_NO_QUESTION.search(text[a:b]) and not _ANSWER_MARK.search(text[a:b])):
+        sentence = text[a:b]
+        if (nxt == "?" or (_YES_NO_QUESTION.search(sentence) and not _ANSWER_MARK.search(sentence))
+                or _CONDITIONAL_ADVICE.search(sentence)):
             spans.append((a, b))
     return spans
 

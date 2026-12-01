@@ -130,3 +130,21 @@ def test_questions_are_not_findings(text):
 )
 def test_conversational_answers(text, name, status):
     assert run(text)[name].status.value == status
+
+
+@pytest.mark.parametrize("text", [
+    "Nếu chân yếu đi hoặc bí tiểu thì vào viện ngay.",
+    "Có yếu tay thì khám ngay, hẹn hai tuần.",
+    "Đau đầu tăng hay nôn nhiều thì báo ngay.",
+    "If your arm gets weak or you have trouble walking, come back right away.",
+    "No MRI for now unless you get weakness or bladder problems.",
+])
+def test_return_precautions_are_not_findings(text):
+    """Advice names findings the patient does not have (T-045)."""
+    fields = run(text)
+    assert not {"weakness", "bowel_bladder_symptoms", "repeated_vomiting"} & fields.keys()
+
+
+def test_patient_conditional_and_chu_yeu_stay_correct():
+    assert run("Đi bộ lâu thì đau tăng, tê chân trái.")["numbness"].status == "positive"
+    assert "weakness" not in run("6 điểm, có hôm 7, mà chủ yếu là 6.")

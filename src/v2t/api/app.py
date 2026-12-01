@@ -22,7 +22,15 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from src.v2t.container import Settings, build_knowledge_import, build_service, build_treatment_service, service_from_env
+from src.v2t.container import (
+    Settings,
+    build_doctor_directory,
+    build_knowledge_import,
+    build_patient_directory,
+    build_service,
+    build_treatment_service,
+    service_from_env,
+)
 from src.v2t.contract.catalog import field_specs, load_catalog
 from src.v2t.contract.draft import FormDraft, Transcript, to_export, ungrounded_fields
 from src.v2t.contract.outpatient_catalog import catalog as outpatient_catalog
@@ -109,6 +117,8 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
     app = FastAPI(title="Clinical AI Assistant", version="0.3.0",
                   description="Outpatient visit speech → grounded draft of the neurosurgery form → clinician review.")
     treatment = build_treatment_service(settings)
+    patients = build_patient_directory(settings)
+    doctors = build_doctor_directory(settings)
     knowledge = build_knowledge_import(settings)
 
     def guard(case_id: str) -> None:
@@ -217,6 +227,30 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
     def form_layout():
         return outpatient_catalog()
 
+    @app.get("/v2t/v2/patients")
+    def patient_list() -> list[dict]:
+        """Patients a visit can start from (ADR 12). Synthetic only until department approval (invariant 5)."""
+        return [p.model_dump() for p in patients.list()]
+
+    @app.get("/v2t/v2/doctors")
+    def doctor_list() -> list[dict]:
+        """Doctors who can examine (ADR 13), with specialty, clinic and default phrases."""
+        return [d.model_dump() for d in doctors.list()]
+
+    def reviewed_with_patient(body: ReviewedVisit) -> dict:
+        patient = None
+        if body.patient_id is not None:
+            guard(body.patient_id)
+            patient = patients.get(body.patient_id)
+            if patient is None:
+                raise ValueError("unknown patient")
+        doctor = None
+        if body.doctor_id is not None:
+            doctor = doctors.get(body.doctor_id)
+            if doctor is None:
+                raise ValueError("unknown doctor")
+        return reviewed_record(body, patient, doctor)
+
     @app.post("/v2t/v2/outpatient/drafts")
     def outpatient_draft(body: OutpatientDraftRequest):
         guard(body.draft.case_id)
@@ -237,7 +271,7 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
     def suggestions(body: ReviewedVisit):
         guard(body.draft.case_id)
         try:
-            reviewed = reviewed_record(body)
+            reviewed = reviewed_with_patient(body)
         except ValueError as exc:
             raise HTTPException(422, "Dữ liệu hoặc quyết định duyệt hồ sơ không hợp lệ.") from exc
         return treatment.suggest(reviewed)
@@ -246,7 +280,7 @@ def create_app(service: DictationService, settings: Settings, web_dir: Path | No
     def export_outpatient(body: OutpatientExport):
         guard(body.draft.case_id)
         try:
-            reviewed = reviewed_record(body)
+            reviewed = reviewed_with_patient(body)
             form = treatment.export(body, reviewed)
         except ValueError as exc:
             raise HTTPException(422, "Hồ sơ hoặc quyết định duyệt đã đổi hoặc không hợp lệ.") from exc

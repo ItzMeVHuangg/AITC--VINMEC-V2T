@@ -115,7 +115,7 @@ a `segment_id` + timestamps → used as `evidence` and to replay the exact segme
   normalized text is shown, the raw ASR text on hover; low-confidence turns say "nghe lại"). Under each turn, ink chips
   name the entries written from it (`entriesByTurn`); a chip turns green / struck through with the review decision and
   clicking it scrolls the sheet to that entry and focuses it.
-- Right: the **whole printed outpatient form** (53 fields in 7 sections, single column, blank lines and Có / Không /
+- Right: the **three printed outpatient forms** (ADR 11; recorded specialty fields appear inside their outpatient field, single column, blank lines and Có / Không /
   Chưa khám boxes) shown from the start, so filling never shifts the layout. New or changed entries are
   written in blue "draft ink" (typed in, boxes ticked, a fading highlighter wash); the sheet follows the newest entry on
   wide screens unless the doctor scrolled in the last 8 s. "Chỉ hiện mục đã ghi" hides empty fields.

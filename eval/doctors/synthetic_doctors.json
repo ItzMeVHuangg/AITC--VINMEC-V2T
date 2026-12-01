@@ -1,0 +1,25 @@
+[
+  {"doctor_id": "MOCK_BS-01", "name": "Nguyễn Văn An", "title": "BS.CKII", "specialty": "Ngoại thần kinh, cột sống",
+   "clinic": "Phòng khám Ngoại thần kinh 3",
+   "phrases": {
+     "general_exam": ["Tỉnh, tiếp xúc tốt. Da niêm mạc hồng. Không phù, không xuất huyết dưới da."],
+     "cardiopulmonary_exam": ["Tim đều, T1 T2 rõ. Phổi thông khí đều hai bên, không rales."],
+     "specialty_exam": ["Không có dấu hiệu chèn ép tủy. Sức cơ tứ chi 5/5, phản xạ gân xương đều hai bên."],
+     "follow_up": ["Tái khám sau 2 tuần hoặc sớm hơn nếu đau tăng, yếu chân, tê vùng tầng sinh môn, rối loạn tiểu tiện.",
+                   "Hạn chế mang vác nặng, tránh cúi gập người đột ngột."],
+     "treatment_direction": ["Điều trị nội khoa bảo tồn, phục hồi chức năng. Đánh giá lại sau 2 tuần."]
+   }},
+  {"doctor_id": "MOCK_BS-02", "name": "Trần Thu Hằng", "title": "ThS.BS", "specialty": "Thần kinh",
+   "clinic": "Phòng khám Thần kinh 1",
+   "phrases": {
+     "general_exam": ["Tỉnh, Glasgow 15 điểm. Không sốt. Da niêm mạc hồng."],
+     "specialty_exam": ["Không dấu thần kinh khu trú. Không dấu màng não. Đồng tử hai bên đều, phản xạ ánh sáng tốt."],
+     "follow_up": ["Tái khám sau 1 tháng. Đến ngay cơ sở y tế nếu đau đầu dữ dội đột ngột, co giật, yếu liệt."]
+   }},
+  {"doctor_id": "MOCK_BS-03", "name": "Lê Quang Minh", "title": "BS.CKI", "specialty": "Chấn thương chỉnh hình",
+   "clinic": "Phòng khám Chấn thương 2",
+   "phrases": {
+     "general_exam": ["Tỉnh, tiếp xúc tốt. Không có dấu hiệu chấn thương phối hợp."],
+     "follow_up": ["Tái khám sau 1 tuần để đánh giá lại. Chườm lạnh 15 phút, 3 lần/ngày trong 48 giờ đầu."]
+   }}
+]

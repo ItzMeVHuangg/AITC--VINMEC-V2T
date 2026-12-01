@@ -1,326 +1,493 @@
 {
- "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
- "case_id": "MOCK_V2T_003",
- "style": "C1",
- "format": "conversation",
- "language_mix": "vi-en",
- "topic": "Bệnh lý tủy cổ",
- "script": [
-  {
-   "segment_id": "s1",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s2",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s3",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s4",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s5",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s6",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s7",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s8",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s9",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s10",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s11",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s12",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s13",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s14",
-   "speaker": "BS"
-  }
- ],
- "transcript": {
-  "dictation_id": "DICT_MOCK_003",
-  "language": "vi",
-  "asr_model": "gold",
-  "segments": [
-   {
-    "segment_id": "s1",
-    "start_s": 0.0,
-    "end_s": 1.8,
-    "text": "Bác 62 tuổi đúng không ạ?"
-   },
-   {
-    "segment_id": "s2",
-    "start_s": 2.4,
-    "end_s": 3.6,
-    "text": "Ừ, 62."
-   },
-   {
-    "segment_id": "s3",
-    "start_s": 4.2,
-    "end_s": 5.7,
-    "text": "Bác thấy khó chịu gì?"
-   },
-   {
-    "segment_id": "s4",
-    "start_s": 6.3,
-    "end_s": 13.0,
-    "text": "Tôi bị tê hai bàn tay, cầm cái đũa cũng khó, cài cúc áo không được, đi đứng thì cứ loạng choạng."
-   },
-   {
-    "segment_id": "s5",
-    "start_s": 13.6,
-    "end_s": 15.4,
-    "text": "Bị khoảng bao lâu rồi bác?"
-   },
-   {
-    "segment_id": "s6",
-    "start_s": 16.0,
-    "end_s": 18.7,
-    "text": "Phải đến nửa năm, mà dạo này nặng hơn."
-   },
-   {
-    "segment_id": "s7",
-    "start_s": 19.3,
-    "end_s": 21.6,
-    "text": "Có tiểu són hay bí tiểu gì không?"
-   },
-   {
-    "segment_id": "s8",
-    "start_s": 22.2,
-    "end_s": 23.9,
-    "text": "Không, cái đó thì không."
-   },
-   {
-    "segment_id": "s9",
-    "start_s": 24.5,
-    "end_s": 26.5,
-    "text": "Bác đang uống thuốc gì không?"
-   },
-   {
-    "segment_id": "s10",
-    "start_s": 27.1,
-    "end_s": 29.1,
-    "text": "Thuốc huyết áp, amlodipin ấy."
-   },
-   {
-    "segment_id": "s11",
-    "start_s": 29.7,
-    "end_s": 31.5,
-    "text": "Có dị ứng thuốc gì không?"
-   },
-   {
-    "segment_id": "s12",
-    "start_s": 32.1,
-    "end_s": 33.3,
-    "text": "Không có."
-   },
-   {
-    "segment_id": "s13",
-    "start_s": 33.9,
-    "end_s": 39.6,
-    "text": "Khám: Hoffmann dương tính hai bên, tăng phản xạ gân xương tứ chi, sức cơ tay 4/5."
-   },
-   {
-    "segment_id": "s14",
-    "start_s": 40.2,
-    "end_s": 45.3,
-    "text": "MRI cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy. Nghĩ bệnh lý tủy cổ."
-   }
-  ]
- },
- "gold": {
+  "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review. Covers the three outpatient forms and a treatment plan (T-045).",
   "case_id": "MOCK_V2T_003",
-  "dictation_id": "DICT_MOCK_003",
-  "fields": [
-   {
-    "name": "age_years",
-    "status": "present",
-    "value": 62,
-    "evidence": [
-     {
+  "style": "C1",
+  "format": "conversation",
+  "language_mix": "vi-en",
+  "topic": "Bệnh lý tủy cổ",
+  "script": [
+    {
       "segment_id": "s1",
-      "quote": "Bác 62 tuổi"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s2",
-      "quote": "62"
-     }
-    ]
-   },
-   {
-    "name": "chief_complaint",
-    "status": "present",
-    "value": "tê hai bàn tay, khó cầm đũa, khó cài cúc, đi loạng choạng",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s3",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s4",
-      "quote": "tê hai bàn tay, cầm cái đũa cũng khó, cài cúc áo không được, đi đứng thì cứ loạng choạng"
-     }
-    ]
-   },
-   {
-    "name": "numbness",
-    "status": "positive",
-    "value": "hai bàn tay",
-    "evidence": [
-     {
-      "segment_id": "s4",
-      "quote": "tê hai bàn tay"
-     }
-    ]
-   },
-   {
-    "name": "hand_clumsiness",
-    "status": "positive",
-    "evidence": [
-     {
-      "segment_id": "s4",
-      "quote": "cầm cái đũa cũng khó, cài cúc áo không được"
-     }
-    ]
-   },
-   {
-    "name": "gait_disturbance",
-    "status": "positive",
-    "evidence": [
-     {
-      "segment_id": "s4",
-      "quote": "đi đứng thì cứ loạng choạng"
-     }
-    ]
-   },
-   {
-    "name": "symptom_duration",
-    "status": "present",
-    "value": "nửa năm, dạo này nặng hơn",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s5",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s6",
-      "quote": "Phải đến nửa năm, mà dạo này nặng hơn"
-     }
-    ]
-   },
-   {
-    "name": "bowel_bladder_symptoms",
-    "status": "negative",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s7",
-      "quote": "Có tiểu són hay bí tiểu gì không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s8",
-      "quote": "Không, cái đó thì không"
-     }
-    ]
-   },
-   {
-    "name": "current_medications",
-    "status": "present",
-    "value": "amlodipin",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s9",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s10",
-      "quote": "Thuốc huyết áp, amlodipin"
-     }
-    ]
-   },
-   {
-    "name": "allergies",
-    "status": "present",
-    "value": "không",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s11",
-      "quote": "Có dị ứng thuốc gì không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s12",
-      "quote": "Không có"
-     }
-    ]
-   },
-   {
-    "name": "upper_motor_neuron_signs",
-    "status": "positive",
-    "value": "Hoffmann dương tính hai bên",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s13",
-      "quote": "Hoffmann dương tính hai bên"
-     }
-    ]
-   },
-   {
-    "name": "reflexes",
-    "status": "present",
-    "value": "tăng phản xạ gân xương tứ chi",
-    "evidence": [
-     {
-      "segment_id": "s13",
-      "quote": "tăng phản xạ gân xương tứ chi"
-     }
-    ]
-   },
-   {
-    "name": "motor_strength",
-    "status": "present",
-    "value": "tay 4/5",
-    "evidence": [
-     {
-      "segment_id": "s13",
-      "quote": "sức cơ tay 4/5"
-     }
-    ]
-   },
-   {
-    "name": "mri_report_text",
-    "status": "present",
-    "value": "cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy",
-    "evidence": [
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s14",
-      "quote": "MRI cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy"
-     }
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s15",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s16",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s17",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s18",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s19",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s20",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s21",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s22",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s23",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s24",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s25",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s26",
+      "speaker": "BS"
+    }
+  ],
+  "transcript": {
+    "dictation_id": "DICT_MOCK_003",
+    "language": "vi",
+    "asr_model": "gold",
+    "segments": [
+      {
+        "segment_id": "s1",
+        "start_s": 0.0,
+        "end_s": 2.1,
+        "text": "Bác 62 tuổi đúng không ạ?"
+      },
+      {
+        "segment_id": "s2",
+        "start_s": 2.7,
+        "end_s": 4.2,
+        "text": "Ừ, 62."
+      },
+      {
+        "segment_id": "s3",
+        "start_s": 4.8,
+        "end_s": 6.6,
+        "text": "Bác thấy khó chịu gì?"
+      },
+      {
+        "segment_id": "s4",
+        "start_s": 7.2,
+        "end_s": 14.9,
+        "text": "Tôi bị tê hai bàn tay, cầm cái đũa cũng khó, cài cúc áo không được, đi đứng thì cứ loạng choạng."
+      },
+      {
+        "segment_id": "s5",
+        "start_s": 15.5,
+        "end_s": 17.6,
+        "text": "Bị khoảng bao lâu rồi bác?"
+      },
+      {
+        "segment_id": "s6",
+        "start_s": 18.2,
+        "end_s": 21.3,
+        "text": "Phải đến nửa năm, mà dạo này nặng hơn."
+      },
+      {
+        "segment_id": "s7",
+        "start_s": 21.9,
+        "end_s": 24.7,
+        "text": "Có tiểu són hay bí tiểu gì không?"
+      },
+      {
+        "segment_id": "s8",
+        "start_s": 25.3,
+        "end_s": 27.1,
+        "text": "Không, cái đó thì không."
+      },
+      {
+        "segment_id": "s9",
+        "start_s": 27.7,
+        "end_s": 29.8,
+        "text": "Bác đang uống thuốc gì không?"
+      },
+      {
+        "segment_id": "s10",
+        "start_s": 30.4,
+        "end_s": 32.2,
+        "text": "Thuốc huyết áp, amlodipin ấy."
+      },
+      {
+        "segment_id": "s11",
+        "start_s": 32.8,
+        "end_s": 34.9,
+        "text": "Có dị ứng thuốc gì không?"
+      },
+      {
+        "segment_id": "s12",
+        "start_s": 35.5,
+        "end_s": 37.0,
+        "text": "Không có."
+      },
+      {
+        "segment_id": "s13",
+        "start_s": 37.6,
+        "end_s": 40.4,
+        "text": "Bác bị huyết áp bao lâu rồi ạ?"
+      },
+      {
+        "segment_id": "s14",
+        "start_s": 41.0,
+        "end_s": 44.5,
+        "text": "Huyết áp cao chục năm nay rồi, uống thuốc đều."
+      },
+      {
+        "segment_id": "s15",
+        "start_s": 45.1,
+        "end_s": 46.9,
+        "text": "Cổ bác có đau không?"
+      },
+      {
+        "segment_id": "s16",
+        "start_s": 47.5,
+        "end_s": 50.3,
+        "text": "Không đau, chỉ tê với vụng tay thôi."
+      },
+      {
+        "segment_id": "s17",
+        "start_s": 50.9,
+        "end_s": 58.6,
+        "text": "2 tuần nay bác có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?"
+      },
+      {
+        "segment_id": "s18",
+        "start_s": 59.2,
+        "end_s": 61.6,
+        "text": "Không, tôi ở nhà với con cháu."
+      },
+      {
+        "segment_id": "s19",
+        "start_s": 62.2,
+        "end_s": 67.8,
+        "text": "2 tuần nay bác có sốt, ho, khó thở, nổi ban hay tiêu chảy gì không?"
+      },
+      {
+        "segment_id": "s20",
+        "start_s": 68.4,
+        "end_s": 69.9,
+        "text": "Không có gì."
+      },
+      {
+        "segment_id": "s21",
+        "start_s": 70.5,
+        "end_s": 76.4,
+        "text": "Khám: Hoffmann dương tính hai bên, tăng phản xạ gân xương tứ chi, sức cơ tay 4/5."
+      },
+      {
+        "segment_id": "s22",
+        "start_s": 77.0,
+        "end_s": 82.9,
+        "text": "MRI cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy. Nghĩ bệnh lý tủy cổ."
+      },
+      {
+        "segment_id": "s23",
+        "start_s": 83.5,
+        "end_s": 92.6,
+        "text": "Điều dưỡng đo cho bác: mạch 80, huyết áp 140/85, nhiệt độ 36,6 độ, nhịp thở 18, SpO2 97%. Bác cao bao nhiêu, nặng bao nhiêu?"
+      },
+      {
+        "segment_id": "s24",
+        "start_s": 93.2,
+        "end_s": 95.3,
+        "text": "Tôi cao 1m65, nặng 62 cân."
+      },
+      {
+        "segment_id": "s25",
+        "start_s": 95.9,
+        "end_s": 99.4,
+        "text": "Toàn trạng ổn, không phù. Tim đều, phổi không rales."
+      },
+      {
+        "segment_id": "s26",
+        "start_s": 100.0,
+        "end_s": 114.0,
+        "text": "Tôi cho bác nhập viện, mời hội chẩn phẫu thuật giải ép tủy cổ. Trong lúc chờ bác đeo nẹp cổ mềm, tránh ngã, không xoa bóp hay bẻ cổ. Tuần sau có kết quả hội chẩn thì hẹn bác."
+      }
     ]
-   },
-   {
-    "name": "working_diagnosis",
-    "status": "present",
-    "value": "bệnh lý tủy cổ",
-    "evidence": [
-     {
-      "segment_id": "s14",
-      "quote": "Nghĩ bệnh lý tủy cổ"
-     }
+  },
+  "gold": {
+    "case_id": "MOCK_V2T_003",
+    "dictation_id": "DICT_MOCK_003",
+    "fields": [
+      {
+        "name": "age_years",
+        "status": "present",
+        "value": 62,
+        "evidence": [
+          {
+            "segment_id": "s1",
+            "quote": "Bác 62 tuổi"
+          },
+          {
+            "segment_id": "s2",
+            "quote": "62"
+          }
+        ]
+      },
+      {
+        "name": "chief_complaint",
+        "status": "present",
+        "value": "tê hai bàn tay, khó cầm đũa, khó cài cúc, đi loạng choạng",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "tê hai bàn tay, cầm cái đũa cũng khó, cài cúc áo không được, đi đứng thì cứ loạng choạng"
+          }
+        ]
+      },
+      {
+        "name": "numbness",
+        "status": "positive",
+        "value": "hai bàn tay",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "tê hai bàn tay"
+          }
+        ]
+      },
+      {
+        "name": "hand_clumsiness",
+        "status": "positive",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "cầm cái đũa cũng khó, cài cúc áo không được"
+          }
+        ]
+      },
+      {
+        "name": "gait_disturbance",
+        "status": "positive",
+        "evidence": [
+          {
+            "segment_id": "s4",
+            "quote": "đi đứng thì cứ loạng choạng"
+          }
+        ]
+      },
+      {
+        "name": "symptom_duration",
+        "status": "present",
+        "value": "nửa năm, dạo này nặng hơn",
+        "evidence": [
+          {
+            "segment_id": "s6",
+            "quote": "Phải đến nửa năm, mà dạo này nặng hơn"
+          }
+        ]
+      },
+      {
+        "name": "bowel_bladder_symptoms",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s7",
+            "quote": "Có tiểu són hay bí tiểu gì không"
+          },
+          {
+            "segment_id": "s8",
+            "quote": "Không, cái đó thì không"
+          }
+        ]
+      },
+      {
+        "name": "current_medications",
+        "status": "present",
+        "value": "amlodipin",
+        "evidence": [
+          {
+            "segment_id": "s10",
+            "quote": "Thuốc huyết áp, amlodipin"
+          }
+        ]
+      },
+      {
+        "name": "allergies",
+        "status": "present",
+        "value": "không",
+        "evidence": [
+          {
+            "segment_id": "s11",
+            "quote": "Có dị ứng thuốc gì không"
+          },
+          {
+            "segment_id": "s12",
+            "quote": "Không có"
+          }
+        ]
+      },
+      {
+        "name": "upper_motor_neuron_signs",
+        "status": "positive",
+        "value": "Hoffmann dương tính hai bên",
+        "evidence": [
+          {
+            "segment_id": "s21",
+            "quote": "Hoffmann dương tính hai bên"
+          }
+        ]
+      },
+      {
+        "name": "reflexes",
+        "status": "present",
+        "value": "tăng phản xạ gân xương tứ chi",
+        "evidence": [
+          {
+            "segment_id": "s21",
+            "quote": "tăng phản xạ gân xương tứ chi"
+          }
+        ]
+      },
+      {
+        "name": "motor_strength",
+        "status": "present",
+        "value": "tay 4/5",
+        "evidence": [
+          {
+            "segment_id": "s21",
+            "quote": "sức cơ tay 4/5"
+          }
+        ]
+      },
+      {
+        "name": "mri_report_text",
+        "status": "present",
+        "value": "cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy",
+        "evidence": [
+          {
+            "segment_id": "s22",
+            "quote": "MRI cột sống cổ hẹp ống sống C5-C6, có tín hiệu tủy"
+          }
+        ]
+      },
+      {
+        "name": "working_diagnosis",
+        "status": "present",
+        "value": "bệnh lý tủy cổ",
+        "evidence": [
+          {
+            "segment_id": "s22",
+            "quote": "Nghĩ bệnh lý tủy cổ"
+          }
+        ]
+      },
+      {
+        "name": "medical_history",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s14",
+            "quote": "Huyết áp cao chục năm nay rồi"
+          }
+        ],
+        "value": "tăng huyết áp"
+      },
+      {
+        "name": "fever",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s19",
+            "quote": "có sốt, ho"
+          },
+          {
+            "segment_id": "s20",
+            "quote": "Không có gì"
+          }
+        ]
+      },
+      {
+        "name": "weight_kg",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s24",
+            "quote": "nặng 62 cân"
+          }
+        ],
+        "value": 62
+      },
+      {
+        "name": "clinician_notes",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s26",
+            "quote": "Tôi cho bác nhập viện, mời hội chẩn phẫu thuật giải ép tủy cổ"
+          }
+        ],
+        "value": "nhập viện, hội chẩn phẫu thuật giải ép tủy cổ, đeo nẹp cổ mềm"
+      }
     ]
-   }
-  ]
- }
+  }
 }

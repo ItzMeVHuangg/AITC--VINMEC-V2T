@@ -14,13 +14,16 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.v2t.doctors import DEFAULT_DOCTORS, JsonDoctorDirectory
 from src.v2t.extract.composite import RulesThenLlmExtractor
 from src.v2t.extract.rules import RuleExtractor
 from src.v2t.knowledge_import import KnowledgeImport
 from src.v2t.normalize.lexicon import DEFAULT_LEXICON, load_lexicon
 from src.v2t.normalize.normalizer import RuleNormalizer
 from src.v2t.outpatient import SpokenExtractor, TreatmentService, load_references
+from src.v2t.patients import DEFAULT_PATIENTS, JsonPatientDirectory
 from src.v2t.pipeline import DictationService
+from src.v2t.ports import DoctorDirectory, PatientDirectory
 from src.v2t.treatment_rag import PassageStore, TreatmentRag
 from src.v2t.validate.checks import DEFAULT_LOW_CONFIDENCE
 
@@ -74,6 +77,8 @@ class Settings:
     treatment_supabase_url: str = ""
     treatment_supabase_key: str = ""
     knowledge_import_token: str = ""
+    patients_path: str = ""  # JSON patient directory; empty = the bundled synthetic patients
+    doctors_path: str = ""  # JSON doctor directory; empty = the bundled synthetic doctors
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -116,6 +121,8 @@ class Settings:
             treatment_supabase_url=e("SUPABASE_URL", ""),
             treatment_supabase_key=e("SUPABASE_SERVICE_KEY", ""),
             knowledge_import_token=e("V2T_KNOWLEDGE_IMPORT_TOKEN", ""),
+            patients_path=e("V2T_PATIENTS_PATH", ""),
+            doctors_path=e("V2T_DOCTORS_PATH", ""),
         )
 
     def describe(self) -> dict:
@@ -218,3 +225,19 @@ def build_knowledge_import(settings: Settings) -> KnowledgeImport:
     store = PassageStore(settings.treatment_supabase_url, settings.treatment_supabase_key)
     key = settings.openai_api_key if settings.provider == "openai" and settings.synthetic_only else ""
     return KnowledgeImport(store, settings.openai_base_url, key)
+
+
+def build_patient_directory(settings: Settings) -> PatientDirectory:
+    """Patient directory (ADR 12). In synthetic-only mode every patient id must carry the synthetic prefix."""
+    directory = JsonPatientDirectory(Path(settings.patients_path) if settings.patients_path else DEFAULT_PATIENTS)
+    if settings.synthetic_only and any(not p.patient_id.startswith("MOCK_") for p in directory.list()):
+        raise ConfigError("V2T_SYNTHETIC_ONLY: patient ids must start with MOCK_ (AGENT.md invariant 5)")
+    return directory
+
+
+def build_doctor_directory(settings: Settings) -> DoctorDirectory:
+    """Doctor directory (ADR 13). In synthetic-only mode every doctor id must carry the synthetic prefix."""
+    directory = JsonDoctorDirectory(Path(settings.doctors_path) if settings.doctors_path else DEFAULT_DOCTORS)
+    if settings.synthetic_only and any(not d.doctor_id.startswith("MOCK_") for d in directory.list()):
+        raise ConfigError("V2T_SYNTHETIC_ONLY: doctor ids must start with MOCK_ (AGENT.md invariant 5)")
+    return directory

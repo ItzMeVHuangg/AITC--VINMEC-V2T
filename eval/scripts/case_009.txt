@@ -11,6 +11,22 @@ BS: Any numbness or weakness?
 BN: Some numbness in my right thumb, but no weakness.
 BS: Any problems with bladder or bowel control?
 BN: No, none.
+BS: Any medical conditions I should know about?
+BN: No, I'm pretty healthy.
+BS: Any allergies to medications?
+BN: No allergies.
+BS: Are you taking anything for the pain?
+BN: Just ibuprofen when it's bad, it helps a bit.
+BS: What does the pain feel like?
+BN: Sharp and burning, it comes and goes, worse when I look up.
+BS: In the last two weeks, have you traveled anywhere or been around anyone who was sick?
+BN: No, I haven't.
+BS: Any fever, cough, shortness of breath, rash or diarrhea?
+BN: No, none of those.
 BS: How old are you?
 BN: 41.
 BS: Hoffmann is negative. Your MRI shows a C5-C6 disc herniation pressing on the right C6 root, so this is a cervical radiculopathy.
+BS: The nurse measured your pulse at 72, blood pressure 120/75, temperature 36.6, breathing rate 16 and oxygen 99%. How tall are you and how much do you weigh?
+BN: About 175 centimeters, and I weigh 72 kilos.
+BS: General exam is fine, no swelling. Heart is regular, lungs are clear.
+BS: We'll start with physiotherapy, neck exercises and short-term pain relief. Avoid heavy lifting. If your arm gets weak or you have trouble walking, come back right away. Follow-up in 4 weeks.

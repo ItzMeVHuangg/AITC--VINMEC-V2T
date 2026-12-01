@@ -19,19 +19,27 @@ export const STATUS_VI: Record<Status, string> = {
 
 export const SPEAKER_VI: Record<Exclude<Speaker, "">, string> = { doctor: "BS", patient: "BN", relative: "Người nhà" };
 
-/** [group, title on the form, short name for the section index] */
-export const GROUPS: [string, string, string][] = [
-  ["symptoms", "Triệu chứng", "Triệu chứng"],
-  ["neuro_exam", "Khám thần kinh", "Khám TK"],
-  ["history", "Tiền sử", "Tiền sử"],
-  ["paraclinical", "Cận lâm sàng", "CLS"],
-  ["red_flags", "Dấu hiệu cảnh báo", "Cảnh báo"],
-  ["medication_safety", "An toàn thuốc", "Thuốc"],
-  ["assessment", "Chẩn đoán", "Chẩn đoán"],
-];
-export const CHECKLIST_GROUPS = new Set(["red_flags"]);
-
 export const FIELD_WARN: Record<string, string> = {
   LOW_ASR_CONFIDENCE: "nghe lại",
   MIXED_MENTIONS: "nói nhiều lần khác nhau",
 };
+
+/** Completed years between an ISO birth date and a day (the patient's age at the visit). */
+export function ageOn(birthDate: string, on: Date): number {
+  const [y, m, d] = birthDate.split("-").map(Number);
+  const before = on.getMonth() + 1 < m || (on.getMonth() + 1 === m && on.getDate() < d);
+  return on.getFullYear() - y - (before ? 1 : 0);
+}
+
+/** Age as written on a form: children under two in months. */
+export function ageText(birthDate: string, on: Date): string {
+  const years = ageOn(birthDate, on);
+  if (years >= 2) return `${years} tuổi`;
+  const [y, m, d] = birthDate.split("-").map(Number);
+  const months = (on.getFullYear() - y) * 12 + on.getMonth() + 1 - m - (on.getDate() < d ? 1 : 0);
+  return `${Math.max(0, months)} tháng`;
+}
+
+/** Accent- and case-insensitive text for searching names ("nguyen van" finds "Nguyễn Văn"). */
+export const plain = (text: string) =>
+  text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();

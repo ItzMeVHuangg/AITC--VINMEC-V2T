@@ -1,6 +1,7 @@
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from src.v2t.api.app import create_app
@@ -10,6 +11,33 @@ from src.v2t.outpatient import DEMO, Reference, ReviewedVisit, SpokenExtractor, 
 from src.v2t.treatment_rag import Passage, PassageStore, TreatmentRag
 
 PREFIX = "/v2t/v2/outpatient"
+VITALS = "Điều dưỡng vừa đo cho anh: mạch 74, huyết áp 120/78, nhiệt độ 36,7 độ, nhịp thở 16, SpO2 98%."
+
+
+def legacy_accept(payload: dict, *names: str) -> list[dict]:
+    """Review decisions accepting the specialty draft entries with these names (VAS is a specialty entry)."""
+    return [{"index": i, "action": "accept"} for i, f in enumerate(payload["draft"]["fields"]) if f["name"] in names]
+
+
+class SpokenChat:
+    """Stands in for the chat model of the supplemental pass on the L4-L5 demo: ticks and numbers from sentences."""
+
+    def complete_json(self, _system, user, _schema):
+        segments = json.loads(user)["segments"]
+
+        def item(name, sentence, value=None):
+            segment = next(s["segment_id"] for s in segments if sentence in s["text"])
+            return {"name": name, "segment_id": segment, "quote": sentence, "value": value}
+
+        return json.dumps({"fields": [
+            item("allergy_status", "Không, tôi không dị ứng gì.", "Không"),
+            item("home_medication_status", "Không, tôi không uống thuốc gì cả.", "Không"),
+            item("pulse_bpm", VITALS, "74"), item("blood_pressure", VITALS, "120/78"),
+            item("temperature_c", VITALS, "36,7"), item("weight_kg", "Tôi cao 1m70, nặng 68 cân.", "68"),
+            item("travel_14d", "Không, tôi chỉ đi làm rồi về nhà.", "Không"),
+            item("oxygen_saturation", VITALS, "99"),  # not what was said: dropped
+            item("height_cm", "Anh cao, nặng bao nhiêu?", "170"),  # a question: dropped
+        ]})
 
 
 def test_supabase_retrieval_reads_and_ranks_passages_without_approval_filter(monkeypatch):
@@ -69,20 +97,22 @@ def test_rag_clone_retrieves_before_generation_and_exports_the_same_run(monkeypa
                   "segments": [{k: v for k, v in t.items() if k != "speaker"} for t in clone["turns"]]}
     replay = client.post("/v2t/v1/dictations/transcript", json={"case_id": clone["case_id"], "transcript": transcript})
     review = {key: replay.json()[key] for key in ("draft", "transcript")}
-    review.update(review={"verified_by": "dr_mock"}, accepted=["working_diagnosis", "pain_vas"])
+    review.update(review={"verified_by": "dr_mock", "decisions": legacy_accept(review, "pain_vas")},
+                  accepted=["working_diagnosis"])
     run = client.post(f"{PREFIX}/suggestions", json=review).json()
     items = {item["target"]: item for section in run["sections"] for item in section["items"]}
     item = items["follow_up"]
     diagnosis = items["plan_diagnosis"]
     assert item["citation"]["chunk_id"] == "nhs-sciatica:follow-up"
     assert diagnosis["citation"]["document_id"] == "reviewed-record"
-    assert diagnosis["text"] == "Đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
+    assert diagnosis["text"] == "đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
     assert run["trace"]["metrics"]["accepted_count"] == 1
     assert len(run["trace"]["metrics"]["rejected"]) == 3
     assert run["trace"]["target_outcomes"] == {
-        "treatment_goals": "omitted", "plan_methods": "omitted", "follow_up": "accepted",
-        "special_care": "rejected", "health_education": "omitted",
-        "treatment_direction": "no_source", "planned_procedures": "no_source", "planned_investigations": "no_source",
+        "treatment_goals:treatment_goals": "omitted", "non_pharmacological:plan_methods": "omitted",
+        "follow_up:follow_up": "accepted", "follow_up:special_care": "rejected",
+        "patient_instructions:health_education": "omitted", "medication:treatment_direction": "no_source",
+        "procedure_indication:plan_methods": "no_source", "investigations:planned_investigations": "no_source",
     }
     plan = {key: run[key] for key in ("run_id", "revision")}
     plan["decisions"] = [{"suggestion_id": accepted["id"], "action": "accept"} for accepted in (item, diagnosis)]
@@ -91,7 +121,7 @@ def test_rag_clone_retrieves_before_generation_and_exports_the_same_run(monkeypa
     exported_fields = exported.json()["form"]["outpatient"]["fields"]
     assert exported_fields["follow_up"][0]["value"] == item["text"]
     assert exported_fields["plan_diagnosis"][0]["value"] == diagnosis["text"]
-    changed = {**review, "accepted": ["working_diagnosis"]}
+    changed = {**review, "review": {"verified_by": "dr_mock"}}
     assert client.post(f"{PREFIX}/exports", json={**changed, "plan": plan}).status_code == 422
     original_review = {**review, "draft": review["draft"] | {"case_id": original["case_id"]}}
     original_run = client.post(f"{PREFIX}/suggestions", json=original_review).json()
@@ -130,23 +160,23 @@ def test_rag_supported_targets_and_no_source_are_reported(monkeypatch):
     original_candidates = PassageStore.candidates
     monkeypatch.setattr(PassageStore, "candidates", lambda self, query, **kwargs:
                         [*original_candidates(self, query, **kwargs), *study_passages])
-    goals = {
-        "treatment_goals": ("treatment_goals", "nice-ng59:functional-goals"),
-        "plan_methods": ("non_pharmacological", "nhs-sciatica:activity"),
-        "follow_up": ("follow_up", "nhs-sciatica:follow-up"),
-        "special_care": ("follow_up", "nhs-sciatica:urgent-changes"),
-        "health_education": ("patient_instructions", "nhs-sciatica:urgent-changes"),
-        "treatment_direction": ("medication", "mock:medication"),
-        "planned_procedures": ("procedure_indication", "mock:procedure"),
-        "planned_investigations": ("investigations", "mock:investigation"),
-    }
+    goals = (
+        ("treatment_goals", "treatment_goals", "nice-ng59:functional-goals"),
+        ("plan_methods", "non_pharmacological", "nhs-sciatica:activity"),
+        ("follow_up", "follow_up", "nhs-sciatica:follow-up"),
+        ("special_care", "follow_up", "nhs-sciatica:urgent-changes"),
+        ("health_education", "patient_instructions", "nhs-sciatica:urgent-changes"),
+        ("treatment_direction", "medication", "mock:medication"),
+        ("plan_methods", "procedure_indication", "mock:procedure"),
+        ("planned_investigations", "investigations", "mock:investigation"),
+    )
 
     def complete(_self, _system, payload, _schema):
         data = json.loads(payload)
         assert "mock:medication" not in data["sources_by_section"]["non_pharmacological"]
         assert "mock:investigation" not in data["sources_by_section"]["follow_up"]
         items = []
-        for target, (section, chunk_id) in goals.items():
+        for target, section, chunk_id in goals:
             assert chunk_id in data["sources_by_section"][section]
             items.append({"section": section, "target": target, "chunk_id": chunk_id,
                           "text": f"Nội dung mô phỏng {target}", "rationale": "Dữ kiện đã duyệt",
@@ -159,8 +189,10 @@ def test_rag_supported_targets_and_no_source_are_reported(monkeypatch):
                                     "status": "present"}]}
     rag = TreatmentRag(PassageStore(), chat)
     trace = {}
-    rag.sections(fields, trace)
+    sections = rag.sections(fields, trace)
     assert trace["metrics"]["accepted_count"] == trace["metrics"]["target_count"] == 8
+    methods = [item for section in sections for item in section["items"] if item["target"] == "plan_methods"]
+    assert len(methods) == 2
     assert trace["metrics"]["source_target_count"] == 8
     assert set(trace["target_outcomes"].values()) == {"accepted"}
     monkeypatch.setattr(PassageStore, "candidates", lambda *_args, **_kwargs: [])
@@ -191,7 +223,7 @@ def test_reviewed_visit_to_plan_and_export(tmp_path):
     assert len(client.get(f"{PREFIX}/catalog").json()["forms"]) == 3
     text = (
         "Lý do khám: đau lưng.\n"
-        "Thuốc tại nhà: Thuốc giả A||một viên|3|uống.\n"
+        "Thuốc tại nhà: Thuốc giả A|một viên x 3 ngày|uống.\n"
         "Thuốc tại nhà: Thuốc giả B.\n"
         "Dự kiến xét nghiệm: Mục chưa duyệt.\n"
         "Chiều cao: 150 cm.\n"
@@ -209,7 +241,7 @@ def test_reviewed_visit_to_plan_and_export(tmp_path):
         "review": {"verified_by": "dr_mock", "decisions": []},
         "values": {
             "working_diagnosis": "Chẩn đoán giả lập",
-            "home_medications": [cells["home_medications"]["value"][0] | {"dose": "bác sĩ xác nhận"},
+            "home_medications": [cells["home_medications"]["value"][0] | {"dose_days": "bác sĩ xác nhận"},
                                  cells["home_medications"]["value"][1]],
         },
     }
@@ -227,7 +259,7 @@ def test_reviewed_visit_to_plan_and_export(tmp_path):
     assert "performed_treatment" not in fields and "observed_outcome" not in fields
     assert fields["bmi"][0]["value"] == 21.33
     assert len({entry["id"] for entry in fields["home_medications"]}) == 2
-    assert fields["home_medications"][0]["value"]["dose"] == "bác sĩ xác nhận"
+    assert fields["home_medications"][0]["value"]["dose_days"] == "bác sĩ xác nhận"
     assert [entry["value"] for entry in fields["planned_investigations"]] == ["Bác sĩ sửa mục mô phỏng"]
     assert outpatient["plan_review"][0]["text"] == item["text"]
     review["values"]["working_diagnosis"] = "Bác sĩ cập nhật chẩn đoán"
@@ -269,7 +301,9 @@ def test_demo_and_screening_use_reviewed_inputs_only():
 
 def test_full_demo_from_replayed_sample_to_reviewed_plan_export():
     settings = Settings(extractor_mode="rules")
-    client = TestClient(create_app(build_service(settings), settings))
+    service = build_service(settings)
+    service.spoken_extractor = SpokenExtractor(SpokenChat())
+    client = TestClient(create_app(service, settings))
     sample = next(row for row in client.get("/v2t/v1/samples").json() if row["id"] == "demo_l4l5_plan")
     transcript = {
         "dictation_id": "demo-plan-test", "asr_model": "synthetic-script",
@@ -278,26 +312,35 @@ def test_full_demo_from_replayed_sample_to_reviewed_plan_export():
     replay = client.post("/v2t/v1/dictations/transcript", json={"case_id": sample["case_id"], "transcript": transcript})
     assert replay.status_code == 200
     draft = {key: replay.json()[key] for key in ("draft", "transcript")}
-    candidates = client.post(f"{PREFIX}/drafts", json=draft).json()["candidates"]
-    assert candidates["pain_vas"]["value"] == 6
-    assert candidates["working_diagnosis"]["evidence"][0]["segment_id"] == "s16"
+    assert [f["value"] for f in draft["draft"]["fields"] if f["name"] == "pain_vas"] == [6]
+    outpatient_draft = client.post(f"{PREFIX}/drafts", json=draft).json()
+    candidates = outpatient_draft["candidates"]
+    # natural sentences fill ticks and numbers; a value the sentence does not contain, or a question, is dropped
+    assert candidates["allergy_status"]["value"] == candidates["home_medication_status"]["value"] == "Không"
+    assert (candidates["pulse_bpm"]["value"], candidates["temperature_c"]["value"]) == (74, 36.7)
+    assert candidates["blood_pressure"]["value"] == "120/78" and candidates["weight_kg"]["value"] == 68
+    assert candidates["pulse_bpm"]["evidence"][0]["quote"] == VITALS
+    assert "oxygen_saturation" not in candidates and "height_cm" not in candidates
+    assert candidates["working_diagnosis"]["value"] == "đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
     assert candidates["completed_investigations"]["value"].startswith("MRI")
-    review = {**draft, "review": {"verified_by": "dr_mock"}, "accepted": []}
+    review = {**draft, "review": {"verified_by": "dr_mock"}, "accepted": [], "spoken": outpatient_draft["spoken"]}
     sections = client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]
     reasons = {section["reason"] for section in sections}
     reason, = reasons
     assert "Chẩn đoán ban đầu" in reason and "Điểm đau" in reason
-    for accepted, missing, already_reviewed in (
-        ("pain_vas", "Chẩn đoán ban đầu", "Điểm đau"),
-        ("working_diagnosis", "Điểm đau", "Chẩn đoán ban đầu"),
+    for accepted, legacy, missing, already_reviewed in (
+        ([], ("pain_vas",), "Chẩn đoán ban đầu", "Điểm đau"),
+        (["working_diagnosis"], (), "Điểm đau", "Chẩn đoán ban đầu"),
     ):
-        review["accepted"] = [accepted]
+        review["accepted"] = accepted
+        review["review"] = {"verified_by": "dr_mock", "decisions": legacy_accept(review, *legacy)}
         sections = client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]
         assert not any(section["items"] for section in sections)
         assert all(missing in section["reason"] and already_reviewed not in section["reason"] for section in sections)
-    review["accepted"] = ["working_diagnosis", "pain_vas"]
+    review["accepted"] = ["working_diagnosis"]
+    review["review"] = {"verified_by": "dr_mock", "decisions": legacy_accept(review, "pain_vas")}
     sections = {s["section"]: s for s in client.post(f"{PREFIX}/suggestions", json=review).json()["sections"]}
-    assert not sections["medication"]["items"] and "Dị ứng" in sections["medication"]["reason"]
+    assert not sections["medication"]["items"] and "Tiền sử dị ứng" in sections["medication"]["reason"]
     assert not sections["investigations"]["items"] and "MRI" in sections["investigations"]["reason"]
     assert sections["follow_up"]["items"]
     review["accepted"] = list(candidates)
@@ -348,14 +391,87 @@ def test_supplemental_llm_preserves_the_complete_statement():
     class FakeChat:
         def complete_json(self, _system, _user, _schema):
             return (
-                '{"fields": [{"name": "family_history", "segment_id": "s1", "quote": "' + text + '"},'
+                '{"fields": [{"name": "illness_course", "segment_id": "s1", "quote": "' + text + '"},'
                 '{"name": "general_exam", "segment_id": "s1", "quote": "Tỉnh, tiếp xúc tốt"},'
-                '{"name": "illness_course", "segment_id": "s1", "quote": "có ai trong nhà bị bệnh này"}]}'
+                '{"name": "specialty_exam", "segment_id": "s1", "quote": "có ai trong nhà bị bệnh này"}]}'
             )
 
     spoken = SpokenExtractor(FakeChat()).extract(result.transcript)
-    assert [(x.name, x.quote) for x in spoken] == [("family_history", text)]
+    assert [(x.name, x.quote) for x in spoken] == [("illness_course", text)]
     case = ReviewedVisit(draft=result.draft, transcript=result.transcript, review={"verified_by": "dr_mock"},
-                         spoken=spoken, accepted=["family_history"])
-    field = reviewed_record(case)["record"]["fields"]["family_history"][0]
+                         spoken=spoken, accepted=["illness_course"])
+    field = reviewed_record(case)["record"]["fields"]["illness_course"][0]
     assert field["value"] == text and field["evidence"] == [{"segment_id": "s1", "quote": text}]
+
+
+@pytest.mark.parametrize(("values", "expected"), [
+    ({"travel_14d": "Có", "exposure_14d": "Không", "symptoms_14d": ["Sốt", "Ho và khó thở"]}, "Dương tính"),
+    ({"travel_14d": "Có", "symptoms_14d": ["Ho và khó thở"]}, "Âm tính"),
+    ({"travel_14d": "Không", "exposure_14d": "Không", "symptoms_14d": ["Sốt", "Phát ban"]}, "Âm tính"),
+    ({"travel_14d": "Không", "exposure_14d": "Không"}, "Âm tính"),
+    ({"exposure_14d": "Có", "symptoms_14d": ["Không"]}, "Âm tính"),
+    ({"exposure_14d": "Có"}, None),
+    ({"travel_14d": "Không", "symptoms_14d": ["Sốt", "Tiêu chảy"]}, None),
+])
+def test_screening_over_six_needs_exposure_and_two_symptoms(values, expected):
+    result = build_service(Settings(extractor_mode="rules")).run_text("VAS 5.", "MOCK_SCREEN")
+    case = ReviewedVisit(draft=result.draft, transcript=result.transcript, review={"verified_by": "dr_mock"},
+                         values={"age_years": 30, **values})
+    fields = reviewed_record(case)["record"]["fields"]
+    if expected is None:
+        assert "screening_result" not in fields
+    else:
+        entry, = fields["screening_result"]
+        assert entry["value"] == expected and entry["rule"] == "screening-over-six.v1"
+
+
+def test_visit_starts_from_a_registered_patient():
+    settings = Settings(extractor_mode="rules")
+    client = TestClient(create_app(build_service(settings), settings))
+    patients = client.get("/v2t/v2/patients").json()
+    assert patients and all(p["patient_id"].startswith("MOCK_") for p in patients)
+    patient = next(p for p in patients if p["payer_type"] == "BHYT")
+    visit = client.post("/v2t/v1/dictations/text", json={"case_id": patient["patient_id"], "text": "VAS 5."}).json()
+    body = {"draft": visit["draft"], "transcript": visit["transcript"], "review": {"verified_by": "dr_mock"},
+            "patient_id": patient["patient_id"], "visit_time": "2026-12-01T09:30"}
+    response = client.post(f"{PREFIX}/exports", json=body)
+    assert response.status_code == 200, response.text
+    fields = response.json()["form"]["outpatient"]["fields"]
+    assert fields["patient_name"][0]["value"] == patient["patient_name"]
+    assert fields["patient_name"][0]["source_type"] == "patient_registry"
+    assert fields["insurance_number"][0]["value"] == patient["insurance_number"]
+    birth = patient["birth_date"]
+    years = 2026 - int(birth[:4]) - ((12, 1) < (int(birth[5:7]), int(birth[8:10])))
+    assert fields["age_years"][0]["value"] == years and fields["age_years"][0]["source_type"] == "derived"
+    assert fields["examiner"][0]["value"] == "dr_mock"
+    # administrative data is never typed over, and an unknown patient is refused
+    assert client.post(f"{PREFIX}/exports", json={**body, "values": {"patient_name": "Khác"}}).status_code == 422
+    assert client.post(f"{PREFIX}/exports", json={**body, "patient_id": "MOCK_BN-9999"}).status_code == 422
+    assert client.post(f"{PREFIX}/exports", json={**body, "patient_id": "BN-0001"}).status_code == 403
+
+
+def test_previous_visit_doctor_and_sex_personalize_the_record():
+    settings = Settings(extractor_mode="rules")
+    client = TestClient(create_app(build_service(settings), settings))
+    doctor = client.get("/v2t/v2/doctors").json()[0]
+    assert doctor["doctor_id"].startswith("MOCK_") and doctor["phrases"]
+    patient = next(p for p in client.get("/v2t/v2/patients").json()
+                   if p["sex"] == "Nam" and p.get("last_visit", {}).get("home_medications"))
+    visit = client.post("/v2t/v1/dictations/text", json={"case_id": patient["patient_id"], "text": "VAS 5."}).json()
+    body = {"draft": visit["draft"], "transcript": visit["transcript"], "review": {"verified_by": doctor["name"]},
+            "patient_id": patient["patient_id"], "doctor_id": doctor["doctor_id"], "visit_time": "2026-12-01T09:30",
+            "carried": ["medical_history", "home_medications"]}
+    response = client.post(f"{PREFIX}/exports", json=body)
+    assert response.status_code == 200, response.text
+    fields = response.json()["form"]["outpatient"]["fields"]
+    last = patient["last_visit"]
+    assert fields["medical_history"][0]["value"] == last["medical_history"]
+    assert fields["medical_history"][0]["source_type"] == "prior_visit"
+    assert [e["value"]["name"] for e in fields["home_medications"]] == [m["name"] for m in last["home_medications"]]
+    assert fields["examiner"][0]["value"] == doctor["name"]
+    assert fields["pregnancy"][0]["value"] == fields["breastfeeding"][0]["value"] == "Không áp dụng"
+    # the value comes from the directory only; carrying a field the previous visit lacks, or twice, is refused
+    assert client.post(f"{PREFIX}/exports", json={**body, "carried": ["allergens"]}).status_code == 422
+    assert client.post(f"{PREFIX}/exports", json={**body, "carried": ["medical_history"],
+                                                  "values": {"medical_history": "x"}}).status_code == 422
+    assert client.post(f"{PREFIX}/exports", json={**body, "doctor_id": "MOCK_BS-99"}).status_code == 422

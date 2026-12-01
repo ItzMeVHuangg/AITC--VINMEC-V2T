@@ -12,7 +12,7 @@ const targets: Record<string, string> = {
   treatment_goals: "Mục tiêu", plan_methods: "Phương pháp chăm sóc",
   follow_up: "Lời dặn và theo dõi", special_care: "Theo dõi đặc biệt", health_education: "Hướng dẫn người bệnh",
   plan_diagnosis: "Chẩn đoán đã xác nhận",
-  treatment_direction: "Hướng điều trị bằng thuốc", planned_procedures: "Kế hoạch can thiệp",
+  treatment_direction: "Hướng điều trị bằng thuốc",
   planned_investigations: "Kế hoạch xét nghiệm, thăm dò chính",
 };
 const categories = {
@@ -43,16 +43,20 @@ const targetMessages = {
   unavailable: "Chưa chạy được bước tạo gợi ý",
 };
 
+/** `names` are trace outcome keys, "section:target": two sections can write to the same form field. */
 export function RagTargetStatuses({ trace, names }: { trace: RagTrace; names: readonly string[] }) {
   const rows = names.flatMap((name) => {
     const outcome = trace.target_outcomes?.[name];
     if (!outcome || outcome === "accepted") return [];
-    const rejection = outcome === "rejected" ? trace.metrics?.rejected.find(({ target }) => target === name) : undefined;
-    return [{ name, message: targetMessages[outcome], reason: rejection && reasons[rejection.reason] }];
+    const [section, target] = name.split(":");
+    const rejection = outcome === "rejected" ? trace.metrics?.rejected.find((row) =>
+      row.target === target && (row.section ?? section) === section) : undefined;
+    const label = `${groups[section] ?? section} › ${targets[target] ?? target}`;
+    return [{ name, label, message: targetMessages[outcome], reason: rejection && reasons[rejection.reason] }];
   });
   if (!rows.length) return null;
-  return <ul>{rows.map(({ name, message, reason }) => <li key={name}>
-    <b>{targets[name] ?? name}</b> · {message}{reason ? ` · ${reason}` : ""}
+  return <ul>{rows.map(({ name, label, message, reason }) => <li key={name}>
+    <b>{label}</b> · {message}{reason ? ` · ${reason}` : ""}
   </li>)}</ul>;
 }
 
@@ -212,7 +216,7 @@ export function KnowledgePage() {
               </ul>}
               {run.trace?.target_outcomes && <RagTargetStatuses trace={run.trace}
                 names={Object.keys(run.trace.target_outcomes)} />}
-              {run.sections.flatMap((section) => section.items).map((item) => <details key={item.target}>
+              {run.sections.flatMap((section) => section.items).map((item) => <details key={item.id}>
                 <summary>{targets[item.target] ?? item.target}</summary>
                 <p>{item.text}</p>
                 <blockquote>{item.citation.excerpt}</blockquote>

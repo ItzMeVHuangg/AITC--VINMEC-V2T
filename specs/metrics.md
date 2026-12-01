@@ -29,6 +29,10 @@ Thresholds are **technical proposals**; clinical safety thresholds are set by th
 - ASR: `eval/run_asr_benchmark.py --models <m1> <m2>` on `data/audio/case_XXX__<speaker>__<style>.wav`
   → WER/CER, MTER, spine-level + number recall, RTF; transcripts saved to `data/asr/` for the extraction eval.
 
+## Rules baseline on the completed conversations (2026-12-01, ADR 14)
+
+The samples were completed and rewritten naturally (T-045): longer visits, more gold fields. Rules only, gold transcripts, 20 cases: P 0.983, R 0.322, F1 0.485, value accuracy 0.843, 1 hallucination, 0 dangerous negatives (`eval/results/conversation_rules_t045.json`). The LLM rows below were measured on the earlier, shorter samples and must be re-run with `eval/run_extraction_eval.py` (OpenAI calls).
+
 ## Results on 20 synthetic conversations (2026-11-19, gold transcripts, ADR 06)
 
 | Extractor | Prompt | P | R | F1 | Hallucinations | Dangerous negatives | Mean latency |

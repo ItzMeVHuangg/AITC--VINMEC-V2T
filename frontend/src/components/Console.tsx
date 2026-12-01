@@ -43,6 +43,10 @@ export function StartCard() {
 
   return (
     <div className="start">
+      {ctl.patient && <div className="start-patient">
+        <span>Bệnh nhân <strong>{ctl.patient.patient_name}</strong></span>
+        <button className="btn-link" type="button" onClick={() => ctl.selectPatient(null)}>Đổi</button>
+      </div>}
       <button className="rec" type="button" disabled={!asr} onClick={() => void ctl.startMic()}>
         <span className="rec-core" aria-hidden="true" />
         <span className="rec-copy">

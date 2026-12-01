@@ -10,25 +10,23 @@ export function TopBar() {
       <div className="brand">
         <img className="brand-mark" src="/favicon.svg" alt="A12" />
         <span className="brand-name">Clinical AI Assistant</span>
-        <small className="brand-version">v1.0.4</small>
       </div>
       <div className="bar-fields">
-        <label className="bar-field">
-          <span>Mã ca</span>
-          <input value={ctl.caseId.replace(/^MOCK_/, "")} disabled={ctl.mode !== "idle"} autoComplete="off" spellCheck={false}
-            onChange={(e) => ctl.setCase(ctl.health?.synthetic_only !== false ? `MOCK_${e.target.value.replace(/^MOCK_/, "")}` : e.target.value, ctl.verifiedBy)} />
-        </label>
-        <label className="bar-field">
+        {ctl.doctors.length ? <label className="bar-field">
+          <span>Bác sĩ</span>
+          <select value={ctl.doctor?.doctor_id ?? ""} disabled={ctl.live} onChange={(e) => ctl.selectDoctor(e.target.value)}>
+            {ctl.doctors.map((d) => <option key={d.doctor_id} value={d.doctor_id}>{d.title} {d.name} · {d.specialty}</option>)}
+          </select>
+        </label> : <label className="bar-field">
           <span>Bác sĩ</span>
           <input value={ctl.verifiedBy} placeholder="Nhập tên bác sĩ" autoComplete="off" spellCheck={false} onChange={(e) => ctl.setCase(ctl.caseId, e.target.value)} />
-        </label>
+        </label>}
       </div>
       <div className="clock" title="Thời gian ca khám so với nhập EForm trung bình 8 phút 30 giây">
         <span className={s > BASELINE_S ? "over" : ""}>{fmtClock(s)}</span>
-        <small>EForm</small>
       </div>
       <button className="btn btn-ghost" type="button" onClick={() => ctl.newCase()}>
-        Ca mới
+        Khám bệnh nhân khác
       </button>
       <a className="knowledge-link" href="/knowledge" target="_blank" rel="noreferrer">Kho tài liệu</a>
     </header>

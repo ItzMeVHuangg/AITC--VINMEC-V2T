@@ -36,7 +36,6 @@
 }
 
 .treatment-sheet { max-width: 860px; margin: 20px auto 0; }
-.outpatient-sources { list-style: none; padding: 0; margin: 3px 0; }
 .source-quote {
   text-align: left; color: var(--muted); background: none; border: 0;
   text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; font-size: 0.85rem;
@@ -50,16 +49,12 @@
 .outpatient-cell small, .cell-note, .plan-item small { color: var(--muted); }
 .cell-draft { color: var(--ink); }
 .cell-verified { color: var(--ink-ok); }
-.outpatient-cell input:not([type="checkbox"]), .outpatient-cell select, .plan-item textarea {
+.outpatient-cell input:not([type="checkbox"]):not(.inline-input), .outpatient-cell select, .plan-item textarea:not(.inline-input) {
   box-sizing: border-box; width: 100%; min-width: 0; margin-block: 3px 8px; padding: 7px;
   font: inherit; border: 1px solid var(--print-soft); border-radius: 5px; color: var(--text); background: var(--paper);
 }
 .medication-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 6px; padding: 8px; border: 1px solid var(--line); }
 .multi-options { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 6px; }
-.plan-review { background: var(--print-wash); border-radius: 8px; padding: 14px; }
-.plan-section { margin-block: 8px; padding-block: 8px; border-top: 1px solid var(--print-soft); }
-.plan-section h3 { font-size: 1rem; margin-block: 4px; }
-.plan-item { background: var(--paper); padding: 10px; margin-block: 8px; border-radius: 6px; }
 .plan-item blockquote { margin-inline: 0; padding-inline-start: 10px; border-inline-start: 3px solid var(--print-soft); }
 .knowledge-link { color: var(--print); text-underline-offset: 3px; white-space: nowrap; }
 .knowledge-page { max-width: 1080px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); }
@@ -870,7 +865,16 @@ kbd {
   padding-bottom: 3px;
   margin-bottom: var(--s1);
 }
-.group-head h2 {
+.form-title {
+  margin: var(--s6) 0 0;
+  padding: var(--s2) 0;
+  border-bottom: 2px solid var(--print);
+  color: var(--print);
+  font-size: 17px;
+  font-weight: 600;
+}
+.group-head h2,
+.group-head h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
@@ -888,6 +892,17 @@ kbd {
   align-items: start;
   padding: 7px 0;
   border-bottom: 1px dashed var(--print-soft);
+}
+/* a specialty finding written inside the outpatient field it details */
+.detail {
+  display: grid;
+  gap: 2px;
+  padding: 4px 0 4px var(--s3);
+  border-left: 2px solid var(--print-soft);
+}
+.detail-lbl {
+  font-size: 12.5px;
+  color: var(--muted);
 }
 .slot .lbl {
   font-size: 14.5px;
@@ -1426,4 +1441,572 @@ kbd {
   .review-keys {
     display: none;
   }
+}
+
+/* tick boxes for outpatient choice fields (ADR 11) */
+.boxes.choice.draft .box.on {
+  color: var(--ink);
+}
+.boxes.choice.ok .box.on {
+  color: var(--ink-ok);
+}
+button.box {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.box:hover i {
+  border-color: var(--print);
+}
+button.box:focus-visible {
+  outline: 2px solid var(--print);
+  outline-offset: 2px;
+}
+button.box:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* one page per outpatient form */
+.form-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-top: var(--s4);
+  border-bottom: 2px solid var(--print);
+}
+.form-tabs button {
+  min-height: 40px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--print-soft);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--print);
+  cursor: pointer;
+}
+.form-tabs button[aria-selected="true"] {
+  background: var(--print);
+  color: var(--paper);
+  font-weight: 600;
+}
+.form-tabs small {
+  margin-left: var(--s2);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* every printed field is an input the clinician can type in at any time (ADR 11) */
+.inline-field {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+.inline-input {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--print-soft);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--f-ink);
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--ink-ok);
+  resize: none;
+  field-sizing: content;
+}
+.inline-input.draft {
+  color: var(--ink);
+}
+.inline-input:hover {
+  border-bottom-color: var(--print);
+}
+.inline-input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--print);
+  background: #fff;
+}
+.inline-input.invalid {
+  border-bottom-color: #b3261e;
+}
+.inline-input::placeholder {
+  color: var(--muted);
+  font-family: var(--f-ui);
+  font-size: 13px;
+}
+.inline-field .err {
+  font-size: 12.5px;
+  color: #b3261e;
+}
+.cell-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+.medication-table {
+  display: grid;
+  gap: var(--s1);
+}
+.medication-table .medication-row {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr 1fr 1.2fr auto;
+  gap: var(--s2);
+  align-items: end;
+}
+@media (max-width: 700px) {
+  .medication-table .medication-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* step 1 of a visit: choose the registered patient (ADR 12) */
+.picker {
+  display: grid;
+  gap: var(--s3);
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  align-self: start;
+  padding-top: var(--s4);
+}
+.picker-search {
+  display: grid;
+  gap: var(--s1);
+  font-size: 13px;
+  color: var(--muted);
+}
+.picker-search input {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--print-soft);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+}
+.picker-search input:focus {
+  outline: 2px solid var(--print);
+  outline-offset: 1px;
+}
+.patient-list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.patient-list button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--print-soft);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.patient-list button:hover,
+.patient-list button:focus-visible {
+  border-color: var(--print);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--print);
+}
+.patient-list strong {
+  font-size: 15px;
+}
+.patient-list span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.start-patient {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--print-soft);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+}
+.sheet-empty {
+  display: grid;
+  place-items: center;
+  padding: var(--s6);
+  color: var(--muted);
+  text-align: center;
+}
+.sheet-empty p {
+  max-width: 360px;
+  margin: 0;
+}
+
+/* where a draft came from: an icon beside the review actions, the quote on hover */
+.cell-acts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.act.source {
+  opacity: 0.55;
+}
+.act.source:hover,
+.act.source:focus-visible {
+  opacity: 1;
+  color: var(--print);
+}
+.detail-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s1);
+}
+/* a draft being written in: soft caret at the end */
+.inline-input.typing {
+  caret-color: transparent;
+  border-bottom-color: var(--ink);
+}
+
+/* treatment suggestions: on the care plan page, one card per suggestion, edited in place (ADR 10, 11) */
+.tab-badge {
+  margin-left: var(--s2);
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--hl);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.treatment-sheet {
+  margin: var(--s4) 0 var(--s2);
+}
+.plan-review {
+  padding: var(--s4);
+  border: 1px solid var(--print-soft);
+  border-radius: 8px;
+  background: var(--print-wash);
+}
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.plan-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--print);
+}
+.plan-progress {
+  padding: 2px 9px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--print-soft);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.plan-progress.done {
+  border-color: #b9dcc8;
+  background: #e3f1e9;
+  color: var(--neg);
+}
+.plan-hint {
+  margin: var(--s1) 0 var(--s3);
+  font-size: 13px;
+  color: var(--muted);
+}
+.plan-stale {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) var(--s3);
+  border-radius: 6px;
+  background: #fff4d6;
+  font-size: 13.5px;
+}
+.plan-cards {
+  display: grid;
+  gap: var(--s2);
+}
+.plan-card {
+  display: grid;
+  gap: 2px;
+  padding: var(--s2) var(--s3) var(--s2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.plan-card.accept {
+  border-left-color: var(--neg);
+}
+.plan-card.reject {
+  border-left-color: var(--line);
+  opacity: 0.7;
+}
+.plan-card.empty {
+  border-left-color: var(--line);
+  background: transparent;
+}
+.plan-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--s2);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.plan-group {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--print);
+}
+.plan-state {
+  margin-left: auto;
+  font-weight: 600;
+}
+.plan-card.accept .plan-state {
+  color: var(--neg);
+}
+.plan-empty {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.plan-card.reject .inline-input {
+  text-decoration: line-through;
+}
+.plan-basis summary {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-basis-label {
+  font-weight: 600;
+  color: var(--print);
+}
+.plan-basis-body {
+  padding: var(--s1) 0 var(--s1) var(--s3);
+  border-left: 2px solid var(--print-soft);
+  font-size: 13.5px;
+}
+.plan-basis-body p {
+  margin: 0 0 var(--s1);
+}
+.plan-basis-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* a reviewed suggestion written into its form field */
+.plan-fill {
+  margin: 2px 0 var(--s1);
+  padding: 4px 8px;
+  border-left: 3px solid var(--neg);
+  font-family: var(--f-ink);
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--ink-ok);
+}
+.plan-fill small {
+  font-family: var(--f-ui);
+  font-size: 11.5px;
+  color: var(--neg);
+  white-space: nowrap;
+}
+
+/* personalization (ADR 13): doctor line, previous visit, carried values, phrase book */
+.sheet-doctor {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.patient-last {
+  font-size: 12.5px;
+  color: var(--print);
+}
+.previous-visit {
+  margin-top: var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--print-soft);
+  border-radius: 6px;
+  background: var(--print-wash);
+  font-size: 13.5px;
+}
+.previous-visit summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  cursor: pointer;
+}
+.previous-label {
+  font-weight: 600;
+  color: var(--print);
+}
+.previous-dx {
+  color: var(--text);
+}
+.previous-visit dl {
+  display: grid;
+  gap: var(--s1);
+  margin: var(--s2) 0;
+}
+.previous-visit dl div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: var(--s2);
+}
+.previous-visit dt {
+  color: var(--muted);
+}
+.previous-visit dd {
+  margin: 0;
+}
+.carry-tag {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--print);
+}
+.carry-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 5px 8px;
+  border: 1px dashed var(--print-soft);
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+}
+.carry-btn span {
+  color: var(--text);
+}
+.carry-btn b {
+  margin-left: auto;
+  color: var(--print);
+}
+.carry-btn:hover {
+  border-color: var(--print);
+  background: var(--print-wash);
+}
+.phrase-menu {
+  position: relative;
+}
+.phrase-menu summary {
+  list-style: none;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.phrase-menu summary::-webkit-details-marker {
+  display: none;
+}
+.phrase-menu[open] summary,
+.phrase-menu summary:hover {
+  opacity: 1;
+  color: var(--print);
+}
+.phrase-pop {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  width: min(420px, 80vw);
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px -12px rgba(30, 60, 70, 0.45);
+}
+.phrase-title {
+  margin: 0 0 var(--s1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.phrase-pop ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 var(--s1);
+  padding: 0;
+  list-style: none;
+}
+.phrase-pop li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+.phrase-use {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.phrase-use:hover,
+.phrase-use:focus-visible {
+  background: var(--print-wash);
+}
+.phrase-del {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.phrase-del:hover {
+  color: var(--pos);
+}
+.phrase-save {
+  width: 100%;
+}
+.bar-field select {
+  max-width: 320px;
+  min-height: 34px;
+  padding: 0 28px 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.bar-field select:focus-visible {
+  outline: 2px solid var(--print);
+  outline-offset: 1px;
+}
+.bar-field select:disabled {
+  cursor: default;
+  opacity: 0.7;
 }

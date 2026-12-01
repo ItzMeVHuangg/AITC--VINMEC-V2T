@@ -6,11 +6,13 @@
 import { api } from "../api";
 import type {
   Action, CellValue, Decision, DictationResult, Entry, ExportResponse, FieldSpec, Health, OutpatientCatalog,
-  OutpatientDraft, OutpatientSlot, ReviewedVisit, Sample, Speaker, Status, SuggestionDecision, SuggestionRun, Turn, Value,
+  Doctor, OutpatientDraft, OutpatientSlot, Patient, ReviewedVisit, Sample, Speaker, Status, SuggestionDecision, SuggestionRun, Turn, Value,
 } from "../types";
 import { carryDecisions, diffFields, keyFields, nextUndecided, reviewPayload } from "./fields";
-import { GROUPS } from "./format";
 import { parseConversation } from "./paste";
+import { insertPhrase, loadPhrases, savePhrases, withPhrase, withoutPhrase } from "./phrases";
+import type { PhraseBook } from "./phrases";
+import { formOf, formSections } from "./sections";
 
 export type Mode = "idle" | "mic" | "replay" | "transcribing" | "done";
 export type StatusKind = "" | "listening" | "writing" | "done";
@@ -20,19 +22,27 @@ export const VAD = { level: 0.07, pauseMs: 750, minMs: 1600, maxMs: 18000, tickM
 /** Replay pace at 1×: ~3 words per second, like unhurried clinic speech. */
 export const PACE = { msPerWord: 330, minTurnMs: 900, gapMs: 520 };
 
+/** Browser storage when available (tests and private modes may have none). */
+const storage = (): Storage | null => {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Local wall-clock time to the minute, as a datetime-local value (the visit time in the record). */
+export const localMinute = (ms: number) => {
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RELATED_REVIEW_FIELDS: Record<string, readonly string[]> = {
   allergies: ["allergy_status", "allergens"],
   current_medications: ["home_medication_status"],
   mri_report_text: ["completed_investigations"],
-};
-const SUPPLEMENTAL_SECTION: Record<string, string> = {
-  illness_course: "symptoms", pain_present: "symptoms", pain_location: "symptoms", pain_onset: "symptoms",
-  pain_frequency: "symptoms", pain_quality: "symptoms", specialty_exam: "neuro_exam",
-  family_history: "history", allergy_status: "history", allergens: "history", home_medication_status: "history",
-  home_medications: "history", completed_investigations: "paraclinical", secondary_diagnoses: "assessment",
-  discharge_diagnosis: "assessment", discharge_icd10: "assessment", analgesic_used: "medication_safety",
-  analgesics: "medication_safety", analgesia_effect: "medication_safety",
 };
 
 interface TurnSpec {
@@ -71,6 +81,15 @@ export class VisitController {
   health: Health | null = null;
   catalog: Record<string, FieldSpec> = {};
   samples: Sample[] = [];
+  /** Registered patients (ADR 12); the visit starts by choosing one. */
+  patients: Patient[] = [];
+  patient: Patient | null = null;
+  /** The examining doctor (ADR 13), remembered on this workstation, and their phrase book. */
+  doctors: Doctor[] = [];
+  doctor: Doctor | null = null;
+  phrases: PhraseBook = {};
+  /** Fields taken from the patient's previous visit; the server reads their values from the directory. */
+  carried = new Set<string>();
   outpatientCatalog: OutpatientCatalog | null = null;
   outpatientDraft: OutpatientDraft | null = null;
   cellValues: Record<string, CellValue> = {};
@@ -93,6 +112,8 @@ export class VisitController {
   reopened = new Set<string>();
   selected: string | null = null;
   revealSeq = 0; // bumped by reveal(): the sheet scrolls to and focuses `selected`
+  /** The outpatient form on screen: each form is its own page (ADR 11). */
+  activeForm = "examination";
   editing: string | null = null;
   lastFresh: string[] = [];
   status: { text: string; kind: StatusKind } = { text: "Chưa bắt đầu khám", kind: "" };
@@ -133,9 +154,13 @@ export class VisitController {
   /* ================================================================ boot */
 
   async load() {
-    const [health, catalog, samples, outpatient] = await Promise.all([
-      api.health(), api.catalog(), api.samples(), api.outpatientCatalog(),
+    const [health, catalog, samples, outpatient, patients, doctors] = await Promise.all([
+      api.health(), api.catalog(), api.samples(), api.outpatientCatalog(), api.patients(), api.doctors(),
     ]);
+    this.patients = patients;
+    this.doctors = doctors;
+    const remembered = storage()?.getItem("v2t.doctor");
+    this.selectDoctor(doctors.find((d) => d.doctor_id === remembered)?.doctor_id ?? doctors[0]?.doctor_id ?? null, false);
     this.health = health;
     this.catalog = Object.fromEntries(catalog.map((f) => [f.name, f]));
     this.samples = samples;
@@ -155,6 +180,96 @@ export class VisitController {
     this.verifiedBy = verifiedBy;
     this.emit();
   }
+  /** The examining doctor; the choice is remembered on this workstation. */
+  selectDoctor(id: string | null, emit = true) {
+    this.doctor = this.doctors.find((d) => d.doctor_id === id) ?? null;
+    if (this.doctor) {
+      this.verifiedBy = this.doctor.name;
+      this.phrases = loadPhrases(this.doctor, storage());
+      storage()?.setItem("v2t.doctor", this.doctor.doctor_id);
+    } else this.phrases = {};
+    this.exported = null;
+    if (emit) this.emit();
+  }
+
+  phrasesFor(field: string): string[] {
+    return this.phrases[field] ?? [];
+  }
+
+  addPhrase(field: string, text: string) {
+    if (!this.doctor) return;
+    this.phrases = withPhrase(this.phrases, field, text);
+    savePhrases(this.doctor.doctor_id, this.phrases, storage());
+    this.emit();
+  }
+
+  removePhrase(field: string, text: string) {
+    if (!this.doctor) return;
+    this.phrases = withoutPhrase(this.phrases, field, text);
+    savePhrases(this.doctor.doctor_id, this.phrases, storage());
+    this.emit();
+  }
+
+  /** The field's text with a phrase inserted (on a new line unless already there). */
+  withPhrase(current: string, phrase: string) {
+    return insertPhrase(current, phrase);
+  }
+
+  /** What the patient's previous visit recorded for a carryable field. */
+  priorValue(name: string): CellValue | undefined {
+    const value = (this.patient?.last_visit as Record<string, unknown> | null | undefined)?.[name];
+    return value === null || value === undefined || value === "" ? undefined : value as CellValue;
+  }
+
+  /** Take a field from the previous visit (replacing any draft decision or entry for it). */
+  carry(name: string) {
+    if (this.priorValue(name) === undefined) return;
+    const values = { ...this.cellValues };
+    delete values[name];
+    this.cellValues = values;
+    this.cellReviews.delete(name);
+    this.carried = new Set(this.carried).add(name);
+    this.exported = null;
+    this.emit();
+  }
+
+  uncarry(name: string) {
+    if (!this.carried.has(name)) return;
+    const next = new Set(this.carried);
+    next.delete(name);
+    this.carried = next;
+    this.exported = null;
+    this.emit();
+  }
+
+  /**
+   * Carryable fields the previous visit has and the new record does not: statuses first, then allergens and the
+   * medication list only when the record's status (after carrying) is "Có".
+   */
+  get carryCandidates(): string[] {
+    const out: string[] = [];
+    const empty = (name: string) => this.priorValue(name) !== undefined && !this.carried.has(name) &&
+      this.outpatientValue(name) === undefined;
+    const status = (name: string) => this.outpatientValue(name) ?? (out.includes(name) ? this.priorValue(name) : undefined);
+    for (const name of ["medical_history", "allergy_status", "home_medication_status"]) if (empty(name)) out.push(name);
+    if (empty("allergens") && status("allergy_status") === "Có") out.push("allergens");
+    if (empty("home_medications") && status("home_medication_status") === "Có") out.push("home_medications");
+    return out;
+  }
+
+  carryAll() {
+    for (const name of this.carryCandidates) this.carry(name);
+  }
+
+  /** Choose the patient for the next visit; only before it starts. `null` goes back to the patient list. */
+  selectPatient(id: string | null) {
+    if (this.mode !== "idle") return;
+    this.patient = id === null ? null : this.patients.find((p) => p.patient_id === id) ?? null;
+    if (this.patient) this.caseId = this.patient.patient_id;
+    this.notices = [];
+    this.emit();
+  }
+
   notice(text: string) {
     this.notices = [...this.notices, text];
     this.emit();
@@ -172,12 +287,13 @@ export class VisitController {
 
   /* ================================================================ lifecycle */
 
-  private begin(mode: Mode): boolean {
+  private begin(mode: Mode, caseId = this.patient?.patient_id): boolean {
     this.notices = [];
-    if (!this.caseId.trim() || this.caseId.trim() === "MOCK_") {
-      this.notice("Nhập mã ca ở thanh trên trước khi bắt đầu.");
+    if (!this.patient || !caseId) {
+      this.notice("Chọn bệnh nhân trước khi bắt đầu khám.");
       return false;
     }
+    this.caseId = caseId;
     if (this.health?.synthetic_only !== false && !this.caseId.startsWith("MOCK_")) {
       this.notice("Chỉ dùng dữ liệu giả lập: mã ca phải bắt đầu bằng MOCK_.");
       return false;
@@ -214,13 +330,14 @@ export class VisitController {
       selected: null, editing: null, lastFresh: [], startedAt: null, endedAt: null, inflight: false, exported: null,
       audioUrls: [], paused: false, turnSeq: 0, dirty: false, playing: null, liveLabel: "Đang nghe",
       outpatientDraft: null, cellValues: {}, cellReviews: new Map(), editingCell: null, plan: null, planDecisions: new Map(),
-      planInput: "", outpatientBusy: false, outpatientError: "",
+      planInput: "", outpatientBusy: false, outpatientError: "", activeForm: "examination", carried: new Set<string>(),
     });
     this.idleStatus();
   }
 
   newCase() {
     this.reset();
+    this.patient = null;
     this.notices = [];
     this.emit();
   }
@@ -315,7 +432,7 @@ export class VisitController {
     this.turns = this.turns.map((t) => (byId.has(t.id) ? { ...t, shown: byId.get(t.id) ?? null, low: low.has(t.id) } : t));
 
     if (diff.fresh.size) {
-      const labels = this.lastFresh.map((k) => this.catalog[next.get(k)!.f.name]?.label_vi ?? k);
+      const labels = this.lastFresh.map((k) => this.fieldLabel(next.get(k)!.f.name));
       this.setStatus(
         labels.length === 1 ? `Vừa ghi: ${labels[0]}` : `Vừa ghi ${labels.length} mục: ${labels.slice(0, 3).join(", ")}${labels.length > 3 ? "…" : ""}`,
         "writing",
@@ -325,49 +442,26 @@ export class VisitController {
 
   /* ================================================================ review */
 
-  get reviewForms() {
-    const seen = new Set<string>();
-    return (this.outpatientCatalog?.forms ?? []).map((form) => ({
-      ...form,
-      groups: form.groups.map((group) => ({
-        ...group,
-        label: group.label === "Dị ứng và đau" ? "Đau và an toàn thuốc" : group.label,
-        fields: group.fields.filter(({ name }) => {
-          if (seen.has(name)) return false;
-          seen.add(name);
-          return true;
-        }),
-      })),
-    }));
-  }
-
-  get reviewSections() {
-    const forms = this.reviewForms;
-    const slots = new Map(forms.flatMap((form) => form.groups.flatMap((group) => group.fields.map((slot) => [slot.name, slot] as const))));
-    const used = new Set<string>();
-    const sections = GROUPS.map(([id, label, short]) => {
-      const names = Object.values(this.catalog).filter((spec) => spec.group === id).map(({ name }) => name);
-      for (const name of slots.keys()) {
-        if (SUPPLEMENTAL_SECTION[name] === id && !names.includes(name)) names.push(name);
-      }
-      names.forEach((name) => used.add(name));
-      return { id, label, short, fields: names.map((name) => ({ name, slot: slots.get(name) })) };
-    });
-    for (const form of forms) {
-      for (const [index, group] of form.groups.entries()) {
-        const fields = group.fields.filter(({ name }) => !used.has(name));
-        if (!fields.length) continue;
-        const label = form.id === "care_plan" && group.label === "Kế hoạch" ? "Kế hoạch điều trị và chăm sóc" : group.label;
-        sections.push({ id: `${form.id}-${index}`, label, short: label,
-          fields: fields.map((slot) => ({ name: slot.name, slot })) });
+  /** The name a field has on the forms (outpatient label), else its specialty label. */
+  fieldLabel(name: string): string {
+    for (const form of this.outpatientCatalog?.forms ?? []) {
+      for (const group of form.groups) {
+        const slot = group.fields.find((f) => f.name === name);
+        if (slot) return slot.label;
       }
     }
-    return sections;
+    return this.catalog[name]?.label_vi ?? name;
+  }
+
+  /** The three outpatient forms in printed order; specialty fields are details of their parent field (lib/sections.ts). */
+  get reviewSections() {
+    return formSections(this.outpatientCatalog, this.catalog);
   }
 
   private outpatientValue(name: string): CellValue | undefined {
     if (this.cellReviews.get(name) === "reject") return undefined;
-    const cell = this.cellValues[name] ?? this.outpatientDraft?.candidates[name]?.value;
+    const cell = this.cellValues[name] ?? (this.carried.has(name) ? this.priorValue(name) : undefined) ??
+      this.outpatientDraft?.candidates[name]?.value;
     if (cell !== undefined) return cell;
     if (name === "pain_present") {
       const vas = this.outpatientValue("pain_vas");
@@ -383,7 +477,11 @@ export class VisitController {
   }
 
   isRelevant(slot: OutpatientSlot) {
-    if (slot.name === "home_medications") return this.outpatientValue("home_medication_status") !== "Không";
+    // ADR 13: pregnancy and breastfeeding do not apply to a male patient (recorded as "Không áp dụng")
+    if ((slot.name === "pregnancy" || slot.name === "breastfeeding") && this.patient?.sex === "Nam") return false;
+    // the medication table opens once "Có" is ticked, or when the conversation or the clinician already lists medications
+    if (slot.name === "home_medications") return this.outpatientValue("home_medication_status") === "Có" ||
+      (this.outpatientValue("home_medication_status") !== "Không" && this.outpatientValue("home_medications") !== undefined);
     if (!slot.when) return true;
     const [field, expected] = slot.when;
     return this.outpatientValue(field) === expected &&
@@ -391,7 +489,8 @@ export class VisitController {
   }
 
   hasOutpatientDraft(name: string) {
-    return Boolean(this.outpatientDraft?.candidates[name] || name in this.cellValues || this.cellReviews.has(name));
+    return Boolean(this.outpatientDraft?.candidates[name] || name in this.cellValues || this.cellReviews.has(name) ||
+      this.carried.has(name));
   }
 
   private sameReviewValue(key: string, name: string) {
@@ -424,9 +523,11 @@ export class VisitController {
   }
 
   get reviewQueue() {
-    const rows = this.reviewSections.flatMap(({ fields }) => fields);
+    const rows = this.reviewSections.flatMap(({ fields }) => fields.flatMap((field) =>
+      [{ name: field.name, slot: field.slot as OutpatientSlot | undefined }, ...field.details.map((name) => ({ name, slot: undefined }))]));
     const slots = new Map(rows.map(({ name, slot }) => [name, slot]));
-    const rank = new Map(rows.map(({ name }, index) => [name, index]));
+    const rank = new Map<string, number>();
+    rows.forEach(({ name }, index) => { if (!rank.has(name)) rank.set(name, index); }); // shared fields: first form
     const queue: { key: string; action?: Action; order: number }[] = [];
     for (const [key, entry] of this.fields) {
       const name = entry.f.name;
@@ -439,7 +540,8 @@ export class VisitController {
     for (const name of Object.keys(this.outpatientDraft?.candidates ?? {})) {
       const slot = slots.get(name);
       if (!slot || !this.isRelevant(slot)) continue;
-      queue.push({ key: `outpatient:${name}`, action: name in this.cellValues ? "edit" : this.cellReviews.get(name),
+      queue.push({ key: `outpatient:${name}`, action: name in this.cellValues ? "edit" : this.carried.has(name) ? "accept"
+        : this.cellReviews.get(name),
         order: rank.get(name) ?? 0 });
     }
     return queue.sort((left, right) => left.order - right.order);
@@ -455,7 +557,7 @@ export class VisitController {
   }
 
   get hasApprovedRecord() {
-    return Object.keys(this.cellValues).length > 0 || this.reviewQueue.some(({ action }) => action === "accept" || action === "edit");
+    return Object.keys(this.cellValues).length > 0 || this.carried.size > 0 || this.reviewQueue.some(({ action }) => action === "accept" || action === "edit");
   }
 
   acceptAllDrafts() {
@@ -535,6 +637,11 @@ export class VisitController {
     this.emit();
   }
 
+  setActiveForm(form: string) {
+    this.activeForm = form;
+    this.emit();
+  }
+
   /** Select an entry and ask the sheet to scroll to it and focus it (chips in the conversation, "next" in review). */
   reveal(key: string) {
     if (this.reviewEditing && this.editing !== key && key !== `outpatient:${this.editingCell}`) return;
@@ -544,6 +651,11 @@ export class VisitController {
     if (!evidence.length && !this.fields.has(key) && !key.startsWith("outpatient:")) return;
     this.selected = key;
     this.revealSeq += 1;
+    const name = key.startsWith("outpatient:") ? key.slice("outpatient:".length) : this.fields.get(key)?.f.name;
+    const sections = this.reviewSections;
+    const onPage = name && formOf(sections.filter(({ form }) => form === this.activeForm), name);
+    const form = name && !onPage && formOf(sections, name);
+    if (form) this.activeForm = form;
     const first = this.turns.find((t) => evidence.some((e) => e.segment_id === t.id));
     if (first) this.playTurn(first);
     this.emit();
@@ -577,6 +689,11 @@ export class VisitController {
 
   reviewCell(name: string, action: "accept" | "reject" | "clear", value?: CellValue) {
     if (this.reviewEditing && this.editingCell !== name) return;
+    if (this.carried.has(name)) {
+      const carried = new Set(this.carried);
+      carried.delete(name);
+      this.carried = carried;
+    }
     const next = { ...this.cellValues };
     delete next[name];
     this.cellReviews.delete(name);
@@ -604,11 +721,22 @@ export class VisitController {
       accepted: [...this.cellReviews].filter(([, action]) => action === "accept").map(([name]) => name),
       rejected: [...this.cellReviews].filter(([, action]) => action === "reject").map(([name]) => name),
       spoken: this.outpatientDraft?.spoken ?? [],
+      ...(this.patient ? { patient_id: this.patient.patient_id } : {}),
+      ...(this.doctor ? { doctor_id: this.doctor.doctor_id } : {}),
+      ...(this.carried.size ? { carried: [...this.carried].filter((name) => !(name in this.cellValues)) } : {}),
+      ...(this.startedAt ? { visit_time: localMinute(this.startedAt) } : {}),
     };
   }
 
   private recordKey(input: ReviewedVisit) {
     return JSON.stringify(input);
+  }
+
+  /** Suggestions in the current plan and how many the clinician has decided. */
+  get planProgress() {
+    const items = this.plan?.sections.flatMap((s) => s.items) ?? [];
+    const decided = items.filter((item) => this.planDecisions.has(item.id)).length;
+    return { total: items.length, decided, pending: items.length - decided };
   }
 
   get stalePlan() {
@@ -633,6 +761,7 @@ export class VisitController {
       if (run.run_id !== this.plan?.run_id) this.planDecisions = new Map();
       this.plan = run;
       this.planInput = key;
+      this.activeForm = "care_plan"; // suggestions are reviewed beside the care plan they fill
       this.exported = null;
     } catch (e) {
       if (visit === this.visit) this.outpatientError = (e as Error).message;
@@ -642,6 +771,22 @@ export class VisitController {
         this.emit();
       }
     }
+  }
+
+  /** Back to undecided (ticking the same decision again). */
+  clearPlanDecision(id: string) {
+    if (this.stalePlan || !this.planDecisions.has(id)) return;
+    this.planDecisions.delete(id);
+    this.exported = null;
+    this.emit();
+  }
+
+  /** BMI from the weight and height on the form, as the export derives it (shown as a hint, not entered). */
+  get derivedBmi(): number | undefined {
+    const w = this.outpatientValue("weight_kg");
+    const h = this.outpatientValue("height_cm");
+    return typeof w === "number" && typeof h === "number" && w > 0 && h > 0
+      ? Math.round((w / (h / 100) ** 2) * 10) / 10 : undefined;
   }
 
   decidePlan(decision: SuggestionDecision) {
@@ -706,8 +851,7 @@ export class VisitController {
   runSample(id: string) {
     const s = this.samples.find((x) => x.id === id);
     if (!s) return;
-    this.caseId = s.case_id;
-    if (!this.begin("replay")) return;
+    if (!this.begin("replay", s.case_id)) return;
     this.asrModel = "text-input";
     this.startReplay(s.turns.map((t) => ({ speaker: t.speaker, text: t.text })));
   }

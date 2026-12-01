@@ -1,332 +1,558 @@
 {
- "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
- "case_id": "MOCK_V2T_016",
- "style": "C1",
- "format": "conversation",
- "language_mix": "vi-en",
- "topic": "Đau rễ cổ ở phụ nữ đang cho con bú",
- "script": [
-  {
-   "segment_id": "s1",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s2",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s3",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s4",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s5",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s6",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s7",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s8",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s9",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s10",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s11",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s12",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s13",
-   "speaker": "BS"
-  }
- ],
- "transcript": {
-  "dictation_id": "DICT_MOCK_016",
-  "language": "vi",
-  "asr_model": "gold",
-  "segments": [
-   {
-    "segment_id": "s1",
-    "start_s": 0.0,
-    "end_s": 1.2,
-    "text": "Chị đau ở đâu?"
-   },
-   {
-    "segment_id": "s2",
-    "start_s": 1.8,
-    "end_s": 5.9,
-    "text": "Em đau cổ, lan xuống vai với cánh tay trái, 3 tuần nay rồi."
-   },
-   {
-    "segment_id": "s3",
-    "start_s": 6.5,
-    "end_s": 8.0,
-    "text": "Đau mấy điểm trên 10?"
-   },
-   {
-    "segment_id": "s4",
-    "start_s": 8.6,
-    "end_s": 9.8,
-    "text": "Khoảng 5."
-   },
-   {
-    "segment_id": "s5",
-    "start_s": 10.4,
-    "end_s": 11.6,
-    "text": "Có tê không?"
-   },
-   {
-    "segment_id": "s6",
-    "start_s": 12.2,
-    "end_s": 14.6,
-    "text": "Tê ngón cái với ngón trỏ bên trái."
-   },
-   {
-    "segment_id": "s7",
-    "start_s": 15.2,
-    "end_s": 17.6,
-    "text": "Tay có yếu, cầm nắm có vụng không?"
-   },
-   {
-    "segment_id": "s8",
-    "start_s": 18.2,
-    "end_s": 20.7,
-    "text": "Không yếu, cầm nắm vẫn bình thường."
-   },
-   {
-    "segment_id": "s9",
-    "start_s": 21.3,
-    "end_s": 23.3,
-    "text": "Chị có đang cho con bú không?"
-   },
-   {
-    "segment_id": "s10",
-    "start_s": 23.9,
-    "end_s": 25.5,
-    "text": "Dạ có, bé được 5 tháng."
-   },
-   {
-    "segment_id": "s11",
-    "start_s": 26.1,
-    "end_s": 27.9,
-    "text": "Có bệnh gan thận gì không?"
-   },
-   {
-    "segment_id": "s12",
-    "start_s": 28.5,
-    "end_s": 29.7,
-    "text": "Không ạ."
-   },
-   {
-    "segment_id": "s13",
-    "start_s": 30.3,
-    "end_s": 37.4,
-    "text": "Phản xạ gân cơ nhị đầu trái giảm, Hoffmann âm tính. Chị 28 tuổi, nặng 50 kg. Cho chụp MRI cột sống cổ."
-   }
-  ]
- },
- "gold": {
+  "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review. Covers the three outpatient forms and a treatment plan (T-045).",
   "case_id": "MOCK_V2T_016",
-  "dictation_id": "DICT_MOCK_016",
-  "fields": [
-   {
-    "name": "chief_complaint",
-    "status": "present",
-    "value": "đau cổ lan xuống vai và cánh tay trái",
-    "evidence": [
-     {
+  "style": "C1",
+  "format": "conversation",
+  "language_mix": "vi-en",
+  "topic": "Đau rễ cổ ở phụ nữ đang cho con bú",
+  "script": [
+    {
+      "segment_id": "s1",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s2",
-      "quote": "đau cổ, lan xuống vai với cánh tay trái"
-     }
-    ]
-   },
-   {
-    "name": "radiating_pain",
-    "status": "positive",
-    "value": "xuống vai và cánh tay trái",
-    "evidence": [
-     {
-      "segment_id": "s2",
-      "quote": "lan xuống vai với cánh tay trái"
-     }
-    ]
-   },
-   {
-    "name": "symptom_duration",
-    "status": "present",
-    "value": "3 tuần",
-    "evidence": [
-     {
-      "segment_id": "s2",
-      "quote": "3 tuần nay"
-     }
-    ]
-   },
-   {
-    "name": "pain_vas",
-    "status": "present",
-    "value": 5,
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s3",
-      "quote": "Đau mấy điểm trên 10"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s4",
-      "quote": "Khoảng 5"
-     }
-    ]
-   },
-   {
-    "name": "numbness",
-    "status": "positive",
-    "value": "ngón cái và ngón trỏ trái",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s5",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s6",
-      "quote": "Tê ngón cái với ngón trỏ bên trái"
-     }
-    ]
-   },
-   {
-    "name": "weakness",
-    "status": "negative",
-    "evidence": [
-     {
-      "segment_id": "s8",
-      "quote": "Không yếu"
-     }
-    ]
-   },
-   {
-    "name": "hand_clumsiness",
-    "status": "negative",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s7",
-      "quote": "cầm nắm có vụng không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s8",
-      "quote": "cầm nắm vẫn bình thường"
-     }
-    ]
-   },
-   {
-    "name": "breastfeeding",
-    "status": "positive",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s9",
-      "quote": "Chị có đang cho con bú không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s10",
-      "quote": "Dạ có"
-     }
-    ]
-   },
-   {
-    "name": "hepatic_impairment",
-    "status": "negative",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s11",
-      "quote": "Có bệnh gan thận gì không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s12",
-      "quote": "Không ạ"
-     }
-    ]
-   },
-   {
-    "name": "renal_impairment",
-    "status": "negative",
-    "evidence": [
-     {
-      "segment_id": "s11",
-      "quote": "Có bệnh gan thận gì không"
-     },
-     {
-      "segment_id": "s12",
-      "quote": "Không ạ"
-     }
-    ]
-   },
-   {
-    "name": "reflexes",
-    "status": "present",
-    "value": "gân cơ nhị đầu trái giảm",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s13",
-      "quote": "Phản xạ gân cơ nhị đầu trái giảm"
-     }
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s14",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s15",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s16",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s17",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s18",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s19",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s20",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s21",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s22",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s23",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s24",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s25",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s26",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s27",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s28",
+      "speaker": "BS"
+    }
+  ],
+  "transcript": {
+    "dictation_id": "DICT_MOCK_016",
+    "language": "vi",
+    "asr_model": "gold",
+    "segments": [
+      {
+        "segment_id": "s1",
+        "start_s": 0.0,
+        "end_s": 1.5,
+        "text": "Chị đau ở đâu?"
+      },
+      {
+        "segment_id": "s2",
+        "start_s": 2.1,
+        "end_s": 7.0,
+        "text": "Em đau cổ, lan xuống vai với cánh tay trái, 3 tuần nay rồi."
+      },
+      {
+        "segment_id": "s3",
+        "start_s": 7.6,
+        "end_s": 9.4,
+        "text": "Đau mấy điểm trên 10?"
+      },
+      {
+        "segment_id": "s4",
+        "start_s": 10.0,
+        "end_s": 11.5,
+        "text": "Khoảng 5."
+      },
+      {
+        "segment_id": "s5",
+        "start_s": 12.1,
+        "end_s": 13.6,
+        "text": "Có tê không?"
+      },
+      {
+        "segment_id": "s6",
+        "start_s": 14.2,
+        "end_s": 17.0,
+        "text": "Tê ngón cái với ngón trỏ bên trái."
+      },
+      {
+        "segment_id": "s7",
+        "start_s": 17.6,
+        "end_s": 20.4,
+        "text": "Tay có yếu, cầm nắm có vụng không?"
+      },
+      {
+        "segment_id": "s8",
+        "start_s": 21.0,
+        "end_s": 23.4,
+        "text": "Không yếu, cầm nắm vẫn bình thường."
+      },
+      {
+        "segment_id": "s9",
+        "start_s": 24.0,
+        "end_s": 26.4,
+        "text": "Chị có đang cho con bú không?"
+      },
+      {
+        "segment_id": "s10",
+        "start_s": 27.0,
+        "end_s": 29.1,
+        "text": "Dạ có, bé được 5 tháng."
+      },
+      {
+        "segment_id": "s11",
+        "start_s": 29.7,
+        "end_s": 31.8,
+        "text": "Có bệnh gan thận gì không?"
+      },
+      {
+        "segment_id": "s12",
+        "start_s": 32.4,
+        "end_s": 33.9,
+        "text": "Không ạ."
+      },
+      {
+        "segment_id": "s13",
+        "start_s": 34.5,
+        "end_s": 38.0,
+        "text": "Chị có bệnh gì khác, có dị ứng thuốc không?"
+      },
+      {
+        "segment_id": "s14",
+        "start_s": 38.6,
+        "end_s": 41.0,
+        "text": "Dạ em khỏe, không dị ứng gì."
+      },
+      {
+        "segment_id": "s15",
+        "start_s": 41.6,
+        "end_s": 43.4,
+        "text": "Chị đang dùng thuốc gì?"
+      },
+      {
+        "segment_id": "s16",
+        "start_s": 44.0,
+        "end_s": 47.5,
+        "text": "Em chỉ uống paracetamol khi đau, sợ ảnh hưởng sữa."
+      },
+      {
+        "segment_id": "s17",
+        "start_s": 48.1,
+        "end_s": 50.2,
+        "text": "Hiện chị không mang thai chứ?"
+      },
+      {
+        "segment_id": "s18",
+        "start_s": 50.8,
+        "end_s": 52.3,
+        "text": "Dạ không ạ."
+      },
+      {
+        "segment_id": "s19",
+        "start_s": 52.9,
+        "end_s": 60.6,
+        "text": "2 tuần nay chị có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?"
+      },
+      {
+        "segment_id": "s20",
+        "start_s": 61.2,
+        "end_s": 63.6,
+        "text": "Không ạ, em ở nhà trông con."
+      },
+      {
+        "segment_id": "s21",
+        "start_s": 64.2,
+        "end_s": 69.8,
+        "text": "2 tuần nay chị có sốt, ho, khó thở, nổi ban hay tiêu chảy gì không?"
+      },
+      {
+        "segment_id": "s22",
+        "start_s": 70.4,
+        "end_s": 71.9,
+        "text": "Không có ạ."
+      },
+      {
+        "segment_id": "s23",
+        "start_s": 72.5,
+        "end_s": 80.5,
+        "text": "Phản xạ gân cơ nhị đầu trái giảm, Hoffmann âm tính. Chị 28 tuổi, nặng 50 kg. Cho chụp MRI cột sống cổ."
+      },
+      {
+        "segment_id": "s24",
+        "start_s": 81.1,
+        "end_s": 88.4,
+        "text": "Điều dưỡng đo: mạch 80, huyết áp 110/70, nhiệt độ 36,7 độ, nhịp thở 16, SpO2 99%. Chị cao bao nhiêu?"
+      },
+      {
+        "segment_id": "s25",
+        "start_s": 89.0,
+        "end_s": 90.5,
+        "text": "Em cao 1m56."
+      },
+      {
+        "segment_id": "s26",
+        "start_s": 91.1,
+        "end_s": 94.6,
+        "text": "Toàn trạng ổn, không phù. Tim đều, phổi không rales."
+      },
+      {
+        "segment_id": "s27",
+        "start_s": 95.2,
+        "end_s": 100.8,
+        "text": "Chẩn đoán ban đầu: đau rễ C6 trái, nghi thoát vị đĩa đệm cột sống cổ."
+      },
+      {
+        "segment_id": "s28",
+        "start_s": 101.4,
+        "end_s": 113.3,
+        "text": "Trong lúc chờ MRI, chị dùng paracetamol, chườm ấm, tập vận động cổ nhẹ. Thuốc nào dùng cũng phải hợp với việc cho con bú. Có yếu tay thì khám ngay, hẹn 2 tuần."
+      }
     ]
-   },
-   {
-    "name": "upper_motor_neuron_signs",
-    "status": "negative",
-    "evidence": [
-     {
-      "segment_id": "s13",
-      "quote": "Hoffmann âm tính"
-     }
+  },
+  "gold": {
+    "case_id": "MOCK_V2T_016",
+    "dictation_id": "DICT_MOCK_016",
+    "fields": [
+      {
+        "name": "chief_complaint",
+        "status": "present",
+        "value": "đau cổ lan xuống vai và cánh tay trái",
+        "evidence": [
+          {
+            "segment_id": "s2",
+            "quote": "đau cổ, lan xuống vai với cánh tay trái"
+          }
+        ]
+      },
+      {
+        "name": "radiating_pain",
+        "status": "positive",
+        "value": "xuống vai và cánh tay trái",
+        "evidence": [
+          {
+            "segment_id": "s2",
+            "quote": "lan xuống vai với cánh tay trái"
+          }
+        ]
+      },
+      {
+        "name": "symptom_duration",
+        "status": "present",
+        "value": "3 tuần",
+        "evidence": [
+          {
+            "segment_id": "s2",
+            "quote": "3 tuần nay"
+          }
+        ]
+      },
+      {
+        "name": "pain_vas",
+        "status": "present",
+        "value": 5,
+        "evidence": [
+          {
+            "segment_id": "s3",
+            "quote": "Đau mấy điểm trên 10"
+          },
+          {
+            "segment_id": "s4",
+            "quote": "Khoảng 5"
+          }
+        ]
+      },
+      {
+        "name": "numbness",
+        "status": "positive",
+        "value": "ngón cái và ngón trỏ trái",
+        "evidence": [
+          {
+            "segment_id": "s6",
+            "quote": "Tê ngón cái với ngón trỏ bên trái"
+          }
+        ]
+      },
+      {
+        "name": "weakness",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s8",
+            "quote": "Không yếu"
+          }
+        ]
+      },
+      {
+        "name": "hand_clumsiness",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s7",
+            "quote": "cầm nắm có vụng không"
+          },
+          {
+            "segment_id": "s8",
+            "quote": "cầm nắm vẫn bình thường"
+          }
+        ]
+      },
+      {
+        "name": "breastfeeding",
+        "status": "positive",
+        "evidence": [
+          {
+            "segment_id": "s9",
+            "quote": "Chị có đang cho con bú không"
+          },
+          {
+            "segment_id": "s10",
+            "quote": "Dạ có"
+          }
+        ]
+      },
+      {
+        "name": "hepatic_impairment",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s11",
+            "quote": "Có bệnh gan thận gì không"
+          },
+          {
+            "segment_id": "s12",
+            "quote": "Không ạ"
+          }
+        ]
+      },
+      {
+        "name": "renal_impairment",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s11",
+            "quote": "Có bệnh gan thận gì không"
+          },
+          {
+            "segment_id": "s12",
+            "quote": "Không ạ"
+          }
+        ]
+      },
+      {
+        "name": "reflexes",
+        "status": "present",
+        "value": "gân cơ nhị đầu trái giảm",
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "Phản xạ gân cơ nhị đầu trái giảm"
+          }
+        ]
+      },
+      {
+        "name": "upper_motor_neuron_signs",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "Hoffmann âm tính"
+          }
+        ]
+      },
+      {
+        "name": "age_years",
+        "status": "present",
+        "value": 28,
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "28 tuổi"
+          }
+        ]
+      },
+      {
+        "name": "weight_kg",
+        "status": "present",
+        "value": 50,
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "nặng 50 kg"
+          }
+        ]
+      },
+      {
+        "name": "clinician_notes",
+        "status": "present",
+        "value": "chụp MRI cột sống cổ; paracetamol, chườm ấm, tập cổ nhẹ, tái khám 2 tuần",
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "Cho chụp MRI cột sống cổ"
+          },
+          {
+            "segment_id": "s28",
+            "quote": "Trong lúc chờ MRI, chị dùng paracetamol, chườm ấm, tập vận động cổ nhẹ"
+          }
+        ]
+      },
+      {
+        "name": "medical_history",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s14",
+            "quote": "em khỏe"
+          }
+        ],
+        "value": "không có bệnh"
+      },
+      {
+        "name": "allergies",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s14",
+            "quote": "không dị ứng gì"
+          }
+        ],
+        "value": "không"
+      },
+      {
+        "name": "current_medications",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s16",
+            "quote": "uống paracetamol khi đau"
+          }
+        ],
+        "value": "paracetamol khi đau"
+      },
+      {
+        "name": "pregnancy",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s17",
+            "quote": "không mang thai"
+          },
+          {
+            "segment_id": "s18",
+            "quote": "Dạ không ạ"
+          }
+        ]
+      },
+      {
+        "name": "fever",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s21",
+            "quote": "có sốt, ho"
+          },
+          {
+            "segment_id": "s22",
+            "quote": "Không có ạ"
+          }
+        ]
+      },
+      {
+        "name": "working_diagnosis",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s27",
+            "quote": "đau rễ C6 trái, nghi thoát vị đĩa đệm cột sống cổ"
+          }
+        ],
+        "value": "đau rễ C6 trái, nghi thoát vị đĩa đệm cột sống cổ"
+      }
     ]
-   },
-   {
-    "name": "age_years",
-    "status": "present",
-    "value": 28,
-    "evidence": [
-     {
-      "segment_id": "s13",
-      "quote": "28 tuổi"
-     }
-    ]
-   },
-   {
-    "name": "weight_kg",
-    "status": "present",
-    "value": 50,
-    "evidence": [
-     {
-      "segment_id": "s13",
-      "quote": "nặng 50 kg"
-     }
-    ]
-   },
-   {
-    "name": "clinician_notes",
-    "status": "present",
-    "value": "chụp MRI cột sống cổ",
-    "evidence": [
-     {
-      "segment_id": "s13",
-      "quote": "Cho chụp MRI cột sống cổ"
-     }
-    ]
-   }
-  ]
- }
+  }
 }

@@ -5,8 +5,8 @@
 >
 > **Current status (update this line when the sprint changes):** Sprint 01 (`planning/sprints/sprint_01.md`) `active`
 > since 2026-11-19. Standalone repo (ADR 09). End-to-end pipeline (normalize → rules/LLM → validators → FastAPI) and a
-> live-writing visit view in Vite + React (`frontend/`, ADR 08/09), 53-field form, 20 synthetic doctor–patient
-> conversations; 185 pytest + 11 Vitest tests passing. **Provider = OpenAI** (ADR 05, `MOCK_` cases only): whisper-1 +
+> live-writing visit view in Vite + React (`frontend/`, ADR 08/09) laid out as the three outpatient forms (ADR 11) over the 53-field extraction catalog, 20 synthetic doctor–patient
+> conversations; 211 pytest + 17 Vitest tests passing. Samples rewritten as complete natural visits (ADR 14). Visits start by choosing a registered (synthetic) patient (ADR 12). **Provider = OpenAI** (ADR 05, `MOCK_` cases only): whisper-1 +
 > gpt-4.1 + prompt `extract.v3`. Live microphone not yet tried with real speech. ADR 02 and ADR 04 are Proposed,
 > awaiting the Owner. Always check the real `Status:` line in `planning/sprints/*.md`.
 
@@ -81,6 +81,10 @@ observed visits ran over time. Details: `specs/product_vision.md`; pipeline: `sp
 | OpenAI provider | `adrs/05_openai_provider_synthetic_only.md` |
 | Conversation scenarios | `adrs/06_conversation_scenarios.md` |
 | Live-writing visit view | `adrs/08_live_writing_visit_view.md` |
+| Three-form visit layout | `adrs/11_three_outpatient_forms_as_visit_layout.md` |
+| Patient directory, visit start | `adrs/12_patient_directory_starts_the_visit.md` |
+| Doctor profile, previous visit, phrases | `adrs/13_personalization_by_doctor_and_patient.md` |
+| Natural samples, spoken values, `includes` | `adrs/14_complete_natural_samples_and_spoken_values.md` |
 | What changed when | `CHANGELOG.md` |
 
 Precedence on conflict: 5 invariants > Owner decisions > Accepted ADRs > specs > Proposed ADRs.
@@ -95,7 +99,7 @@ Precedence on conflict: 5 invariants > Owner decisions > Accepted ADRs > specs >
 | `docs/` | `bug_prevention.md`; `product_brief_vi.md` (Vietnamese brief + demo-video script for the sprint mentors — the one intentional non-English document) |
 | `CHANGELOG.md` | Dated change history |
 | `src/v2t/contract/` | Form definition (`form_catalog.json`), Transcript / FormDraft / DictationResult models, export |
-| `src/v2t/ports.py` | SpeechToText / TranscriptNormalizer / FormExtractor interfaces |
+| `src/v2t/ports.py` | SpeechToText / TranscriptNormalizer / FormExtractor / PatientDirectory / DoctorDirectory interfaces |
 | `src/v2t/` | `asr/`, `normalize/`, `extract/`, `validate/`, `eval/`, `api/` (also serves `frontend/dist`); `pipeline.py`; `container.py` |
 | `frontend/` | Vite + React + TS visit view: `src/lib/` (controller, pure logic + tests), `src/components/`, `src/styles.css` |
 | `tests/` | pytest; fixtures are **synthetic only** |

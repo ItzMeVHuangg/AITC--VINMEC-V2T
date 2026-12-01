@@ -13,7 +13,22 @@ BS: Fever, weight loss, any history of cancer?
 BN: No, no, nothing like that.
 BS: Any numbness around your bottom, or trouble peeing?
 BN: No.
+BS: Any other medical problems?
+BN: High cholesterol, that's it.
+BS: What medicines are you on?
+BN: Atorvastatin, and naproxen when the pain is bad.
+BS: Is the pain constant?
+BN: It's a dull ache all day, and sharp when I bend or sit too long.
+BS: In the last two weeks, have you traveled anywhere or been around anyone who was sick?
+BN: Nope, just home and work.
+BS: Any cough, shortness of breath, rash or diarrhea?
+BN: Nope.
 BS: Straight leg raise is positive at 40 degrees on the left. You're 50, right?
 BN: Yep, 50.
 BS: Any allergies?
 BN: Sulfa drugs.
+BS: Your pulse is 76, blood pressure 130/82, temperature 36.7, breathing 16 and oxygen 98%. Height and weight?
+BN: About 183 centimeters, 90 kilos.
+BS: General exam is fine. Heart regular, lungs clear.
+BS: This looks like a left L5 radiculopathy, most likely from a disc.
+BS: Stay active, start physical therapy, and take naproxen short-term with food. No MRI for now unless it isn't better in 6 weeks or you get weakness or bladder problems. Follow-up in 4 weeks.

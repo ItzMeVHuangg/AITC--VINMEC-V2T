@@ -12,6 +12,8 @@ from typing import Protocol
 
 from src.v2t.contract.draft import FieldDraft, Transcript
 from src.v2t.contract.result import PipelineWarning
+from src.v2t.doctors import Doctor
+from src.v2t.patients import Patient
 
 
 @dataclass
@@ -49,3 +51,19 @@ class FormExtractor(Protocol):
     name: str
 
     def extract(self, transcript: Transcript, only: frozenset[str] | None = None) -> Extraction: ...
+
+
+class PatientDirectory(Protocol):
+    """The clinic's patient database: administrative data a visit starts from (ADR 12). Read-only."""
+
+    def list(self) -> list[Patient]: ...
+
+    def get(self, patient_id: str) -> Patient | None: ...
+
+
+class DoctorDirectory(Protocol):
+    """The clinic's staff directory: the examining doctor's name, specialty and clinic (ADR 13). Read-only."""
+
+    def list(self) -> list[Doctor]: ...
+
+    def get(self, doctor_id: str) -> Doctor | None: ...

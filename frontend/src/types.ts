@@ -134,6 +134,7 @@ export interface OutpatientSlot {
 export interface OutpatientCatalog {
   version: string;
   medication_columns: Record<string, string>;
+  patient_fields?: Record<string, string>;
   forms: { id: string; label: string; groups: { label: string; fields: OutpatientSlot[] }[] }[];
 }
 
@@ -157,6 +158,43 @@ export interface ReviewedVisit {
   accepted: string[];
   rejected: string[];
   spoken: OutpatientDraft["spoken"];
+  patient_id?: string;
+  visit_time?: string;
+  doctor_id?: string;
+  carried?: string[];
+}
+
+/** What the previous visit recorded (ADR 13); carryable fields can be taken into the new record. */
+export interface LastVisit {
+  visit_date: string;
+  diagnosis: string;
+  medical_history?: string | null;
+  allergy_status?: string | null;
+  allergens?: string | null;
+  home_medication_status?: string | null;
+  home_medications?: MedicationRow[] | null;
+}
+
+/** The examining doctor (ADR 13). `phrases` are the defaults for their phrase book. */
+export interface Doctor {
+  doctor_id: string;
+  name: string;
+  title: string;
+  specialty: string;
+  clinic: string;
+  phrases: Record<string, string[]>;
+}
+
+/** A registered patient (ADR 12): administrative data the visit starts from. */
+export interface Patient {
+  patient_id: string;
+  patient_name: string;
+  birth_date: string;
+  sex: "Nam" | "Nữ" | "Khác";
+  address: string;
+  payer_type: string;
+  insurance_number: string | null;
+  last_visit?: LastVisit | null;
 }
 
 export interface Suggestion {
@@ -202,7 +240,7 @@ export interface RagTrace {
     source_target_count?: number;
     accepted_count: number;
     model_item_count: number;
-    rejected: { target: string; reason: string }[];
+    rejected: { section?: string; target: string; reason: string }[];
     category_hits: Record<string, number>;
   };
 }

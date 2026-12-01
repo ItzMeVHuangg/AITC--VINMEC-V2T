@@ -1,312 +1,562 @@
 {
- "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review.",
- "case_id": "MOCK_V2T_001",
- "style": "C1",
- "format": "conversation",
- "language_mix": "vi-en",
- "topic": "Thoát vị đĩa đệm L4-L5",
- "script": [
-  {
-   "segment_id": "s1",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s2",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s3",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s4",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s5",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s6",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s7",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s8",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s9",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s10",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s11",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s12",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s13",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s14",
-   "speaker": "BS"
-  },
-  {
-   "segment_id": "s15",
-   "speaker": "BN"
-  },
-  {
-   "segment_id": "s16",
-   "speaker": "BS"
-  }
- ],
- "transcript": {
-  "dictation_id": "DICT_MOCK_001",
-  "language": "vi",
-  "asr_model": "gold",
-  "segments": [
-   {
-    "segment_id": "s1",
-    "start_s": 0.0,
-    "end_s": 3.7,
-    "text": "Chào anh, anh ngồi đi. Hôm nay anh khám vì chuyện gì?"
-   },
-   {
-    "segment_id": "s2",
-    "start_s": 4.3,
-    "end_s": 7.9,
-    "text": "Dạ em bị đau lưng, đau lan xuống chân trái bác sĩ ạ."
-   },
-   {
-    "segment_id": "s3",
-    "start_s": 8.5,
-    "end_s": 9.7,
-    "text": "Đau lâu chưa?"
-   },
-   {
-    "segment_id": "s4",
-    "start_s": 10.3,
-    "end_s": 12.1,
-    "text": "Chắc cũng được 3 tuần rồi."
-   },
-   {
-    "segment_id": "s5",
-    "start_s": 12.7,
-    "end_s": 16.4,
-    "text": "Đau nhiều không, nếu 10 là đau nhất thì anh chấm mấy?"
-   },
-   {
-    "segment_id": "s6",
-    "start_s": 17.0,
-    "end_s": 18.2,
-    "text": "Tầm 6."
-   },
-   {
-    "segment_id": "s7",
-    "start_s": 18.8,
-    "end_s": 20.0,
-    "text": "Có tê chân không?"
-   },
-   {
-    "segment_id": "s8",
-    "start_s": 20.6,
-    "end_s": 22.7,
-    "text": "Có, tê ở ngoài cẳng chân trái."
-   },
-   {
-    "segment_id": "s9",
-    "start_s": 23.3,
-    "end_s": 25.5,
-    "text": "Đi tiểu đi cầu bình thường chứ?"
-   },
-   {
-    "segment_id": "s10",
-    "start_s": 26.1,
-    "end_s": 27.3,
-    "text": "Dạ bình thường."
-   },
-   {
-    "segment_id": "s11",
-    "start_s": 27.9,
-    "end_s": 33.9,
-    "text": "Anh nằm xuống tôi khám. Lasègue bên trái dương tính khoảng 45 độ, sức cơ hai chân 5/5."
-   },
-   {
-    "segment_id": "s12",
-    "start_s": 34.5,
-    "end_s": 36.4,
-    "text": "Anh năm nay bao nhiêu tuổi?"
-   },
-   {
-    "segment_id": "s13",
-    "start_s": 37.0,
-    "end_s": 38.2,
-    "text": "Dạ 45."
-   },
-   {
-    "segment_id": "s14",
-    "start_s": 38.8,
-    "end_s": 40.0,
-    "text": "Có phim MRI chưa?"
-   },
-   {
-    "segment_id": "s15",
-    "start_s": 40.6,
-    "end_s": 41.8,
-    "text": "Có, đây ạ."
-   },
-   {
-    "segment_id": "s16",
-    "start_s": 42.4,
-    "end_s": 45.9,
-    "text": "MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái."
-   }
-  ]
- },
- "gold": {
+  "_comment": "SYNTHETIC doctor–patient conversation written by the agent for evaluation only. Not a real patient, not clinical guidance. Needs clinical-mentor review. Covers the three outpatient forms and a treatment plan (T-045).",
   "case_id": "MOCK_V2T_001",
-  "dictation_id": "DICT_MOCK_001",
-  "fields": [
-   {
-    "name": "chief_complaint",
-    "status": "present",
-    "value": "đau lưng, đau lan xuống chân trái",
-    "evidence": [
-     {
+  "style": "C1",
+  "format": "conversation",
+  "language_mix": "vi-en",
+  "topic": "Thoát vị đĩa đệm L4-L5",
+  "script": [
+    {
+      "segment_id": "s1",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s2",
-      "quote": "em bị đau lưng, đau lan xuống chân trái"
-     }
-    ]
-   },
-   {
-    "name": "radiating_pain",
-    "status": "positive",
-    "value": "xuống chân trái",
-    "evidence": [
-     {
-      "segment_id": "s2",
-      "quote": "đau lan xuống chân trái"
-     }
-    ]
-   },
-   {
-    "name": "symptom_duration",
-    "status": "present",
-    "value": "3 tuần",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s3",
-      "quote": "Đau lâu chưa"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s4",
-      "quote": "3 tuần"
-     }
-    ]
-   },
-   {
-    "name": "pain_vas",
-    "status": "present",
-    "value": 6,
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s5",
-      "quote": "nếu 10 là đau nhất thì anh chấm mấy"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s6",
-      "quote": "Tầm 6"
-     }
-    ]
-   },
-   {
-    "name": "numbness",
-    "status": "positive",
-    "value": "ngoài cẳng chân trái",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s7",
-      "quote": "Có tê chân không"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s8",
-      "quote": "tê ở ngoài cẳng chân trái"
-     }
-    ]
-   },
-   {
-    "name": "bowel_bladder_symptoms",
-    "status": "negative",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s9",
-      "quote": "Đi tiểu đi cầu bình thường chứ"
-     },
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s10",
-      "quote": "Dạ bình thường"
-     }
-    ]
-   },
-   {
-    "name": "straight_leg_raise",
-    "status": "positive",
-    "value": "bên trái dương tính khoảng 45 độ",
-    "evidence": [
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s11",
-      "quote": "Lasègue bên trái dương tính khoảng 45 độ"
-     }
-    ]
-   },
-   {
-    "name": "motor_strength",
-    "status": "present",
-    "value": "hai chân 5/5",
-    "evidence": [
-     {
-      "segment_id": "s11",
-      "quote": "sức cơ hai chân 5/5"
-     }
-    ]
-   },
-   {
-    "name": "age_years",
-    "status": "present",
-    "value": 45,
-    "evidence": [
-     {
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s12",
-      "quote": "Anh năm nay bao nhiêu tuổi"
-     },
-     {
+      "speaker": "BN"
+    },
+    {
       "segment_id": "s13",
-      "quote": "Dạ 45"
-     }
-    ]
-   },
-   {
-    "name": "mri_report_text",
-    "status": "present",
-    "value": "thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái",
-    "evidence": [
-     {
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s14",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s15",
+      "speaker": "BS"
+    },
+    {
       "segment_id": "s16",
-      "quote": "MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái"
-     }
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s17",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s18",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s19",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s20",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s21",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s22",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s23",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s24",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s25",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s26",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s27",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s28",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s29",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s30",
+      "speaker": "BN"
+    },
+    {
+      "segment_id": "s31",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s32",
+      "speaker": "BS"
+    },
+    {
+      "segment_id": "s33",
+      "speaker": "BS"
+    }
+  ],
+  "transcript": {
+    "dictation_id": "DICT_MOCK_001",
+    "language": "vi",
+    "asr_model": "gold",
+    "segments": [
+      {
+        "segment_id": "s1",
+        "start_s": 0.0,
+        "end_s": 4.2,
+        "text": "Chào anh, anh ngồi đi. Hôm nay anh khám vì chuyện gì?"
+      },
+      {
+        "segment_id": "s2",
+        "start_s": 4.8,
+        "end_s": 9.3,
+        "text": "Dạ em bị đau lưng, đau lan xuống chân trái bác sĩ ạ."
+      },
+      {
+        "segment_id": "s3",
+        "start_s": 9.9,
+        "end_s": 11.4,
+        "text": "Đau lâu chưa?"
+      },
+      {
+        "segment_id": "s4",
+        "start_s": 12.0,
+        "end_s": 14.1,
+        "text": "Chắc cũng được 3 tuần rồi."
+      },
+      {
+        "segment_id": "s5",
+        "start_s": 14.7,
+        "end_s": 18.9,
+        "text": "Đau nhiều không, nếu 10 là đau nhất thì anh chấm mấy?"
+      },
+      {
+        "segment_id": "s6",
+        "start_s": 19.5,
+        "end_s": 21.0,
+        "text": "Tầm 6."
+      },
+      {
+        "segment_id": "s7",
+        "start_s": 21.6,
+        "end_s": 23.1,
+        "text": "Có tê chân không?"
+      },
+      {
+        "segment_id": "s8",
+        "start_s": 23.7,
+        "end_s": 26.1,
+        "text": "Có, tê ở ngoài cẳng chân trái."
+      },
+      {
+        "segment_id": "s9",
+        "start_s": 26.7,
+        "end_s": 29.1,
+        "text": "Đi tiểu đi cầu bình thường chứ?"
+      },
+      {
+        "segment_id": "s10",
+        "start_s": 29.7,
+        "end_s": 31.2,
+        "text": "Dạ bình thường."
+      },
+      {
+        "segment_id": "s11",
+        "start_s": 31.8,
+        "end_s": 37.4,
+        "text": "Anh có bệnh gì trước đây không, huyết áp, tiểu đường hay dạ dày chẳng hạn?"
+      },
+      {
+        "segment_id": "s12",
+        "start_s": 38.0,
+        "end_s": 40.4,
+        "text": "Dạ em khỏe, chưa bị bệnh gì."
+      },
+      {
+        "segment_id": "s13",
+        "start_s": 41.0,
+        "end_s": 43.1,
+        "text": "Có dị ứng thuốc gì không?"
+      },
+      {
+        "segment_id": "s14",
+        "start_s": 43.7,
+        "end_s": 46.1,
+        "text": "Không ạ, em chưa dị ứng gì."
+      },
+      {
+        "segment_id": "s15",
+        "start_s": 46.7,
+        "end_s": 49.1,
+        "text": "Ở nhà anh đang uống thuốc gì?"
+      },
+      {
+        "segment_id": "s16",
+        "start_s": 49.7,
+        "end_s": 53.2,
+        "text": "Em chỉ uống paracetamol lúc đau, đỡ được chút ít."
+      },
+      {
+        "segment_id": "s17",
+        "start_s": 53.8,
+        "end_s": 58.0,
+        "text": "Đau kiểu âm ỉ hay nhói lên, lúc nào đau nhiều nhất?"
+      },
+      {
+        "segment_id": "s18",
+        "start_s": 58.6,
+        "end_s": 63.1,
+        "text": "Đau âm ỉ suốt, cứ ngồi lâu hay cúi xuống là nhói lên."
+      },
+      {
+        "segment_id": "s19",
+        "start_s": 63.7,
+        "end_s": 71.4,
+        "text": "2 tuần nay anh có đi đâu xa, về vùng đang có dịch, hay tiếp xúc ai đang ốm sốt, ho không?"
+      },
+      {
+        "segment_id": "s20",
+        "start_s": 72.0,
+        "end_s": 75.1,
+        "text": "Không ạ, em chỉ đi làm rồi về nhà."
+      },
+      {
+        "segment_id": "s21",
+        "start_s": 75.7,
+        "end_s": 81.3,
+        "text": "2 tuần nay anh có sốt, ho, khó thở, nổi ban hay tiêu chảy gì không?"
+      },
+      {
+        "segment_id": "s22",
+        "start_s": 81.9,
+        "end_s": 83.4,
+        "text": "Không có gì cả."
+      },
+      {
+        "segment_id": "s23",
+        "start_s": 84.0,
+        "end_s": 90.3,
+        "text": "Anh nằm xuống tôi khám. Lasègue bên trái dương tính khoảng 45 độ, sức cơ hai chân 5/5."
+      },
+      {
+        "segment_id": "s24",
+        "start_s": 90.9,
+        "end_s": 93.0,
+        "text": "Anh năm nay bao nhiêu tuổi?"
+      },
+      {
+        "segment_id": "s25",
+        "start_s": 93.6,
+        "end_s": 95.1,
+        "text": "Dạ 45."
+      },
+      {
+        "segment_id": "s26",
+        "start_s": 95.7,
+        "end_s": 97.2,
+        "text": "Có phim MRI chưa?"
+      },
+      {
+        "segment_id": "s27",
+        "start_s": 97.8,
+        "end_s": 99.3,
+        "text": "Có, đây ạ."
+      },
+      {
+        "segment_id": "s28",
+        "start_s": 99.9,
+        "end_s": 104.1,
+        "text": "MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái."
+      },
+      {
+        "segment_id": "s29",
+        "start_s": 104.7,
+        "end_s": 114.5,
+        "text": "Lúc nãy điều dưỡng đo cho anh: mạch 76, huyết áp 125/80, nhiệt độ 36,7 độ, nhịp thở 16, SpO2 98%. Anh cao bao nhiêu, nặng bao nhiêu?"
+      },
+      {
+        "segment_id": "s30",
+        "start_s": 115.1,
+        "end_s": 117.2,
+        "text": "Em cao 1m70, nặng 68 cân."
+      },
+      {
+        "segment_id": "s31",
+        "start_s": 117.8,
+        "end_s": 123.4,
+        "text": "Toàn trạng ổn, da niêm hồng, không phù. Tim đều, phổi thông khí tốt hai bên."
+      },
+      {
+        "segment_id": "s32",
+        "start_s": 124.0,
+        "end_s": 128.9,
+        "text": "Chẩn đoán ban đầu: đau rễ L5 trái do thoát vị đĩa đệm L4-L5."
+      },
+      {
+        "segment_id": "s33",
+        "start_s": 129.5,
+        "end_s": 144.9,
+        "text": "Mình điều trị bảo tồn trước: thuốc giảm đau, giãn cơ và tập vật lý trị liệu. Anh tránh mang vác nặng, tránh ngồi lâu; nếu chân yếu đi hoặc bí tiểu thì vào viện ngay. 2 tuần nữa anh quay lại tái khám."
+      }
     ]
-   }
-  ]
- }
+  },
+  "gold": {
+    "case_id": "MOCK_V2T_001",
+    "dictation_id": "DICT_MOCK_001",
+    "fields": [
+      {
+        "name": "chief_complaint",
+        "status": "present",
+        "value": "đau lưng, đau lan xuống chân trái",
+        "evidence": [
+          {
+            "segment_id": "s2",
+            "quote": "em bị đau lưng, đau lan xuống chân trái"
+          }
+        ]
+      },
+      {
+        "name": "radiating_pain",
+        "status": "positive",
+        "value": "xuống chân trái",
+        "evidence": [
+          {
+            "segment_id": "s2",
+            "quote": "đau lan xuống chân trái"
+          }
+        ]
+      },
+      {
+        "name": "symptom_duration",
+        "status": "present",
+        "value": "3 tuần",
+        "evidence": [
+          {
+            "segment_id": "s3",
+            "quote": "Đau lâu chưa"
+          },
+          {
+            "segment_id": "s4",
+            "quote": "3 tuần"
+          }
+        ]
+      },
+      {
+        "name": "pain_vas",
+        "status": "present",
+        "value": 6,
+        "evidence": [
+          {
+            "segment_id": "s5",
+            "quote": "nếu 10 là đau nhất thì anh chấm mấy"
+          },
+          {
+            "segment_id": "s6",
+            "quote": "Tầm 6"
+          }
+        ]
+      },
+      {
+        "name": "numbness",
+        "status": "positive",
+        "value": "ngoài cẳng chân trái",
+        "evidence": [
+          {
+            "segment_id": "s7",
+            "quote": "Có tê chân không"
+          },
+          {
+            "segment_id": "s8",
+            "quote": "tê ở ngoài cẳng chân trái"
+          }
+        ]
+      },
+      {
+        "name": "bowel_bladder_symptoms",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s9",
+            "quote": "Đi tiểu đi cầu bình thường chứ"
+          },
+          {
+            "segment_id": "s10",
+            "quote": "Dạ bình thường"
+          }
+        ]
+      },
+      {
+        "name": "straight_leg_raise",
+        "status": "positive",
+        "value": "bên trái dương tính khoảng 45 độ",
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "Lasègue bên trái dương tính khoảng 45 độ"
+          }
+        ]
+      },
+      {
+        "name": "motor_strength",
+        "status": "present",
+        "value": "hai chân 5/5",
+        "evidence": [
+          {
+            "segment_id": "s23",
+            "quote": "sức cơ hai chân 5/5"
+          }
+        ]
+      },
+      {
+        "name": "age_years",
+        "status": "present",
+        "value": 45,
+        "evidence": [
+          {
+            "segment_id": "s24",
+            "quote": "Anh năm nay bao nhiêu tuổi"
+          },
+          {
+            "segment_id": "s25",
+            "quote": "Dạ 45"
+          }
+        ]
+      },
+      {
+        "name": "mri_report_text",
+        "status": "present",
+        "value": "thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái",
+        "evidence": [
+          {
+            "segment_id": "s28",
+            "quote": "MRI có thoát vị đĩa đệm L4-L5 chèn rễ L5 bên trái"
+          }
+        ]
+      },
+      {
+        "name": "medical_history",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s12",
+            "quote": "em khỏe, chưa bị bệnh gì"
+          }
+        ],
+        "value": "không có bệnh mạn tính"
+      },
+      {
+        "name": "allergies",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s14",
+            "quote": "em chưa dị ứng gì"
+          }
+        ],
+        "value": "không"
+      },
+      {
+        "name": "current_medications",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s16",
+            "quote": "uống paracetamol lúc đau"
+          }
+        ],
+        "value": "paracetamol lúc đau"
+      },
+      {
+        "name": "fever",
+        "status": "negative",
+        "evidence": [
+          {
+            "segment_id": "s21",
+            "quote": "có sốt, ho"
+          },
+          {
+            "segment_id": "s22",
+            "quote": "Không có gì cả"
+          }
+        ]
+      },
+      {
+        "name": "weight_kg",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s30",
+            "quote": "nặng 68 cân"
+          }
+        ],
+        "value": 68
+      },
+      {
+        "name": "working_diagnosis",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s32",
+            "quote": "đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
+          }
+        ],
+        "value": "đau rễ L5 trái do thoát vị đĩa đệm L4-L5"
+      },
+      {
+        "name": "clinician_notes",
+        "status": "present",
+        "evidence": [
+          {
+            "segment_id": "s33",
+            "quote": "Mình điều trị bảo tồn trước: thuốc giảm đau, giãn cơ và tập vật lý trị liệu"
+          }
+        ],
+        "value": "điều trị bảo tồn: giảm đau, giãn cơ, vật lý trị liệu; tái khám sau 2 tuần"
+      }
+    ]
+  }
 }

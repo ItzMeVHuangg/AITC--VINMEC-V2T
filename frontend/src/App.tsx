@@ -75,7 +75,11 @@ function Shell({ error }: { error: string | null }) {
             <Outpatient key={ctl.result?.dictation_id} />
             {ctl.exported && <ExportCard />}
           </section>
-        ) : <FormSheet />}
+        ) : ctl.patient ? <FormSheet /> : (
+          <section className="sheet-scroll sheet-empty" aria-label="Phiếu khám">
+            <p>Chọn bệnh nhân ở cột bên trái để mở phiếu khám. Thông tin hành chính được lấy sẵn từ hồ sơ bệnh nhân.</p>
+          </section>
+        )}
       </main>
       <Dock />
     </div>
